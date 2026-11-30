@@ -12,4 +12,4 @@
 | P4 representative resource profile | BLOCKED | Awaiting IJEVAL release of S4 |
 | P5 8 h / 24 h soak | BLOCKED | Awaiting S1 pass + exact extension release |
 | P6 Factory candidate preparation | NOT_RUN | Contract and profiles updated only after qualified evidence |
-| P7 Vulkan source-level investigation | IN_PROGRESS | Nonblocking; no GPU dispatch beyond authorized diagnostics |
+| P7 Vulkan source-level investigation | IN_PROGRESS | [Source mapping](reports/IJSLM_14_VULKAN_SOURCE_INVESTIGATION.md): fused coopmat V read via `tensorLayoutV` clamp specialization is the root-cause candidate; perturbation matrix registered, CPU-prepared, no GPU dispatch |
