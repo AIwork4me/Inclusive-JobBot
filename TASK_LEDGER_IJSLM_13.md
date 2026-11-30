@@ -3,7 +3,8 @@
 | Scope | Status | Evidence |
 |---|---|---|
 | Baseline and mission order | PASS | [Frozen order](docs/IJSLM_13_MISSION_ORDER.md) |
-| K0 archive atlas | NOT_RUN | Historical runtime closure evidence |
+| K0 archive atlas | PASS | [1,920 archive pairs](reports/IJSLM_13_RESIDUAL_NUMERICAL_ATLAS.md) |
+| K0 complete historical score detail | BLOCKED | Repeat top-32 arrays were not retained |
 | K1 Vulkan internal cause | NOT_RUN | Historical operation-level attribution |
 | K2 Off-mode cause | NOT_RUN | Historical repeat panels |
 | K3 full numerical regression | FAIL | [IJ-SLM-1.2 regression](reports/IJSLM_RUNTIME_REPAIR_AB_TEST.md) |

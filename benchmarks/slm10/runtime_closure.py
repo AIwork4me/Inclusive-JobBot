@@ -287,7 +287,7 @@ def boot_details(folder, launch, pin):
             "binary_sha256": pin["binary_sha256"]}
 
 
-def run(args):
+def run(args, diagnostic=None):
     head = git_head()
     order = ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"
     for source in (Path(__file__).resolve(), order):
@@ -327,8 +327,8 @@ def run(args):
         runtime_name = "R1-strict-trace" if instrumented else ("R1-strict" if strict else "R1")
         binary, joint_pin = engine / "llama-server.exe", pin | {"binary_sha256": files}
     cohort = development_cases() if args.mode == "agent-pilot" else None
-    roster = repeat_roster() if args.mode == "repeat-panel" else None
-    run_id = "ijslm-12-" + uuid4().hex
+    roster = repeat_roster() if args.mode == "repeat-panel" and diagnostic is None else None
+    run_id = ("ijslm-13-" if diagnostic else "ijslm-12-") + uuid4().hex
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"run_id": run_id, "git_sha": head, "runner_sha256": digest(Path(__file__)),
               "order_sha256": digest(order),
@@ -344,13 +344,18 @@ def run(args):
         report["dataset_sha256"] = fingerprint([list(roster.items()), ha.SEED, 5])
     if report["host"]["driver"] != joint_pin["driver"]:
         raise ValueError("Radeon driver differs from the frozen runtime")
+    if diagnostic:
+        report.update({key: diagnostic[key] for key in ("capture_runner_sha256", "mission_order_sha256")})
+        report["dataset_sha256"] = diagnostic["roster_sha256"]
     if args.mode == "cpu-shortconv":
-        cpu_reference(args, binary, model, handoff, report)
+        cpu_reference(args, binary, model, handoff, report, diagnostic)
         return
     weights = {"routing": ["HA-O"], "shortconv": ["Original", "fresh-short", "fresh-warm"],
                "positive": list(cache.WEIGHTS), "agent-pilot": list(cache.WEIGHTS),
                "repeat-panel": list(cache.WEIGHTS)}[args.mode]
-    if args.shortconv_intervention != "reference":
+    if diagnostic:
+        weights = diagnostic["weights"]
+    elif args.shortconv_intervention != "reference":
         weights = ["Original"]
     for name in weights:
         spec = adapter_spec(registry, "Original" if name.startswith("fresh-") else name)
@@ -373,7 +378,9 @@ def run(args):
                         handoff, launch_flags=flags, trace_path=native_trace,
                         sampler_seconds=600 if cohort or roster else 90) as (client, launch)):
             modules = get_loaded_modules(launch["pid"], binary.parent, joint_pin["binary_sha256"])
-            if args.mode == "routing":
+            if diagnostic:
+                observed = diagnostic["capture"](client)
+            elif args.mode == "routing":
                 observed = route_matrix(client, strict_extensions=args.extended_routing)
             elif args.mode == "shortconv":
                 fresh_mode = dict(zip(("fresh-short", "fresh-warm"), cache.PROMPTS)).get(name)
@@ -389,7 +396,9 @@ def run(args):
             # Sampling runs independently of the probes. Sustained post-measurement
             # work provides process-level GPU counters even for very short prompts.
             until = time.monotonic() + 3.0
-            while time.monotonic() < until:
+            proof_count = 0
+            while time.monotonic() < until and (not diagnostic or proof_count < diagnostic["proof_limit"]):
+                proof_count += 1
                 proof = cache.sample(client, cache.PROMPTS["warm_long_prefix"][1][0], False)
                 if proof["http_status"] != 200:
                     raise ValueError("post-measurement Vulkan proof request failed")
@@ -401,22 +410,26 @@ def run(args):
                                 "physical_gpu": ha.verdict(physical),
                                 "flags": [value for value in flags if value != str(folder)],
                                 "telemetry": boot_details(folder, launch, joint_pin), "observed": observed}
+        if diagnostic:
+            report["arms"][name]["telemetry_probe_count"] = proof_count
         write_evidence(args.output / "report.json", report)
         print(name, ha.verdict(physical), flush=True)
 
 
-def cpu_reference(args, binary, model, handoff, report):
+def cpu_reference(args, binary, model, handoff, report, diagnostic=None):
     require_idle_controller()
     if ha.owner_capture_active():
         raise BlockingIOError("the owner capture or another controller is active")
     flags = list(ha.FLAGS)
     flags[flags.index("--device") + 1] = "none"
     flags[flags.index("--n-gpu-layers") + 1] = "0"
+    if diagnostic:
+        flags += ["--flash-attn", "off"]
     log = args.output / "server.log"
     command = [str(binary), "-m", str(model), "--host", "127.0.0.1", "--port", str(args.port),
                "--alias", ha.ALIAS, "--log-file", str(log), *flags, "--slots",
                "--slot-save-path", str(args.output.resolve())]
-    with physical_gpu(mission_id="IJ-SLM-1.2", runtime_session=report["run_id"],
+    with physical_gpu(mission_id="IJ-SLM-1.3" if diagnostic else "IJ-SLM-1.2", runtime_session=report["run_id"],
                       lease_owner="cpu-reference-reservation") as lease:
         if any(lease[key] != handoff["lease"][key] for key in ("host_sha256", "gpu_physical_sha256")):
             raise ValueError("CPU reference host differs from the frozen handoff")
@@ -442,7 +455,7 @@ def cpu_reference(args, binary, model, handoff, report):
                     or Path(props["model_path"]).resolve() != model
                     or not offload or int(offload[-1][0]) != 0):
                 raise ValueError("CPU reference did not prove listener identity and zero offload")
-            observed = shortconv(client, args.output, None, short_only=True)
+            observed = diagnostic["capture"](client) if diagnostic else shortconv(client, args.output, None, short_only=True)
         report["arms"]["Original"] = {"backend": "CPU", "physical_gpu": "NOT_RUN",
                                      "layers_offloaded": 0, "lease": lease, "pid": process.pid,
                                      "server_log_sha256": digest(log), "observed": observed}
