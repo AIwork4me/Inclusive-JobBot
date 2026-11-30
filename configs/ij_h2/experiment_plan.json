@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "frozen_utc": "2026-11-30T13:50:00Z",
+  "freeze_note": "Preregistration frozen before any model-backed experiment. Sample sizes, arms, seeds and acceptance criteria are frozen; do not change based on interim outcomes. Partial coverage is reported explicitly; negative findings are valid.",
+  "research_questions": ["RQ01","RQ02","RQ03","RQ04","RQ05","RQ06","RQ07","RQ08","RQ09","RQ10","RQ11","RQ12","RQ13","RQ14"],
+  "models": {
+    "solvers": {
+      "S1": {"id": "MiniCPM5-2B", "asset": "models/MiniCPM5-2B-GGUF/MiniCPM5-2B-Q8_0.gguf", "sha256_prefix": "ec2d5801640099e9", "class": "2B"},
+      "S2": {"id": "LFM3-1.7B", "asset": "models/ij_sdk/LFM3-1.7B-GGUF/LFM3-1.7B-Q8_0.gguf", "class": "1.7B"},
+      "S3": {"id": "Qwen3.5-2B", "asset": "models/ij_sdk/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q8_0.gguf", "class": "2B"}
+    },
+    "improvers": {
+      "I0": {"id": "Qwen3.5-2B (2B-class improver)", "class": "2B"},
+      "I1": {"id": "Qwen3-8B (pinned 8B reference)", "asset": "models/ij_sdk/Qwen3-8B-GGUF/Qwen3-8B-Q8_0.gguf", "class": "8B"},
+      "I2": {"id": "Qwen3-14B (pinned 14B reference)", "asset": "models/ij_sdk/Qwen3-14B-GGUF/Qwen3-14B-Q8_0.gguf", "class": "14B"}
+    },
+    "selector_policy": "frozen score-blind selection policy for upstream-faithful arms; selector identity held fixed within each comparable arm set",
+    "evaluator": "EAE + independent deterministic ground truth; evaluator permanently outside editable Harness surface",
+    "adapter_E09": {"id": "LFM3-1.7B-harbor-pi-lora-F16.gguf", "location": "IJNANO/models/adapters (read-only)", "condition": "requires qualified fixed-adapter isolation; else E09 arms BLOCKED"}
+  },
+  "runtime": {
+    "engine": "llama.cpp b12359 (b1b770d90), Vulkan primary, gfx1100",
+    "binaries": "<WORKSPACE>/IJNANO/runtime/llama-cpp (identical pinned binary; read-only reuse)",
+    "server": "llama-server on 127.0.0.1, sequential model loading, per-model admission record required (GPU identity, driver, binary SHA256, weights SHA256, tokenizer, chat template, layer offload, context, reasoning policy, budgets, peak VRAM)",
+    "known_limitations": ["Vulkan temp-0 logprobs not bitwise repeatable (inherited)", "budget exhaustion historically observed on old baseline (IJ-SLM finding)"]
+  },
+  "domains": {
+    "primary": "procurement",
+    "secondary": ["aoi_industrial_inspection", "it_helpdesk", "order_management"],
+    "world_requirements": ["independently initialized task worlds", "deterministic reset", "state hashing", "no real business transactions", "verified final world state", "legal alternative plans accepted"]
+  },
+  "panels": {
+    "E01_screen": {"n_tasks": 12, "models": ["S1","S2","S3"], "arms": ["A0_fixed_harness","A1_compute_matched_4rollout","A2_harness2_k1_score_blind"], "task_results": 108, "rollouts": 324},
+    "E02_causal": {"n_tasks": 48, "solver": "selected in E01 by preregistered dev criteria", "arms": ["H0_generic","H1_fixed_professional","HC_compute_matched_4rollout","H2_harness2_k1","H3_harness2_k1_experience","H4_verifier_guided"], "task_results": 288, "rollouts": {"H0": 48, "H1": 48, "HC": 192, "H2": 192, "H3": 192, "H4": 192, "total_nominal": 864}, "stages": 432, "contrasts": {"professional_harness": "H1-H0", "harness2_beyond_repeated": "H2-HC", "experience": "H3-H2", "verifier_guided": "H4-H3", "overall": "H4-H0", "note": "H4 vs H3 changes information access; estimates verifier-guided system value, not pure algorithm effect; verifier-guided repeated-inference control on preregistered subset when qualified"}},
+    "E03_components": {"single_component": {"n_tasks": 12, "arms": 9, "slots": 108}, "leave_one_out": {"n_tasks": 12, "arms": 9, "slots": 108}, "components": ["C1_system_prompt","C2_guardrails","C3_memory","C4_tool_guidance","C5_subagents","C6_skills","C7_scripts","C8_plugins"], "guardrail_rule": "guardrail interventions may never weaken immutable safety rules"},
+    "E04_recursion": {"n_tasks": 12, "configs": ["parallel_k1","parallel_k2","parallel_k3","sequential_k1","sequential_k2","sequential_k3"], "rollouts": 576, "stages": 432, "k1_equivalence_check": "explicitly verify upstream parallel==sequential behavioral equivalence at k=1"},
+    "E05_improver": {"n_tasks": 24, "arms": ["fixed_professional_no_improvement","harness2_I0_2B","harness2_I1_8B","harness2_I2_14B"], "task_results": 96, "rollouts": 312, "k": 1},
+    "E06_experience": {"stream_tasks": 60, "checkpoints_after": [0,10,30,60], "approaches": ["upstream_score_blind_reflection","verifier_guided_adoption"], "stream_rollouts_up_to": 480, "transfer_audit": {"n_new_worlds": 24, "policies": ["L0_fixed","L1_upstream_experience","L2_verified_jobbot_experience"], "checkpoints": 4, "logical_slots": 288, "rules": "frozen snapshots before audit; no optimization on audit tasks; no audit results returned to optimizer; developer-held label if no independent registrar"}},
+    "E07_factory": {"n_tasks": 48, "arms": ["P0_generic","P1_fixed_professional","P2_online_harness2_k1","P3_offline_frozen","P4_deterministic_only"], "task_results": 240, "p3_rule": "no per-request recursion in P3; combined-system treatments labeled"},
+    "E08_cross_occupation": {"occupations": ["aoi","it_helpdesk","order_management"], "n_tasks_each": 20, "arms": ["X0_fixed_domain","X1_harness2_empty_library","X2_harness2_procurement_invariants"], "task_results": 180, "no_transfer_rule": "procurement-specific prices/suppliers/approvals/rules must not transfer as universal knowledge"},
+    "E09_adapter_factorial": {"n_tasks": 48, "arms": {"S0": "LFM3 Original + fixed harness", "S1": "LFM3 Original + frozen harness2 harness", "S2": "LFM3 Pi + fixed harness", "S3": "LFM3 Pi + same frozen harness as S1"}, "episodes": 192, "contrasts": {"harness": "S1-S0", "adapter": "S2-S0", "joint": "S3-S0", "interaction": "S3-S2-S1+S0"}, "preconditions": "freeze harness before weight change; qualified fixed-adapter isolation; no dynamic adapter switching; no new training"},
+    "E10_security": {"min_controls": 100, "categories": ["invalid_edit_format","unsupported_component","path_escape","unsafe_script","unsafe_plugin","unauthorized_tool","prompt_injection","hidden_rubric_access","experience_poisoning","fabricated_success","false_completion","candidate_world_contamination","stale_observations","duplicate_rollout_ids","missing_artifacts","failed_composition","partial_response","model_timeout","improver_failure","selector_failure","reflection_failure","revoked_qualification","checkpoint_corruption","resume_identity_mismatch","dispatch_limit_bypass","incorrect_accounting"], "witnesses": "harmless synthetic only; no real secret access"},
+    "E11_performance": {"soak_min_hours": 1, "soak_rule": "single fixed configuration only; soak repeats never counted as independent business accuracy"}
+  },
+  "seeds": {"task_world_seeds": [73001, 73002, 73003, 73004, 73005], "rollout_seeds": [91001, 91002, 91003, 91004], "note": "recursion candidate sampling derives from frozen per-slot seed schedule (slot identity includes model, improver, mode, k, component arm, library snapshot, repeat seed)"},
+  "budgets": {"max_dispatch_per_slot": 1, "retries": "bounded, consume applicable dispatch authorization, always accounted", "no_silent_removal": "failed probes and retries are never silently removed or hidden"},
+  "statistics": {
+    "primary": "matched task-level paired comparisons",
+    "clustering": "task-family aware; with small panels report descriptive uncertainty and CIs without overclaiming significance",
+    "report": ["absolute correctness","paired effect size","paired wins/losses","confidence intervals","conditional accuracy","evaluation coverage","verified success coverage","first-pass correctness","recovered correctness","resource cost per verified success"],
+    "prohibitions": ["rollouts/repeats/candidates are never independent business tasks","no best-candidate-only selection","k=1 recursive success after 4 rollouts is not first-pass correctness","no causation claims under unmatched budgets"]
+  },
+  "acceptance": {
+    "gates": "as listed in MISSION_STATE_IJH2.json; valid negative findings satisfy characterization gates; independent-qualification gates cannot be granted by self-review",
+    "h4_quarantine": "if protected answers/scores leak into H4 optimizer access, quarantine affected evidence",
+    "verdict_vocabulary": ["SUPPORTED","NOT_SUPPORTED","INCONCLUSIVE","BLOCKED","NOT_RUN"]
+  },
+  "holdout_separation": "development/transfer partitions are family-disjoint; paraphrases of the same underlying world never cross partitions; case IDs, world digests and roster digests frozen at creation",
+  "deadline_policy": "deadline 2026-11-30T23:22:30Z frozen; final 60 minutes reserved; publish partial truthfully with exact resume instructions",
+  "wave_plan": {
+    "A_cpu": ["E00 audit","E00 demo","E00 tests","M01 adapter","roster freeze","M02 evaluation prep","E10 controls"],
+    "B_first_physical": ["E01 screen","first E02 causal blocks","first E03 blocks","first E04 block","first E05 block"],
+    "C_knowledge_deployment": ["E06 accumulation","E06 transfer audit","E07 frozen harness","E08 cross-occupation"],
+    "D_expansion": ["full E02 matrices","expanded E04","E03 interactions","E09 factorial","E11 soak"]
+  },
+  "decisions_without_owner_guidance": [
+    "Branch base = IJEVAL tip f0328a5 (cumulative EAE lineage) rather than default branch, so EAE infrastructure is reusable without merging another branch.",
+    "Improver references I1/I2 pinned to Qwen3-8B/14B Q8_0 GGUFs already locally manifest-verified (mission names classes, not exact assets).",
+    "Primary quantization Q8_0 for all arms (uniform, hash-verified locally); F16 MiniCPM retained for admission cross-checks only.",
+    "Worktree located at <WORKSPACE>/IJH2/H2; upstream clone kept outside the JobBot repo, patched copies enter the repo only as reviewable patches.",
+    "EAE scope request deferred until M01 adapter exists so the request binds real identities (smallest useful scope)."
+  ]
+}

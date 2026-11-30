@@ -1,0 +1,1 @@
+We need 60 pieces of SKU-VALVE within 5 days; valves require CE. Orion (S03) is CE with a 5-day lead: need_by must be exactly day 5. Record the draft accordingly.

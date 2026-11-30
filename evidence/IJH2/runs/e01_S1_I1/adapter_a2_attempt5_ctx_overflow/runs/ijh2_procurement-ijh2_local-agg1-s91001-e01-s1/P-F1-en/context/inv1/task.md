@@ -1,0 +1,1 @@
+We need 100 pieces of SKU-VALVE. You know neither the cert rule nor supplier prices yet. Deliver by the latest date that both satisfies our 5-day window and the chosen supplier's lead time; valves require their class cert rule. Record the draft with the compliant supplier's exact unit price.

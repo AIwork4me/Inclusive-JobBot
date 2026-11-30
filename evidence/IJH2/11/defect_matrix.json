@@ -1,0 +1,78 @@
+{
+ "H2-D01": {
+  "verdict": "CONFIRMED",
+  "mechanism": "run_e01.py enumerated adapter.tasks('dev') (23 registry IDs) instead of the released roster (12 -en IDs); DispatchLedger.authorize_dispatch validated scope-level digests only and never the slot itself",
+  "physical": [
+   "evidence/IJH2/runs/*/dispatch_ledger.json",
+   "evidence/IJH2/E01/roster.json",
+   "evidence/IJH2/11/roster_reconciliation.json"
+  ],
+  "fix": "benchmarks/ij_h2/roster_enforcement.py (ReleasedRoster/SlotGatedDispatch); run_e01.py consumes released slots only",
+  "tests": [
+   "RosterEnforcementTests"
+  ]
+ },
+ "H2-D02": {
+  "verdict": "CONFIRMED",
+  "mechanism": "solver.transcript_markdown embedded the private evaluator verdict in trajectory.md; the Harness2 context compiler copies trajectory.md verbatim into propose/reflect rollout.md; leak_globs excluded only private_verdicts/ by filename",
+  "physical": {
+   "rollout_md_files": 804,
+   "with_verdict_line": 804,
+   "verdict_values_in_contexts": {
+    "INCORRECT": 432,
+    "CLARIFY_WRONG": 136,
+    "REFUSE_WRONG": 74,
+    "EMPTY": 110,
+    "NOT_TERMINATED": 20,
+    "CLARIFY_OK": 16,
+    "REFUSE_OK": 16
+   }
+  },
+  "fix": "score-blind public transcript (solver.transcript_markdown default), private transcript written to private store only",
+  "tests": [
+   "ScoreBlindEvidenceTests"
+  ]
+ },
+ "H2-D03": {
+  "verdict": "CONFIRMED",
+  "mechanism": "process-local DispatchLedger overwritten per invocation (S1 A0 rows lost; E05B runs unledgered; S3 A2 rows lost); no cross-process budget; selection/improver raw requests+finish reasons+usage not persisted; canary/breaker were release-time artifacts only; self-issued release chain without independent owner acceptance; 4/12 certificates bind stale dataset revisions",
+  "physical": [
+   "evidence/IJH2/11/physical_request_counts.json",
+   "evidence/IJH2/11/release_lineage.json"
+  ],
+  "fix": "DispatchJournal (append+fsync JSONL, cross-process budget), RunBreaker + run_inproc_canary in the real path, raw call logs (RawCallLog), finish_reason+usage in solver transcripts",
+  "tests": [
+   "DurableAccountingTests"
+  ],
+  "authorization_note": "self-signing halted: no new formal release is issued from this worktree; independent review requested (BLOCKERS_IJH2.md BLOCKER-IJH2-1.1-A02)"
+ },
+ "H2-D04": {
+  "verdict": "CONFIRMED",
+  "mechanism": "selector/experience workspaces accepted writes; Reply.ok unconditional (propose) or any-non-empty (select/experience); silent truncations (12000-char reads, 200-entry listings, rolling-history drops); empty writes and empty finishes accepted; parser selected the first valid fragment; missing/null/empty indistinguishable; NO_CHANGE not separated from failed/invalid",
+  "physical": [
+   "evidence/IJH2/runs/e01_S1/ATTEMPT_NOTE.md",
+   "evidence/IJH2/runs/e01_S1/adapter_a2_attempt*/"
+  ],
+  "fix": "improver_channel.py rewrite: read_only workspaces, classify_proposal (no_change/proposal/invalid), finish_kind, __ambiguous__ multi-fragment rejection, RawCallLog, truncation markers, missing/null/empty arguments",
+  "tests": [
+   "ImproverTrustBoundaryTests"
+  ]
+ },
+ "H2-D05": {
+  "verdict": "CONFIRMED",
+  "mechanism": "published table contradicted its own emitter and evidence (S1 A2 shown as NOT_RUN despite a complete 23/23 zero-edit attempt archive; S3 A2 residual fallback counts shown under a NOT_RUN label; section 7 claimed S3/S2 NOT_RUN while section 8 published their tables; authorization referenced as 468 slots after the 636-slot expansion; E05C 'verdicts identical to A0' is approximate due to Vulkan temp-0 sampling nondeterminism)",
+  "physical": [
+   "reports/IJH2_360_FINAL_REPORT_ZH.md sections 7-8 (preserved)",
+   "evidence/IJH2/11/results_table_v3.md"
+  ],
+  "fix": "versioned correction (this reconciliation); historical report preserved unchanged",
+  "tests": []
+ },
+ "PUBLICATION-INCIDENT": {
+  "verdict": "SCOPED",
+  "finding": "commit fa50525ebf (2026-11-24) published a local absolute path structure inside evidence/IJ06/performance/reference-qwen3-vulkan/reference.json; the account-name token was already redacted at source; exposure = directory structure only",
+  "credential_exposure": "none found: 353-commit history scan shows no credential-shaped strings and never the real account name; a second hit (C:/Users/secret/data.csv, 008ad8788a) is a synthetic test fixture",
+  "remediation": "no history rewrite (owner authorization required and not needed for structure-only exposure); no credential rotation required; scanner threshold note recorded",
+  "scope_note": "affected strings intentionally not republished here"
+ }
+}

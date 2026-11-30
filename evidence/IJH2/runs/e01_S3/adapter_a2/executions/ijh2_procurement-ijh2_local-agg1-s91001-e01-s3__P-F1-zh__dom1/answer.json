@@ -1,0 +1,1 @@
+{"final_answer": {"kind": "clarify", "question": "SKU-VALVE 属于 valve 类，但查询结果显示没有认证规则。请确认该 SKU 是否属于其他认证类别，或者是否需要指定具体的阀门类型（如球阀、蝶阀等）以获取正确的认证要求。"}}

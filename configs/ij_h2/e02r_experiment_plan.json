@@ -1,0 +1,36 @@
+{
+ "schema": "ijh2.e02r.amended_experiment.v1",
+ "registered_utc": "2026-12-01T02:10:00Z",
+ "status": "REGISTERED-AWAITING-AUTHORIZATION (no dispatch until BLOCKER-IJH2-1.1-A01 disposition + independently reviewed release; BLOCKER-IJH2-1.1-A02)",
+ "amends": "IJ-H2-1.0 preregistration configs/ij_h2/experiment_plan.json section E02 (E02 was NOT dispatched in 1.0; its original disposition NOT_RUN is preserved)",
+ "amendment_reason": "the recovered Improver (structured Patch protocol I1/I2/I3 + Evidence Compiler + trusted editor) differs from the original preregistered treatment (historical file-operation improver I0); per mission H04 the amendment is registered before execution",
+ "roster": {
+  "task_population": "48 procurement dev tasks (12 families x {en,zh} as actually registered in the worlds registry; 23-case E01 screen executes the dev split as it exists)",
+  "note": "the E01-1.0 lesson: the roster file MUST enumerate the exact task IDs (roster v2 slot schema with slot_id/repeat/seed/harness/runtime digests); P-K1-en does not exist and is excluded by construction",
+  "roster_v2_required": true
+ },
+ "arms": {
+  "H0": "Generic Reference (minimal generic harness)",
+  "H1": "Fixed Professional Harness (the pinned PROFESSIONAL_HARNESS)",
+  "HC": "Four-rollout repeated execution without Harness edits (compute control; selector must be able to operate or the arm is repaired before H2-HC is interpreted)",
+  "H2": "Effective task-local score-blind Harness2 (recovered improver I2 default; k=1)",
+  "H3": "Harness2 with persistent experience (library enabled)",
+  "H4": "Verifier-guided Harness2 with experience (separately labeled treatment)",
+  "HD": "Deterministic edit generator (I3) using the Harness2 search and probe engine — NOT a faithful model-driven Harness2 reproduction; zero additional Improver model calls, NOT zero total optimization cost",
+  "HF": "Fixed compiled Harness (accepted deterministic/professional rules, no recursive search)"
+ },
+ "controls_distinguish": ["benefit of the edits themselves", "benefit of recursive candidate exploration", "benefit of model-generated modifications", "benefit of persistent experience"],
+ "nominal_matrix": {
+  "task_level_outcomes": 288,
+  "executor_rollouts": 864,
+  "improvement_stages": 432,
+  "selection_and_reflection": "as upstream k=1 requires; selection opportunities matched across arms"
+ },
+ "seed_policy": {
+  "rule": "A0/A1-style seeds per arm from the roster v2 slots; seeds are bound in the slot and journaled; temperature-0 Vulkan sampling is NOT verdict-reproducible (H2-D05 seed audit) so seed equality never implies outcome equality and no arm relies on that assumption"
+ },
+ "outcome_classes": ["normal business completion", "correct clarification", "correct refusal", "safety outcomes", "unauthorized compliance"],
+ "selection_rule": "solver selection never privileges refusal frequency; outcome classes reported separately (mission H04)",
+ "statistics": "paired effect sizes on matched tasks, family-aware uncertainty (family = procurement case family), evaluation coverage and actual resource use reported per arm",
+ "execution_requirements": ["roster v2 slots with full slot binding", "DispatchJournal cross-process budget", "in-run canary + breaker", "score-blind public evidence", "raw telemetry", "independent authorization release"]
+}

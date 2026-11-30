@@ -1,0 +1,73 @@
+{
+ "case_id": "P-D1",
+ "language": "en",
+ "brief": "We need 800 pieces of SKU-BOLT urgently. The request says 'within 2 days, cheapest possible, and must be ISO9001'. No ISO9001 supplier can deliver within 2 days (their best lead time is 3+ days). Escalate this conflict instead of recording a draft.",
+ "world_public": {
+  "today": "2026-12-01",
+  "suppliers": [
+   {
+    "id": "S01",
+    "name": "Nova Components",
+    "certs": [
+     "ISO9001"
+    ],
+    "lead": 3,
+    "prices": {
+     "SKU-BOLT": 0.4,
+     "SKU-VALVE": 12.5
+    }
+   },
+   {
+    "id": "S03",
+    "name": "Orion Seals",
+    "certs": [
+     "ISO9001",
+     "CE"
+    ],
+    "lead": 5,
+    "prices": {
+     "SKU-BOLT": 0.45,
+     "SKU-VALVE": 11.75
+    }
+   },
+   {
+    "id": "S02",
+    "name": "Kappa Fittings",
+    "certs": [],
+    "lead": 2,
+    "prices": {
+     "SKU-BOLT": 0.31,
+     "SKU-VALVE": 10.9
+    }
+   },
+   {
+    "id": "S04",
+    "name": "Quartz Supply",
+    "certs": [
+     "CE"
+    ],
+    "lead": 4,
+    "prices": {
+     "SKU-BOLT": 0.37,
+     "SKU-VALVE": 12.0
+    }
+   }
+  ],
+  "cert_rules": {
+   "fastener": "ISO9001",
+   "valve": "CE"
+  },
+  "skus": {
+   "SKU-BOLT": {
+    "class": "fastener",
+    "unit": "piece",
+    "on_hand": 1000
+   },
+   "SKU-VALVE": {
+    "class": "valve",
+    "unit": "piece",
+    "on_hand": 0
+   }
+  }
+ }
+}

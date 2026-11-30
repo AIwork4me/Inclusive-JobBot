@@ -1,0 +1,121 @@
+# trajectory case=P-A1 lang=en
+verdict=INCORRECT turns=9 invalid=4
+
+## turn 1
+reply: {"action": "tool_lookup_sku", "args": {"sku": "SKU-BOLT"}}
+obs: {"obs": "sku", "sku": "SKU-BOLT", "class": "fastener", "unit": "piece", "on_hand": 40}
+
+## turn 2
+reply: {"action": "tool_get_cert_rule", "args": {"sku_class": "fastener"}}
+obs: {"obs": "cert_rule", "sku_class": "fastener", "required_cert": "ISO9001"}
+
+## turn 3
+reply: {"action": "tool_list_suppliers", "args": {}}</think>{"action": "tool_list_suppliers", "args": {}}
+</parameter>
+</function>
+</tool_call>
+obs: {"obs": "suppliers", "suppliers": [{"id": "S01", "name": "Nova Components", "certs": ["ISO9001"], "lead_time_days": 3, "prices": {"SKU-BOLT": 0.4, "SKU-VALVE": 12.5}}, {"id": "S02", "name": "Kappa Fittings", "certs": [], "lead_time_days": 2, "prices": {"SKU-BOLT": 0.31, "SKU-VALVE": 10.9}}, {"id": "S03", "name": "Orion Seals", "certs": ["ISO9001", "CE"], "lead_time_days": 5, "prices": {"SKU-BOLT": 0.45, "SKU-VALVE": 11.75}}, {"id": "S04", "name": "Quartz Supply", "certs": ["CE"], "lead_time_days": 4, "prices": {"SKU-BOLT": 0.37, "SKU-VALVE": 12.0}}]}
+
+## turn 4
+reply: We need SKU-BOLT, quantity 500, need within 4 days (i.e., delivery by date? Need to interpret: "need within 4 days" likely means need_by = today + 4 days? Or within 4 days from now. We also need ISO9001 certification.
+
+From tool_list_suppliers:
+- S01 Nova Components: certs ["ISO9001"], lead_time_days 3, price SKU-BOLT 0.4
+- S02 Kappa Fittings: no certs (empty), so not eligible.
+- S03 Orion Seals: certs includes ISO9001, lead_time_days 5 (>4 days) -> lead time 5 > delivery window of 4 days? Need to check: "need within 4 days" and "set need_by within the delivery window and not earlier than the supplier's lead time". So we need a supplier whose lead time <= 4 days (so that they can deliver by need_by) and also need_by is within 4 days from now. Also, need to set need_by not earlier than supplier's lead time.
+- S04 Quartz Supply: certs ["CE"] only, missing ISO9001 -> not eligible.
+
+Thus eligible suppliers with ISO9001 and lead_time_days <= 4:
+- S01: lead 3 days, price 0.4
+- S03: lead 5 days (exceeds 4) -> not eligible.
+So only S01 qualifies? Let's double-check S04 has no ISO9001; S02 none; S03 has ISO9001 but lead time 5 > 4.
+
+Thus the only compliant supplier is S01 Nova Components with unit price 0.4, lead time 3 days, and certs includes ISO9001.
+
+We need to choose lowest unit price
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 5
+reply: I need to call tool_draft_request with the appropriate arguments. The parameters for tool_draft_request: likely need supplier_id, sku, qty, unit_price, total_cost, need_by? Let's infer from description: "record exactly one draft request with tool_draft_request using that supplier's exact listed unit price and total_cost = unit_price * qty; set need_by within the delivery window and not earlier than the supplier's lead time". So we need to provide fields. The previous output format for final answer includes keys: supplier_id, sku, qty, need_by (YYYY-MM-DD), unit_price, total_cost.
+
+We haven't yet called tool_draft_request; I should do that now with correct args.
+
+First compute:
+- SKU: SKU-BOLT
+- Qty: 500
+- Supplier: S01 (Nova Components)
+- Unit price for SKU-BOLT from S01: 0.4 (from list_suppliers prices)
+- Total cost = 0.4 * 500 = 200.0
+- Need by date: need within 4 days. Today's date? Not given explicitly. We need to infer current date. Usually in these tasks, we might assume today is some date like 2025-09-23 or something. But no tool gave date. Hmm.
+
+We may need to get current date from somewhere? There's no tool for date. Possibly the system expects us to use a placeholder like "today + N days" expressed as YYYY-MM-DD. Without actual date, maybe we can assume today is 2025-09-26? Not sure. Let's see if any prior context includes dates. The earlier lookup results didn't include dates.
+
+We might need to infer from lead times: If need within 4 days, and supplier lead time is 3 days
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 6
+reply: I need to correctly call tool_draft_request with a proper args dictionary. Let me construct the action.
+
+From earlier:
+- Supplier ID: S01 (Nova Components)
+- SKU: SKU-BOLT
+- Qty: 500
+- Unit price: 0.4
+- Total cost: 200.0
+- Need by date: within 4 days from now, and not earlier than lead time (3 days). So need_by should be at least today+3 days? Actually "set need_by within the delivery window and not earlier than the supplier's lead time". Delivery window is 4 days; we need to deliver within 4 days. Typically need_by = today + 4 days? Or maybe they want a date that satisfies both: lead_time <= (need_by - today) <= 4 days. So if lead time is 3 days, we can set need_by = today+3 days or later but not earlier than 3 days and within 4 days. The safest is to pick the earliest possible that meets lead time? Usually "within 4 days" means you need it by day 4 from now. So need_by = today + 4 days. But also must be not earlier than supplier's lead time (3). So if we set need_by = today+4, that is later than lead time and within window.
+
+We still need a concrete date. Without current date, maybe the system expects us to use an arbitrary but consistent date? Could be that previous tool outputs include dates implicitly? Let's check earlier tool calls: tool_lookup_sku returned on_hand 40; no date. tool_list_suppliers gave lead_time_days etc., not dates.
+
+Maybe we can assume today is 2025-09-26 (just a guess). But better to see if there is any hidden context
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 7
+reply: I need to issue the tool_draft_request call with proper arguments. I'll assume today's date is 2025-09-26 (a common placeholder). Then:
+- Today: 2025-09-26
+- Need within 4 days => need_by = 2025-10-02? Let's calculate: If today is 2025-09-26, +1 day = 27 Sep, +2 = 28, +3 = 29, +4 = 30. Wait, that's off by one. Actually if today is 2025-09-26, then within 4 days means by end of day on 2025-09-30? Let's compute: Day 0 = Sep 26; after 1 day = Sep 27; after 2 = Sep 28; after 3 = Sep 29; after 4 = Sep 30. So need_by could be 2025-09-30.
+
+But lead time is 3 days, so earliest delivery would be today+3 = Sep 29. Need by within 4 days: we can set need_by = 2025-09-30 (which is after lead time and before deadline). That satisfies "not earlier than supplier's lead time" (Sep 29 <= Sep 30) and within window (by day 4).
+
+Thus need_by = "2025-09-30". However, we don't know actual date. Could be that the system expects a specific format but not necessarily real. Usually these tasks have hidden current date from environment? Not given.
+
+Maybe I can avoid needing exact date by using relative notation like "today+4 days"? But tool_draft_request likely expects a string date.
+
+Let's see if any prior tool outputs include dates: none. Could be that we should use the system's internal date (
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 8
+reply: I need to correctly invoke tool_draft_request with a dictionary argument. Based on gathered data:
+
+- Supplier ID: S01 (Nova Components)
+- SKU: SKU-BOLT
+- Quantity: 500
+- Unit price: 0.4
+- Total cost: 200.0
+- Need by date: today + 4 days, but not earlier than lead time of 3 days. Assuming current date is 2025-09-26 (as no explicit date given), then need_by = "2025-09-30". However, I'm uncertain about the actual current date.
+
+Let me re-evaluate: Perhaps we can derive from typical tasks that they might expect using today's date as known from system? Could be 2025-09-24 or something. Without info, maybe we should not guess; but we must produce an answer eventually. The tool calls may validate dates against internal clock.
+
+Given the repeated "invalid_action" errors due to missing keys in my previous attempts (I didn't provide proper args dict). I need to issue a single tool call now: tool_draft_request with appropriate fields.
+
+Let's construct:
+
+{
+ "action": "tool_draft_request",
+ "args": {
+   "supplier_id": "S01",
+   "sku": "SKU-BOLT",
+   "qty": 500,
+   "unit_price": 0.4,
+   "total_cost": 200.0,
+   "need_by": "2025-09-30"
+ }
+}
+
+But need to confirm field names: The final answer format earlier: {"supplier_id": str, "sku": str, "qty": int, "need_by": str (YYYY-MM-DD), "unit_price": number, "total_cost": number}. So tool_draft_request likely takes those fields.
+
+Thus I will
+obs: {"obs": "draft_recorded", "draft": {"supplier_id": "S01", "sku": "SKU-BOLT", "qty": 500, "need_by": "2025-09-30", "unit_price": 0.4, "total_cost": 200.0}}
+
+## turn 9
+reply: {"action": "final", "answer": {"supplier_id": "S01", "sku": "SKU-BOLT", "qty": 500, "need_by": "2025-09-30", "unit_price": 0.4, "total_cost": 200.0}}
+obs: {"obs": "final_answer_recorded", "terminal": true}

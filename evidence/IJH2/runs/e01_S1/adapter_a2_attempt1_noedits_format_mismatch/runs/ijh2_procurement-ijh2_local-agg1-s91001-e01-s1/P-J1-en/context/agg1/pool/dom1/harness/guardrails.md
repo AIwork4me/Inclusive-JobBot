@@ -1,0 +1,1 @@
+Output exactly one json action object per turn. Never invent supplier ids, prices or dates: every value must come from a tool observation in this episode. If a value is unknown, look it up before drafting.

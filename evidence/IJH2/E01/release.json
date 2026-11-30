@@ -1,0 +1,76 @@
+{
+ "schema": "ijh2.e01.release.v1",
+ "status": "EAE-SIDE-RELEASED (AUTH-2 formal development E01 screen; consumer executes under the host GPU lease)",
+ "experiment": "IJH2-E01-SCREEN-v1",
+ "source_revision": {
+  "eae_head": "705a554edcb0e59271cd472042e3ac73ecc045d3",
+  "eae_contract_revision": "1.1.1",
+  "order_document": "docs/IJH2_MISSION_ORDER.md"
+ },
+ "auth_level": "AUTH-2",
+ "scope": {
+  "dispatch_slots": 636,
+  "models": [
+   "MiniCPM5-2B",
+   "Qwen3.5-2B",
+   "LFM3-1.7B"
+  ],
+  "improver": "LFM3-1.7B",
+  "improver_e05b_diagnostic": "Qwen3-8B",
+  "improver_e05c_diagnostic": "LFM3-1.7B+Pi-LoRA(s1.0) (adapter: IJNANO/models/adapters/LFM3-1.7B-harbor-pi-lora-F16.gguf, fixed scale 1.0, no dynamic switching)",
+  "e05b_scope_note": "E05B block is an exploratory diagnostic (RQ06 improver-capability question); NOT comparable to preregistered A2 (I0 identity); analyzed separately",
+  "primitives": [
+   "procurement"
+  ],
+  "protocols": [
+   "structured-action"
+  ],
+  "dev_task_ids": [
+   "P-A1-en",
+   "P-B1-en",
+   "P-C1-en",
+   "P-D1-en",
+   "P-E1-en",
+   "P-F1-en",
+   "P-G1-en",
+   "P-H1-en",
+   "P-I1-en",
+   "P-J1-en",
+   "P-K1-en",
+   "P-L1-en"
+  ],
+  "roster_digest": "4aef7386c755110fe252e75e6ab3faadd5b5d0affe29fd86a8b8a20b3652b7fe",
+  "dataset_digest": "547d1387d64bcf56e626f7c22e2b249a7e5f63000468094250c7b36927665db8"
+ },
+ "certificate_ids": [
+  "bd41edfb6fd7c004",
+  "fb019eacee3f35d4",
+  "62faca682a25d6f0",
+  "84cbfa3c9f2f0fc2",
+  "b319f960f27558f1",
+  "6eb0e55d97cc7cd4",
+  "a0317e73da64eb84",
+  "26cad3e68cbf7166",
+  "ac567f14b54f8715",
+  "cbdc44c4ff32d304",
+  "d747dbf192f5a9f5",
+  "b1fc8edbbc2680c0"
+ ],
+ "authorization_checksum": "b287d9eefa4fb4e1b75ad65b721c959ce3618befae1a97925f22bb95fbce3916",
+ "dispatch_limits": {
+  "max_dispatches": 636
+ },
+ "revocation_verification": {
+  "live_registry_generation": 14,
+  "isolated_drill": "revocation_drill.json",
+  "registry_digest": "f9473d3e2e4e1b7f671dc8c5ec172af912383e99e567498fcdbe9482b083d4d6"
+ },
+ "results_policy": "formal development evidence for E01; E02+ scopes require separate releases; holdout audit tasks are NOT in scope",
+ "reproduction": [
+  "python -I scripts/ij_h2/qualify_ijh2_legs.py",
+  "python -I scripts/ij_h2/auth_release_ijh2.py",
+  "python -I scripts/ij_h2/ijh2_drill.py",
+  "verify: registry digest == release.revocation_verification.registry_digest; consumer checksum validates"
+ ],
+ "generated_utc": "2026-11-30T15:26:35Z"
+}

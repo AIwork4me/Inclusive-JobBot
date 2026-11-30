@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "campaign_start_utc": "2026-11-30T13:22:30Z",
+  "campaign_deadline_utc": "2026-11-30T23:22:30Z",
+  "reporting_boundary_utc": "2026-11-30T22:22:30Z",
+  "total_budget_hours": 10,
+  "final_reserve_minutes": 60,
+  "deadline_frozen": true,
+  "reset_on_resume": false,
+  "gpu_lease": {
+    "policy": "single host-wide lease; physical dispatch only under IJH2-scoped EAE release; release lease when no qualified physical work remains",
+    "distinguish": "campaign elapsed time vs actual GPU dispatch duration recorded separately"
+  },
+  "waves": {
+    "A": {"window": "until M01/M02 ready", "work": "CPU: upstream audit, demo, tests, adapter, rosters, evaluation prep, security controls"},
+    "B": {"window": "after EAE release", "work": "E01 screen -> E02 matched causal blocks -> E03/E04/E05 first blocks; breadth before scale"},
+    "C": {"window": "as budget allows", "work": "E06 accumulation + transfer audit, E07 frozen harness, E08 cross-occupation"},
+    "D": {"window": "only if budget remains", "work": "full matrices, E09 factorial, E11 soak"}
+  },
+  "scheduling_rules": [
+    "complete matched blocks rather than finishing one arm with empty comparators",
+    "after first admitted physical block, re-estimate rollout/improver/selector durations and model-switch cost, recalculate plan",
+    "avoid starting a block that cannot be safely persisted before the reporting boundary",
+    "checkpoint after each completed matched block; persist raw evidence before marking slots complete"
+  ],
+  "physical_slot_caps_nominal": {
+    "E01": 324, "E02": 864, "E02_stages": 432, "E03": 216, "E04": 576, "E04_stages": 432,
+    "E05": 312, "E06_stream": 480, "E06_audit": 288, "E07": 240, "E08": 180, "E09": 192,
+    "note": "caps are upper bounds; expected overnight coverage is a matched subset per wave rules; partial coverage reported explicitly"
+  }
+}

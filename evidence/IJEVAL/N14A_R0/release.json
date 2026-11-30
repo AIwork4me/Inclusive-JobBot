@@ -1,0 +1,68 @@
+{
+ "schema": "ijeval.n14a_r0.release.v1",
+ "status": "EAE-SIDE-RELEASED (AUTH-1 diagnostic execution by the IJ-NANO owner under the host GPU lease; EAE does not acquire the lease)",
+ "experiment": "N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1",
+ "source_revision": {
+  "eae_head": "b4e26cb6d23bcc0eea4323c94d40fd85f8288792",
+  "eae_contract_revision": "1.1.1",
+  "order_document": "docs/IJEVAL_MISSION_ORDER_14A_PRIORITY.md"
+ },
+ "auth_level": "AUTH-1",
+ "scope": {
+  "slots": 48,
+  "models": [
+   "MiniCPM5-2B",
+   "LFM3-1.7B",
+   "Qwen3.5-2B"
+  ],
+  "reasoning_policies": [
+   "T0",
+   "T1",
+   "T2-64",
+   "T2-128",
+   "T2-256",
+   "T2-512"
+  ],
+  "primitives": [
+   "C02",
+   "C04"
+  ],
+  "protocols": [
+   "chat"
+  ],
+  "probe_tasks": [
+   "n03-C02-project-d00",
+   "n03-C04-retail-d00"
+  ],
+  "roster_digest": "0ad89739cba4c018a2cb75f7abd53170989c0d3c4cb51e88adcf88906b01d0fa",
+  "dataset_digest": "045cf42fdfe1a03f688dae939511912cdeb8c6756bc060d4303456e16687c7f4"
+ },
+ "certificate_ids": [
+  "bd41edfb6fd7c004",
+  "fb019eacee3f35d4",
+  "62faca682a25d6f0",
+  "84cbfa3c9f2f0fc2"
+ ],
+ "authorization_checksum": "452cf6b3eb207bc234db507e91b82a10c94f4905421eeb89c27cf6e1e1d5aaa4",
+ "dispatch_limits": {
+  "max_trials": 48
+ },
+ "revocation_verification": {
+  "live_registry_generation": 6,
+  "revoked_and_stays_revoked": [
+   {
+    "certificate_id": "512efb617a9cb4c8",
+    "reason": "drill"
+   }
+  ],
+  "isolated_drill": "revocation_drill.json",
+  "registry_digest": "bc9bcf407e4c393ca4b34aada1092aca02b27849b2cc0c89993cb4120bcf6ab3"
+ },
+ "results_policy": "diagnostic only; must not enter formal capability rankings; acceptance of observed wire behavior is a separate later judgment",
+ "reproduction": [
+  "python -I scripts/ij_eval_assurance/r0_wire_release.py",
+  "python -I scripts/ij_eval_assurance/r0_drill.py",
+  "verify: registry digest == release.revocation_verification.registry_digest; authorization checksum verifies under the consumer provider at IJNANO HEAD >= 007c432"
+ ],
+ "generated_utc": "2026-11-30T12:33:04Z"
+}

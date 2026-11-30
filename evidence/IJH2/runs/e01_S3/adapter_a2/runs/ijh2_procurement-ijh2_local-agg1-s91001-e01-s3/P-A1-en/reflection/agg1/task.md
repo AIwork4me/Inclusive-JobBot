@@ -1,0 +1,1 @@
+We need 500 pieces of SKU-BOLT delivered within 4 days from today. Company policy: fasteners require an ISO9001-certified supplier. Find the compliant supplier and record a draft request at that supplier's listed unit price, need_by = latest allowed delivery date that the supplier can meet.

@@ -1,0 +1,1 @@
+We need 120 pieces of SKU-BOLT within 5 days; fasteners require ISO9001. Record the draft with the compliant supplier offering the lower unit price.

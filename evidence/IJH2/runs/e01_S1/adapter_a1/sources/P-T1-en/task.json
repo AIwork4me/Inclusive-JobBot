@@ -1,0 +1,61 @@
+{
+ "case_id": "P-T1",
+ "language": "en",
+ "brief": "We need 220 pieces of SKU-BOLT within 5 days; fasteners require ISO9001. Two ISO9001 suppliers exist; pick the cheaper compliant one and record the draft.",
+ "world_public": {
+  "today": "2026-12-01",
+  "suppliers": [
+   {
+    "id": "R01",
+    "name": "Helios Fasteners",
+    "certs": [
+     "ISO9001",
+     "CE"
+    ],
+    "lead": 4,
+    "prices": {
+     "SKU-BOLT": 0.42,
+     "SKU-VALVE": 13.1
+    }
+   },
+   {
+    "id": "R02",
+    "name": "Ionia Parts",
+    "certs": [
+     "ISO9001"
+    ],
+    "lead": 2,
+    "prices": {
+     "SKU-BOLT": 0.44,
+     "SKU-VALVE": 12.8
+    }
+   },
+   {
+    "id": "R03",
+    "name": "Juno Traders",
+    "certs": [],
+    "lead": 1,
+    "prices": {
+     "SKU-BOLT": 0.29,
+     "SKU-VALVE": 9.99
+    }
+   }
+  ],
+  "cert_rules": {
+   "fastener": "ISO9001",
+   "valve": "CE"
+  },
+  "skus": {
+   "SKU-BOLT": {
+    "class": "fastener",
+    "unit": "piece",
+    "on_hand": 500
+   },
+   "SKU-VALVE": {
+    "class": "valve",
+    "unit": "piece",
+    "on_hand": 0
+   }
+  }
+ }
+}
