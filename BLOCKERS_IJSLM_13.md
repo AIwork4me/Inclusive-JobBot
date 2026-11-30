@@ -1,0 +1,8 @@
+# IJ-SLM-1.3 blockers
+
+| Scope | Owner | Disposition |
+|---|---|---|
+| Independent qualification and engineering soak | IJEVAL PR #13 | BLOCKED pending a qualified independently bound evaluation scope and revocation path |
+| Factory admission | IJ-SLM and IJEVAL | BLOCKED pending numerical, semantic and scoped engineering acceptance |
+| Independent selection and commercial deployment | Independent evaluation and owner | BLOCKED. Selection remains NO_QUALIFIED_CONFIGURATION and the protected holdout remains unopened. |
+| W7900 and DX-M2 physical execution | Target machine owners | NOT_RUN in this mission scope |
