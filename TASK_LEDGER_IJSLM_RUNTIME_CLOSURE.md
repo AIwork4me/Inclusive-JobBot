@@ -9,3 +9,4 @@
 | R1-strict isolated build | PASS | [Strict candidate manifest](evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-manifest.json) |
 | R1-strict expanded routing controls | PASS | 46/46 on the pinned Vulkan host. |
 | ShortConv observer build | PASS | Distinct instrumented runtime manifest. |
+| ShortConv graph observation | PASS | Live diagnostic reproduced the recurrence witness and located the first observed projection differences. |

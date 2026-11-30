@@ -7,14 +7,19 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import time
 from unittest.mock import patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request
 from uuid import uuid4
 
 from audit import write_evidence
-from benchmarks.root_cause.gpu_lease import windows_query
+from business_tools import encode_state
+from benchmarks.competitive_slm.tc_v2_candidate import server_environment
+from benchmarks.root_cause.generation_capture import CaptureClient
+from benchmarks.root_cause.gpu_lease import physical_gpu, windows_query
+from benchmarks.root_cause.windows_job import job_process
 from evaluation.aeve.gpu_handoff import require_handoff
 from evaluation.aeve.runtime import ROOT, fingerprint
 from scripts.tools.verify_ij06_evidence import verify_gpu
@@ -25,6 +30,7 @@ from .ha11_compatibility_admission import cases as development_cases
 from .ha11_preflight import CORRECTED, DIRECT, FLAGS as SDK_FLAGS, FixedChatClient, checked_runtime, trial
 from .tc_capability_replay import assess
 from .tc_v3 import FIRST_SEED
+from .sdk_adapter_development import require_idle_controller
 from .ha11_shortconv import compare_states, snapshot
 
 
@@ -36,6 +42,8 @@ SHORTCONV_MODES = {
     "no-graph-reuse": {"LLAMA_GRAPH_REUSE_DISABLE": "1"},
     "no-vulkan-fusion": {"GGML_VK_DISABLE_FUSION": "1"},
     "no-vulkan-optimizer": {"GGML_VK_DISABLE_GRAPH_OPTIMIZE": "1"},
+    "no-vulkan-async": {"GGML_VK_DISABLE_ASYNC": "1"},
+    "no-flash-attention": {},
 }
 TRACE_PATCH = PATCH.with_name("llama-b12359-observe-shortconv-graph.patch")
 TENSOR_TRACE = "IJSLM_SHORTCONV_TENSOR_TRACE"
@@ -158,10 +166,10 @@ def route_matrix(client, *, strict_extensions):
                                "token_equivalence": ha.verdict(before["tokens"] == after["tokens"])}}
 
 
-def shortconv(client, folder, fresh_mode, tensor_trace=None):
+def shortconv(client, folder, fresh_mode, tensor_trace=None, *, short_only=False):
     modes = {}
     for mode, (cached, prompts) in cache.PROMPTS.items():
-        if fresh_mode and mode != fresh_mode:
+        if (fresh_mode and mode != fresh_mode) or (short_only and cached):
             continue
         prompt = prompts[0]
         records, states, probes = {}, {}, {}
@@ -216,9 +224,9 @@ def agent_pilot(port, folder, run_id, harness, cohort, trace):
                 "failure_type": (result.get("failure") or {}).get("type"),
                 "provider_requests": len(result["wire"]),
                 "callback_statuses": [row["status"] for row in result.get("callbacks", ())],
-                "ordered_actions_sha256": fingerprint([
-                    (call.get("tool"), call.get("arguments"), call.get("decision")) for call in result["calls"]
-                ]),
+                "ordered_actions_sha256": sha256(encode_state([
+                    [call["tool"], call["arguments"], call["decision"]] for call in result["calls"]
+                ]).encode()).hexdigest(),
                 "terminal_answer_sha256": fingerprint(result.get("answer")),
                 "assessment": assess(result, oracle, "BLOCKED"),
             })
@@ -283,7 +291,8 @@ def run(args):
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"run_id": run_id, "git_sha": git_head(), "runner_sha256": digest(Path(__file__)),
               "order_sha256": digest(ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"),
-              "runtime": runtime_name, "host": host(), "shortconv_intervention": runtime_overrides,
+              "runtime": runtime_name, "host": host(),
+              "shortconv_intervention": args.shortconv_intervention, "runtime_env": runtime_overrides,
               "engine": joint_pin, "base": registry["base"]["asset"], "core_trial_attribution": 0,
               "dataset_sha256": fingerprint({"mode": args.mode, "seed": ha.SEED, "prompts": cache.PROMPTS}),
               "arms": {}}
@@ -291,9 +300,12 @@ def run(args):
         report["dataset_sha256"] = fingerprint([cohort, PILOT_TRACKS, FIRST_SEED])
     if report["host"]["driver"] != joint_pin["driver"]:
         raise ValueError("Radeon driver differs from the frozen runtime")
+    if args.mode == "cpu-shortconv":
+        cpu_reference(args, binary, model, handoff, report)
+        return
     weights = {"routing": ["HA-O"], "shortconv": ["Original", "fresh-short", "fresh-warm"],
                "positive": list(cache.WEIGHTS), "agent-pilot": list(cache.WEIGHTS)}[args.mode]
-    if runtime_overrides:
+    if args.shortconv_intervention != "reference":
         weights = ["Original"]
     for name in weights:
         spec = adapter_spec(registry, "Original" if name.startswith("fresh-") else name)
@@ -301,6 +313,8 @@ def run(args):
         folder = args.output / name
         folder.mkdir()
         flags = (*ha.FLAGS, "--slots", "--slot-save-path", str(folder))
+        if args.shortconv_intervention == "no-flash-attention":
+            flags += ("--flash-attn", "off")
         native_trace = folder / "native.jsonl" if cohort else None
         tensor_trace = folder / "shortconv-tensor.jsonl" if instrumented else None
         child_env = runtime_overrides
@@ -338,9 +352,55 @@ def run(args):
         report["arms"][name] = {"adapter_sha256": spec["sha256"] if spec else None,
                                 "launch": launch, "loaded_runtime_module_sha256": modules,
                                 "physical_gpu": ha.verdict(physical),
+                                "flags": [value for value in flags if value != str(folder)],
                                 "telemetry": boot_details(folder, launch, joint_pin), "observed": observed}
         write_evidence(args.output / "report.json", report)
         print(name, ha.verdict(physical), flush=True)
+
+
+def cpu_reference(args, binary, model, handoff, report):
+    require_idle_controller()
+    if ha.owner_capture_active():
+        raise BlockingIOError("the owner capture or another controller is active")
+    flags = list(ha.FLAGS)
+    flags[flags.index("--device") + 1] = "none"
+    flags[flags.index("--n-gpu-layers") + 1] = "0"
+    log = args.output / "server.log"
+    command = [str(binary), "-m", str(model), "--host", "127.0.0.1", "--port", str(args.port),
+               "--alias", ha.ALIAS, "--log-file", str(log), *flags, "--slots",
+               "--slot-save-path", str(args.output.resolve())]
+    with physical_gpu(mission_id="IJ-SLM-1.2", runtime_session=report["run_id"],
+                      lease_owner="cpu-reference-reservation") as lease:
+        if any(lease[key] != handoff["lease"][key] for key in ("host_sha256", "gpu_physical_sha256")):
+            raise ValueError("CPU reference host differs from the frozen handoff")
+        with job_process(command, cwd=binary.parent, env=server_environment(),
+                         creationflags=subprocess.CREATE_NO_WINDOW, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL) as process:
+            client = CaptureClient(args.port)
+            for _ in range(90):
+                if process.poll() is not None:
+                    raise RuntimeError("CPU reference exited before readiness")
+                try:
+                    props = get(client, "/props")
+                    break
+                except (URLError, TimeoutError):
+                    time.sleep(1)
+            else:
+                raise TimeoutError("CPU reference did not become ready")
+            socket_owner = windows_query(f"(Get-NetTCPConnection -LocalPort {args.port} -State Listen).OwningProcess")
+            boot = log.read_text(encoding="utf-8", errors="replace")
+            offload = re.findall(r"offloaded (\d+)/(\d+) layers to GPU", boot)
+            if (socket_owner != str(process.pid) or props["model_alias"] != ha.ALIAS
+                    or props["build_info"] != report["engine"]["engine_build"]
+                    or Path(props["model_path"]).resolve() != model
+                    or not offload or int(offload[-1][0]) != 0):
+                raise ValueError("CPU reference did not prove listener identity and zero offload")
+            observed = shortconv(client, args.output, None, short_only=True)
+        report["arms"]["Original"] = {"backend": "CPU", "physical_gpu": "NOT_RUN",
+                                     "layers_offloaded": 0, "lease": lease, "pid": process.pid,
+                                     "server_log_sha256": digest(log), "observed": observed}
+        write_evidence(args.output / "report.json", report)
+    print("Original CPU reference recorded", flush=True)
 
 
 def get_loaded_modules(pid, engine, expected):
@@ -360,7 +420,7 @@ def get_loaded_modules(pid, engine, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("routing", "shortconv", "positive", "agent-pilot"))
+    parser.add_argument("mode", choices=("routing", "shortconv", "positive", "agent-pilot", "cpu-shortconv"))
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18761)
@@ -371,6 +431,8 @@ def main():
     args = parser.parse_args()
     if args.shortconv_intervention != "reference" and args.mode != "shortconv":
         parser.error("a ShortConv intervention requires shortconv mode")
+    if args.mode == "cpu-shortconv" and args.r1_manifest:
+        parser.error("CPU reference runs the original engine with zero offload")
     if args.extended_routing and args.mode != "routing":
         parser.error("extended routing controls require routing mode")
     if (args.r1_engine is None) != (args.r1_manifest is None):
