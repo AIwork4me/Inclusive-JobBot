@@ -1,0 +1,5 @@
+# C03 SLM gate locking candidate
+
+Tracks #16. Parent 633166ad52722b576f1ace393677c0af3963fa67 (PR #9). Exact-head failure 46533406572: Linux cannot import msvcrt. Source review also identified a stale check/append window: independently instantiated gates check ceilings outside the lock and only refresh while appending; a prior breaker reset can mask a later trip. These are source findings, not executed red evidence in this session.
+
+Use a platform-specific file lock under a reentrant in-process transaction. Read the ledger after acquiring the lock, hold it across authorization checks and durable append, bind release checksum, parse a single revocation snapshot, bind reset to the latest trip. Three new controls cover stale instance, actual subprocess contention and retrip. No physical requests. The patch does not change model/roster/release identities or replace the EAE authority trust model. Independent authority authenticity and crash/revocation timing review remain required. Full precommit scan and local regression NOT_RUN; hosted checks must pass. Do not deploy from candidate or count synthetic controls as physical qualification.

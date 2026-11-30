@@ -254,3 +254,75 @@ def test_safe_interruption_and_exact_resume(tmp_path):
         closed.admit_episode("C5", "task-001", "en", 0, "ep-1", resume=True)
     with pytest.raises(AuthorizationDenied, match="authorized, unclosed"):
         closed.admit_episode("C5", "task-001", "en", 3, "never", resume=True)
+
+
+def test_stale_gate_cannot_exceed_ceiling(tmp_path):
+    limits = {"sdk_episodes": 8, "provider_dispatches": 1}
+    first = gate(tmp_path, ledger="stale.jsonl", ceilings=limits)
+    token = first.admit_episode("C4", "task-000", "zh", 0, "ep-1")
+    stale = gate(tmp_path, ledger="stale.jsonl", ceilings=limits)
+    assert first.admit_dispatch(token, "model") == 1
+    with pytest.raises(AuthorizationDenied, match="provider_dispatches ceiling"):
+        stale.admit_dispatch(token, "model")
+    assert stale.ledger.count("PROVIDER_DISPATCH") == 1
+
+
+def test_two_processes_contend_for_one_dispatch(tmp_path):
+    limits = {"sdk_episodes": 8, "provider_dispatches": 1}
+    first = gate(tmp_path, ledger="contended.jsonl", ceilings=limits)
+    token = first.admit_episode("C4", "task-000", "zh", 0, "ep-1")
+    child = """
+import sys
+from pathlib import Path
+from benchmarks.slm10.eae_gate import Gate, AuthorizationDenied
+root = Path(sys.argv[1])
+g = Gate(root/'release.json', root/'roster.json', root/'runtime.json',
+         root/'weights.json', root/'contended.jsonl', root/'revocation.json')
+print('READY', flush=True)
+sys.stdin.readline()
+try:
+    g.admit_dispatch(sys.argv[2], 'model')
+except AuthorizationDenied:
+    print('DENIED', flush=True)
+else:
+    print('ADMITTED', flush=True)
+"""
+    from concurrent.futures import ThreadPoolExecutor
+    children = []
+    try:
+        for _ in range(2):
+            children.append(subprocess.Popen(
+                [sys.executable, "-c", child, str(tmp_path), token],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, cwd=ROOT,
+                env={**os.environ, "PYTHONPATH": f"{ROOT / 'src'}{os.pathsep}{ROOT}"}))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            ready = [pool.submit(proc.stdout.readline) for proc in children]
+            assert [r.result(timeout=30).strip() for r in ready] == ["READY", "READY"]
+            outcomes = [pool.submit(proc.communicate, "go\n", 30) for proc in children]
+            results = [r.result(timeout=35) for r in outcomes]
+        assert all(proc.returncode == 0 for proc in children), results
+        assert sorted(out.strip() for out, _ in results) == ["ADMITTED", "DENIED"]
+    finally:
+        for proc in children:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait(timeout=10)
+    latest = gate(tmp_path, ledger="contended.jsonl", ceilings=limits)
+    assert latest.ledger.count("PROVIDER_DISPATCH") == 1
+
+
+def test_second_breaker_trip_after_reset_refuses_stale_instance(tmp_path):
+    first = gate(tmp_path, ledger="second-trip.jsonl")
+    first.trip_breaker("first fault")
+    tripped = first.ledger.last("BREAKER_TRIPPED")
+    reset = {"schema_version": "eae.breaker-reset/1", "release_id": "rel-001",
+             "reset_id": "reset-1", "tripped_digest": tripped["digest"],
+             "certificate_id": "cert-active", "certificate_sha256": "f" * 64}
+    reset["authorization_checksum"] = authorization_checksum(reset)
+    first.authorized_reset(reset)
+    token = first.admit_episode("C4", "task-000", "zh", 0, "ep-1")
+    stale = gate(tmp_path, ledger="second-trip.jsonl")
+    first.trip_breaker("second fault")
+    with pytest.raises(AuthorizationDenied, match="circuit breaker is open"):
+        stale.admit_dispatch(token, "model")
