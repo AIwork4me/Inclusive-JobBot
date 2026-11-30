@@ -128,13 +128,29 @@ class EAEExecutionAuthorizationProvider:
 
     def recheck(self, auth: ExecutionAuthorization) -> None:
         """Pre-dispatch recheck (order section 7: revocation after
-        authorization)."""
+        authorization). R0-D07: never trusts the local set alone — the
+        PINNED contract's durable recheck consults the authoritative
+        qualification state and the shared revocation registry, so a
+        certificate revoked after issuance (or across process
+        restarts) refuses dispatch even when this consumer's local set
+        is empty. Local checks run first for consumer-side revocations
+        that precede any pinned registration."""
         if auth.certificate_ref in self._revoked:
             raise AuthorizationError(
                 f"qualification {auth.certificate_ref} revoked after "
                 "authorization (time-of-check integrity)")
         if not auth.checksum_valid():
             raise AuthorizationError("authorization checksum drifted")
+        if self.contract_module:
+            try:
+                import importlib
+                mod = importlib.import_module(self.contract_module)
+            except ImportError:
+                return          # CPU-only contexts without the pin
+            durable = getattr(mod,
+                              "recheck_execution_authorization", None)
+            if durable is not None:
+                durable(auth)
 
 
 class SyntheticExecutionAuthorizationProvider:

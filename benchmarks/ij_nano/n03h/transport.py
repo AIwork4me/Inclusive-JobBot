@@ -18,6 +18,8 @@ import time
 import urllib.request
 
 from benchmarks.ij_nano.n02r.controller_v2 import ServerSession, post_json
+from benchmarks.ij_nano.n03h.wire import (
+    CAPTURE_IMPLEMENT_ID, field_state, response_state, state_text)
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
@@ -76,6 +78,43 @@ def renderer_digest() -> str:
     return hashlib.sha256(src).hexdigest()
 
 
+def runtime_identity_digest(model: str, weights_sha: str,
+                            reasoning_policy: str,
+                            lora_sha: str | None = None,
+                            engine_exe_sha: str | None = None,
+                            backend: str = "vulkan",
+                            chat_template: str | None = None,
+                            reasoning_budget: int | None = None,
+                            generation_budget: int = 1024,
+                            context: dict | None = None,
+                            sampling: dict | None = None,
+                            protocol: str = "chat",
+                            schema_id: str | None = None) -> str:
+    """R0-D02 transport identity: a canonical digest over EVERY
+    runtime-relevant parameter. Two transports may be shared only when
+    this digest is equal (model, weights, adapter, binary, backend,
+    template, reasoning mode/budget, generation budget, context,
+    sampling, protocol, schema). Server-level reasoning controls make
+    policy-mismatched sharing a physical misconfiguration, so the
+    policy is part of the identity, and _bind_transport refuses any
+    mismatch before dispatch."""
+    material = {
+        "model": model, "weights_sha256": weights_sha,
+        "lora_sha256": lora_sha, "engine_exe_sha256": engine_exe_sha,
+        "backend": backend, "chat_template": chat_template,
+        "reasoning_policy": reasoning_policy,
+        "reasoning_budget": reasoning_budget,
+        "generation_budget": generation_budget,
+        "context": context or {"n_ctx": 8192, "ngl": 99,
+                               "cache_reuse": 256},
+        "sampling": sampling or dict(SAMPLING),
+        "protocol": protocol, "schema_id": schema_id,
+        "renderer_sha256": renderer_digest(),
+    }
+    blob = json.dumps(material, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
 class ChatTransport:
     """One llama-server per model (fixed configuration, isolated
     process). ``submit`` renders the canonical prompt, POSTs the actual
@@ -92,16 +131,45 @@ class ChatTransport:
                 f"unknown reasoning policy {reasoning_policy!r}; "
                 f"expected one of {sorted(REASONING_POLICY_FLAGS)}")
         self.reasoning_policy = reasoning_policy
+        self.weights_path = pathlib.Path(weights_path)
         flags = list(CONTEXT_FLAGS) + \
             list(REASONING_POLICY_FLAGS[reasoning_policy])
         if lora_file is not None:
             # fixed-adapter isolated server process (order section 4.2)
             flags += ["--lora", str(lora_file)]
+        self.profile_flags = list(flags)
         self.session = ServerSession(
             backend="vulkan", model=str(weights_path), alias=model_alias,
             port=port, workdir=workdir, profile_flags=flags)
         self.base = f"http://127.0.0.1:{port}"
         self.started = False
+        #: actual identity inputs; the campaign binds these from the
+        #: admission evidence (hashed once per model) before dispatch
+        self.weights_sha: str | None = None
+        self.lora_sha: str | None = None
+        self.engine_exe_sha: str | None = None
+
+    def launch_flags(self) -> list[str]:
+        """The ACTUAL server launch flags of the bound process (not the
+        configured request alone)."""
+        session = getattr(self, "session", None)
+        if session is not None:
+            return list(getattr(session, "profile_flags",
+                                getattr(self, "profile_flags", [])))
+        return list(getattr(self, "profile_flags", []))
+
+    def identity_digest(self) -> str:
+        """R0-D02 runtime identity digest of THIS transport, computed
+        from its actual recorded configuration."""
+        return runtime_identity_digest(
+            model=self.alias, weights_sha=self.weights_sha or "",
+            reasoning_policy=self.reasoning_policy,
+            lora_sha=self.lora_sha,
+            engine_exe_sha=self.engine_exe_sha,
+            backend="vulkan",
+            reasoning_budget=int(self.reasoning_policy[3:])
+            if self.reasoning_policy.startswith("T2-") else None,
+            generation_budget=SAMPLING["max_tokens"])
 
     def start(self, deadline_s: float = 600.0) -> dict:
         self.session.start()
@@ -118,6 +186,10 @@ class ChatTransport:
         self.started = False
 
     def submit(self, case: dict) -> tuple[str, dict]:
+        """One physical provider request with lossless wire capture
+        (R0-D04): the complete raw request and complete raw response
+        are preserved; every extracted field carries an explicit state;
+        missing telemetry is never replaced by zero."""
         content = render_chat_user_content(case)
         request = {
             "messages": [{"role": "user", "content": content}],
@@ -130,18 +202,23 @@ class ChatTransport:
         j = post_json(self.base, "/v1/chat/completions", request,
                       timeout=REQUEST_TIMEOUT_S)
         latency_s = time.perf_counter() - t0
-        choice = (j.get("choices") or [{}])[0]
-        message = choice.get("message") or {}
+        choices = j.get("choices")
+        choice = (choices or [{}])[0]
+        message = choice.get("message")
         usage = j.get("usage") or {}
-        # IJ-NANO-14A capture extension (P1 finding F1): persist the
-        # reasoning channel instead of discarding it. The raw text is
-        # carried under "reasoning_content" for the campaign layer to
-        # write to a content-addressed reasoning artifact and strip
-        # from the persisted row. Reasoning is evidence, never a
-        # verdict source (order section 5/16).
-        reasoning_content = message.get("reasoning_content") or ""
+        # R0-D04: explicit field states — absence, null, empty and
+        # non-empty are distinct wire facts, never collapsed by
+        # ``or ""``. Reasoning text is carried under "reasoning_content"
+        # for the campaign layer's content-addressed artifact (as since
+        # 007c432) and only when the field actually holds a string.
+        r_state = field_state(message, "reasoning_content")
+        c_state = field_state(message, "content")
+        reasoning_content = state_text(r_state, message,
+                                       "reasoning_content") or ""
+        final_content = state_text(c_state, message, "content") or ""
         details = usage.get("completion_tokens_details") or {}
         telemetry = {
+            "capture_implement_id": CAPTURE_IMPLEMENT_ID,
             "actual_provider_request": {
                 "temperature": request["temperature"],
                 "seed": request["seed"],
@@ -150,6 +227,7 @@ class ChatTransport:
                 "n_ctx": 8192,
                 "reasoning_policy": self.reasoning_policy,
             },
+            "launch_flags": self.launch_flags(),
             "prompt_sha256": hashlib.sha256(
                 content.encode("utf-8")).hexdigest(),
             "prompt_chars": len(content),
@@ -157,12 +235,21 @@ class ChatTransport:
             "prompt_tokens": usage.get("prompt_tokens"),
             "total_tokens": usage.get("total_tokens"),
             "reasoning_policy": self.reasoning_policy,
+            "reasoning_field_state": r_state,
+            "content_field_state": c_state,
+            "response_state": response_state(choices,
+                                             choice.get("finish_reason")),
             "reasoning_chars": len(reasoning_content),
             "reasoning_tokens_observable": details.get("reasoning_tokens"),
             "finish_reason": choice.get("finish_reason"),
+            "raw_finish_reason_present": "finish_reason" in choice,
             "latency_s": round(latency_s, 3),
             "ttft_s": None,   # not captured on non-streaming endpoint
+            # lossless raw wire evidence (campaign persists these into a
+            # content-addressed wire artifact and strips the row copy)
+            "raw_request": request,
+            "raw_response": j,
         }
         if reasoning_content:
             telemetry["reasoning_content"] = reasoning_content
-        return message.get("content") or "", telemetry
+        return final_content, telemetry
