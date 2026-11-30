@@ -1,5 +1,18 @@
 # IJ-NANO-14A Failure Mechanism Atlas (P1)
 
+> **ADDENDUM v1 (2026-11-30, order §22–25) — read with
+> `reports/IJNANO_14A_SEMANTIC_STRUCTURAL_RECONCILIATION.md`.**
+> (1) The 3,840/3,840 replay below is parser-classification replay
+> agreement, not an independent full semantic re-evaluation.
+> (2) The B-class claim "zero content-correct answers were masked by
+> parsing" is REFUTED at the diagnostic layer: 99/690 are fully
+> semantically correct and 140/690 partial under the real pinned
+> oracle comparisons (`b_class_semantic_diagnostic_summary.json`).
+> (3) The C22 `construction.wrapper` attribution is WITHDRAWN (the
+> field is builder metadata; C22 requires only `is_error` + `code`;
+> C22 is the only such primitive in C01–C32). Historical formal
+> verdicts are unchanged; this banner is the versioned correction.
+
 Offline, AUTH-0 (CPU only) audit of every sealed IJ-NANO-48H physical
 trial — order §5–§6. Machine evidence:
 `evidence/IJNANO/14A/failure_mechanism_atlas.json` +
