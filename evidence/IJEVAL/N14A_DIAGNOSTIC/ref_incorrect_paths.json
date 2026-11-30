@@ -1,0 +1,28 @@
+{
+ "schema": "ijeval.n14a_diag.ref_incorrect_paths.v1",
+ "claim_reproduced": true,
+ "mechanism": "oracle_c.evaluate_response returns ResponseVerdict.INCORRECT on interpreter parse_class != OK WITHOUT running the semantic comparison (truth validated, comparison skipped)",
+ "consequence": "reference-INCORRECT verdicts alone cannot establish semantic incorrectness for structurally-rejected outputs; the 48H atlas B-class 'ALL judged INCORRECT' reading is accordingly caveated",
+ "probes": [
+  {
+   "probe": "C22 prose answer (content correct in prose)",
+   "response": "- Error: Yes\n- Catalog code: E_TIMEOUT",
+   "verdict": "INCORRECT",
+   "reasons": [
+    "no JSON value at the surface"
+   ],
+   "semantic_comparison_ran": false,
+   "note": "verdict INCORRECT with parse-class reasons = structural propagation, no semantic comparison"
+  },
+  {
+   "probe": "C17 prose truths",
+   "verdict": "EMPTY_OUTPUT",
+   "reasons": [
+    "empty model output"
+   ],
+   "note": "same structural path class"
+  }
+ ],
+ "diagnostic_only": true,
+ "generated_utc": "2026-11-30T12:39:44Z"
+}
