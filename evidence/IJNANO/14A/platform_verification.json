@@ -1,0 +1,51 @@
+{
+  "schema": "ij_nano.14A.platform_verification.v1",
+  "verified_utc": "2026-11-30T11:35:00Z",
+  "purpose": "IJ-NANO-1.4A order section 7 - physical platform re-verification before any 14A physical dispatch (offline, CPU-only checks; live lease acquisition is a separate dispatch-time step)",
+  "gpu": {
+    "name": "AMD Radeon RX 7900 XTX",
+    "gfx": "gfx1100",
+    "driver_current": "32.0.21030.2001",
+    "driver_matches_sealed_campaign_identity": true,
+    "sealed_reference": "runs/n03h/N03-AUTH2-DEVELOPMENT-BATCH-A-v2-RQ/admission.json",
+    "pnp_device_id_sealed": "PCI\\VEN_1002&DEV_744C&SUBSYS_0E3B1002&REV_C8\\6&13FD3BF3&0&00000008"
+  },
+  "engine": {
+    "llama_cpp_source": "build b12359, commit b1b770d90 (runtime/llama-cpp/README.md)",
+    "backend": "vulkan (primary; no silent backend replacement permitted)",
+    "exe_path": "runtime/llama-cpp/vulkan/llama-server.exe",
+    "exe_sha256": "38c5affb81c9a8f88f5538c7d11bc445e13bc46a2c6eda05694b8b31a8d45995",
+    "ggml_vulkan_dll_sha256": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+    "both_match_sealed_campaign_identity": true,
+    "note": "Any new runtime binary or backend requires separate qualification (order section 7)."
+  },
+  "weights": {
+    "root_policy": "weights live in the read-only sibling IJSDK worktree; repo-relative manifest at models/ij_sdk/model_manifest.json; paths below recorded without absolute host paths",
+    "primary": {
+      "MiniCPM5-2B": {"rel": "MiniCPM5-2B-GGUF/MiniCPM5-2B-Q8_0.gguf", "sha256_prefix": "c5415f8989bf88a8", "reverified_2026_11_30": true},
+      "LFM3-1.7B": {"rel": "ij_sdk/LFM3-1.7B-GGUF/LFM3-1.7B-Q8_0.gguf", "sha256_prefix": "8f6b24182258205e", "reverified_2026_11_30": true},
+      "Qwen3.5-2B": {"rel": "ij_sdk/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q8_0.gguf", "sha256_prefix": "1b04acba82481755", "reverified_2026_11_30": true}
+    },
+    "reference_present_not_yet_admitted": {
+      "Qwen3-8B-Q8_0.gguf_size_bytes": 8709518112,
+      "Qwen3-14B-Q8_0.gguf_size_bytes": 15698533728,
+      "note": "P6 assets exist; exact asset identity, context capacity and full-GPU-residency admission are a separate P6 step (order section 18). No full-GPU-residency claim is made here."
+    }
+  },
+  "runtime_state": {
+    "llama_server_processes_running": 0,
+    "gpu_idle": true,
+    "host_wide_gpu_lease": "NOT HELD; acquired at dispatch through benchmarks/root_cause/gpu_lease.py; no interference with other inference sessions (order section 7)",
+    "socket_pid_ownership": "verified per server start via the qualified N02R ServerSession procedure (netstat socket->PID), as used by the sealed campaign",
+    "offload_verification": "per-server 'offloaded N/N layers to GPU' line captured in server session state (sealed runs: 43/43 layers for the three 2B models)"
+  },
+  "chat_protocol_identities": {
+    "renderer_sha256": "e5943794644ae98ea4c12c7da719684e282d3d979c364febc77af52de6516384",
+    "renderer_note": "benchmarks/ij_nano/n03h/transport.py unchanged since the sealed campaign (hash matches admission.json chat_renderer_sha256); any 14A runner extension (e.g. reasoning-channel capture) creates a NEW renderer digest and therefore a NEW experiment identity - sealed evidence is never reused across the identity change",
+    "sampling_identity": {"temperature": 0, "seed": 42, "max_tokens": 1024, "n_ctx": 8192, "cache_prompt": true},
+    "known_capture_gap": "reasoning_content channel discarded at capture (P1 finding F1); runner extension required before P3"
+  },
+  "chat_template_fingerprints_sealed": {
+    "note": "per-model rendered template fingerprints recorded in runs/n03h/<experiment>/server/<model>/session.json; re-verified at dispatch time by the same procedure"
+  }
+}
