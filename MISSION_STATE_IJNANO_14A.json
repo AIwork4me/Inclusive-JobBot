@@ -42,10 +42,24 @@
     }
   },
   "gpu_ownership": {
-    "checked_utc": "2026-11-30T15:05:00Z",
-    "owner": "IJ-H2 E01 (scripts/ij_h2/run_e01.py --model S1 --arms A0; PIDs 11360 -> llama-server 12856/19284 on ports 18392/18393, our pinned binary + primary weights)",
-    "policy": "order section 55: exactly one physical GPU owner; do not interrupt; do not preempt; IJ-NANO continues CPU preparation",
-    "r0_physical": "QUEUED behind IJ-H2 E01; acquire host lease only when the owner releases"
+    "checked_utc": "2026-11-30T14:48:09Z",
+    "owner": "IJ-NANO R-0 execution (held the host lease 14:40Z-14:48Z after IJ-H2 E01 released; lease released at seal)",
+    "policy": "order section 55: exactly one physical GPU owner; do not interrupt; do not preempt",
+    "r0_physical": "COMPLETE (48/48 sealed, exactly 48 dispatches)"
+  },
+  "r0_execution_summary": {
+    "sealed_utc": "2026-11-30T14:48:09Z",
+    "physical_attempts": 48,
+    "ledger_intents": 48,
+    "completed_slots": 48,
+    "offline_recoveries": 1,
+    "results_sha256_prefix": "95d2c4d92710c5f9",
+    "wire_findings": {
+      "T1": "SUPPRESSED_SERVER_LEVEL on all 9 slots across all 3 models (reasoning_content FIELD_ABSENT, answer channel produced, no think-tags in content); token-grade zero-suppression NOT_ESTABLISHED (runtime exposes no reasoning-token counters - recorded, never assumed)",
+      "T2_ladder": "reasoning length monotone in N per model; matched-T0 traces (1775-4234 chars) exceed every cap => boundaries exercised; token grade NOT_ESTABLISHED; char layer: bounding 15 / overrun-estimator-edge 7 / total-bound-first 2 / not-established 6",
+      "T0_A1_live": "LFM3 + Qwen default thinking exhaust the 1024 budget on the probes (finish=length, content EMPTY) - the 48H A1 mechanism reproduced live WITH the reasoning channel captured; MiniCPM completes",
+      "repeat_stability": "all 12 preregistered repeat pairs byte-identical (temp 0 / seed 42)"
+    }
   },
   "updated_utc": "2026-11-30T15:05:00Z",
   "tracking_issue": 10,
@@ -221,8 +235,8 @@
     "IJNANO_14A_RESEARCH_PLAN_FROZEN": "GRANTED",
     "IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY": "GRANTED (PASS, 2026-11-30; replay 3,840/3,840 agreement)",
     "IJNANO_14A_R0_RUNNER_INTEGRITY_GO": "GRANTED (S0 scope, 2026-11-30, CPU red-to-green at 732244b: 34/34 new suite, 348/348 regression discovery, checksum 452cf6b3 reproduced at pin 1bff10d, durable revocation refusal proven; software readiness ONLY - physical behavior is the separate S1 gate)",
-    "IJNANO_14A_R0_DIAGNOSTIC_EXECUTION_COMPLETE": "PENDING (S1; separate from integrity gate)",
-    "IJNANO_14A_R0_BEHAVIOR_ACCEPTANCE": "PENDING (IJEVAL independent judgment; never self-signed)",
+    "IJNANO_14A_R0_DIAGNOSTIC_EXECUTION_COMPLETE": "PASS (2026-11-30T14:48:09Z: 48/48 slots sealed, exactly 48 physical attempts = 48 ledger intents, 0 uncertain/failed, 0 integrity problems, 1 offline recovery per section 60; evidence evidence/IJNANO/14A/R0/, report reports/IJNANO_14A_R0_PHYSICAL_WIRE_VERIFICATION.md)",
+    "IJNANO_14A_R0_BEHAVIOR_ACCEPTANCE": "REQUESTED (IJEVAL independent judgment; behavior_acceptance_request.json submitted with wire evidence; never self-signed)",
     "IJNANO_14A_R1_FORMAL_AUTHORIZATION": "PENDING (IJEVAL release; distinct gate)",
     "IJNANO_REASONING_BUDGET_CHARACTERIZED": "PENDING",
     "IJNANO_GENERATION_BUDGET_CAUSAL_EFFECT_CHARACTERIZED": "PENDING",

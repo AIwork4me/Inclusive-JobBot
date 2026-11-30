@@ -1,0 +1,72 @@
+{
+ "schema": "ijnano.14a.r0.behavior_acceptance_request.v1",
+ "submitted_by": "IJ-NANO-1.4A (PR #11)",
+ "submitted_to": "IJEVAL (PR #13, evaluation qualification authority)",
+ "submitted_utc": "2026-11-30T14:53:09Z",
+ "experiment": "N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1",
+ "auth_level": "AUTH-1 (diagnostic execution only)",
+ "ij_nano_commit": "4f089f4 (runner); seal in runs/n03h/N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1/seal.json",
+ "authorization_reference": {
+  "released_checksum": "452cf6b3eb207bc234db507e91b82a10c94f4905421eeb89c27cf6e1e1d5aaa4",
+  "roster_digest": "0ad89739cba4c018a2cb75f7abd53170989c0d3c4cb51e88adcf88906b01d0fa",
+  "eae_pin": "1bff10d",
+  "certificates": [
+   "bd41edfb6fd7c004",
+   "fb019eacee3f35d4",
+   "62faca682a25d6f0",
+   "84cbfa3c9f2f0fc2"
+  ]
+ },
+ "execution_accounting": {
+  "released_dispatch_limit": 48,
+  "physical_attempts": 48,
+  "ledger_total_intents": 48,
+  "completed_logical_slots": 48,
+  "uncertain": 0,
+  "failed": 0,
+  "offline_recoveries": 1,
+  "integrity_problems": [],
+  "results_sha256": "95d2c4d92710c5f9b5b4d7b9f9e50765c71a50faffe39672f15b5e955cf7921c"
+ },
+ "wire_findings": {
+  "T1_thinking_disabled": {
+   "observed": "reasoning_content FIELD_ABSENT on all 9 T1 slots across all 3 models while the answer channel is produced; no think-tag reasoning inside message.content",
+   "class": "SUPPRESSED_SERVER_LEVEL_TOKEN_TELEMETRY_UNAVAILABLE",
+   "n": 9
+  },
+  "T2_budgets_64_128_256_512": {
+   "observed": "reasoning content present and monotone in N per model; matched-T0 traces (1775-4234 chars) exceed every bounded cap so boundaries are exercised",
+   "token_grade_class": "TOKEN_TELEMETRY_UNAVAILABLE (n=30) - runtime exposes no reasoning-token counters; never assumed",
+   "char_provenance_layer": {
+    "BOUNDING_CHAR_PROVENANCE": 15,
+    "OVERRUN_CHAR_PROVENANCE": 7,
+    "TOTAL_BUDGET_BOUND_FIRST": 2,
+    "NOT_ESTABLISHED_CHARS": 6
+   }
+  },
+  "T0_default_thinking": {
+   "observed": "LFM3-1.7B and Qwen3.5-2B exhaust the 1024-token total budget on these probes (finish=length, content EMPTY, reasoning 4234/3810 chars) - the 48H A1 mechanism reproduced live with the reasoning channel now captured; MiniCPM5-2B completes (finish=stop)",
+   "diagnostic_only": true
+  },
+  "repeat_stability": {
+   "all_12_preregistered_pairs_byte_identical": true
+  }
+ },
+ "telemetry_limitation": "pinned b12359 usage carries no reasoning-token counters; token-grade enforcement/suppression claims are NOT_ESTABLISHED and never assumed; char-provenance layer recorded separately",
+ "remaining_uncertainties": [
+  "token-grade reasoning counters absent on this runtime: T1 zero-token suppression and T2 hard-vs-soft enforcement NOT_ESTABLISHED",
+  "char-layer OVERRUN cases are estimator-edge artifacts (chars are not tokens), not demonstrated violations",
+  "two probes x three models: no capability ranking, no formal cognitive claims (order section 16)"
+ ],
+ "raw_evidence_paths": [
+  "runs/n03h/N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1/results.jsonl (48 rows)",
+  "runs/n03h/N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1/artifacts_wire/ (48 lossless raw request+response artifacts, capture n14a-r0-wire-capture-v1)",
+  "runs/n03h/N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1/artifacts_reasoning/",
+  "evidence/IJNANO/14A/R0/{manifest,dispatch_ledger,slot_classification}.json",
+  "reports/IJNANO_14A_R0_PHYSICAL_WIRE_VERIFICATION.md"
+ ],
+ "requested_judgment": "independent behavior acceptance (verdict field exactly ACCEPTED or explicit rejection; scope limitations in separate fields per the released contract)",
+ "requested_next_scopes": [
+  "R-1 14A-REASONING-POLICY (roster frozen: evidence/IJNANO/14A/rosters/r1_reasoning_policy_roster.json, digest 1502bb902cc94dcbfe55fe6ca1ef49247e248b8f1c0ea6a1fee85f59bc7776a3)"
+ ]
+}
