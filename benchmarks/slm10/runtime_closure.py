@@ -288,6 +288,13 @@ def boot_details(folder, launch, pin):
 
 
 def run(args):
+    head = git_head()
+    order = ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"
+    for source in (Path(__file__).resolve(), order):
+        frozen = subprocess.check_output(["git", "show", f"{head}:{source.relative_to(ROOT).as_posix()}"],
+                                         cwd=ROOT)
+        if source.read_bytes() != frozen:
+            raise ValueError("commit the runner and mission order before executing this roster")
     assets = args.assets.resolve(strict=True)
     registry, pin, model, binary, harness = checked_runtime(assets)
     handoff = require_handoff(ROOT)
@@ -323,8 +330,8 @@ def run(args):
     roster = repeat_roster() if args.mode == "repeat-panel" else None
     run_id = "ijslm-12-" + uuid4().hex
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"run_id": run_id, "git_sha": git_head(), "runner_sha256": digest(Path(__file__)),
-              "order_sha256": digest(ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"),
+    report = {"run_id": run_id, "git_sha": head, "runner_sha256": digest(Path(__file__)),
+              "order_sha256": digest(order),
               "runtime": runtime_name, "host": host(),
               "shortconv_intervention": args.shortconv_intervention, "runtime_env": runtime_overrides,
               "flash_attention": "off" if args.flash_off or args.shortconv_intervention == "no-flash-attention" else "auto",
