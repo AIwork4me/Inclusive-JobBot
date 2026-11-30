@@ -24,7 +24,7 @@ from pathlib import Path
 
 from evaluation.aeve.runtime import canonical
 
-from .admission import git_head
+from .git_identity import git_head
 
 RELEASE_SCHEMA = "eae.release/1"
 LEDGER_SCHEMA = "eae.ledger/1"
@@ -239,8 +239,9 @@ class Gate:
                 "BREAKER_RESET", tripped_digest=tripped["digest"]) is None:
             raise AuthorizationDenied(f"persistent circuit breaker is open: {tripped['payload']['reason']}")
 
-    def _check_ceiling(self):
-        for event, key in (("EPISODE_AUTHORIZED", "sdk_episodes"), ("PROVIDER_DISPATCH", "provider_dispatches")):
+    def _check_ceiling(self, episode_scope):
+        checks = (("EPISODE_AUTHORIZED", "sdk_episodes"), ("PROVIDER_DISPATCH", "provider_dispatches"))
+        for event, key in checks[:2] if episode_scope else checks[1:]:
             limit, used = self.ceilings.get(key), self.ledger.count(event)
             if limit is not None and used >= limit:
                 raise AuthorizationDenied(f"{key} ceiling reached: {used}/{limit}")
@@ -249,7 +250,7 @@ class Gate:
     def admit_episode(self, profile, case_id, language, repeat, episode_id, resume=False):
         """Authorize one SDK episode or refuse with the exact reason."""
         self._check_breaker()
-        self._check_ceiling()
+        self._check_ceiling(episode_scope=True)
         if profile not in self.profiles:
             raise AuthorizationDenied(f"profile {profile!r} is outside the release")
         row = self.roster.get("tasks", [])
@@ -285,7 +286,7 @@ class Gate:
     def admit_dispatch(self, episode_fingerprint, kind):
         """Meter one provider request inside an authorized, unclosed episode."""
         self._check_breaker()
-        self._check_ceiling()
+        self._check_ceiling(episode_scope=False)
         open_row = self.ledger.last("EPISODE_AUTHORIZED", episode_fingerprint=episode_fingerprint)
         if open_row is None or self.ledger.last("EPISODE_CLOSED", episode_fingerprint=episode_fingerprint):
             raise AuthorizationDenied("dispatch requires an authorized, unclosed episode")
