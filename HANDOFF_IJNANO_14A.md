@@ -84,6 +84,33 @@ completed physical evidence.
   still requires: fresh clean-slate workdir, host GPU lease, per-slot
   policy servers — dispatch rules in the campaign CLI
   (`run --scope AUTH-1-R0`).
+- S2 COMPLETE (2026-11-30, commit `7e3ead8`): downstream rosters
+  frozen + published BEFORE R-0 execution — R-1 (1,080 slots, digest
+  `1502bb90…`), R-2 (540, `3d346494…`), R-3 (720, `7c7491d4…`),
+  Contract Clarity factorial (720, `6da70399…`); panels DEV-60 /
+  DIFF-60 / CC-60 registered; handoff doc
+  `docs/IJNANO_14A_DOWNSTREAM_ROSTER_HANDOFF.md` → IJEVAL can
+  qualify without waiting.
+- S3 COMPLETE (2026-11-30, commit `664ab13`): semantic/structural
+  reconciliation published
+  (`reports/IJNANO_14A_SEMANTIC_STRUCTURAL_RECONCILIATION.md`) —
+  690 B-class trials classified through REAL pinned oracle
+  comparisons: A=99 fully-correct-structurally-invalid / B=140
+  partial / C=22 / D=429 NOT_EVALUABLE; atlas "zero content-correct"
+  claim REFUTED diagnostically; P1 replay renamed parser-
+  classification replay agreement; C22 `construction.wrapper`
+  attribution WITHDRAWN (only such primitive in C01–C32); atlas
+  ADDENDUM v1 banner. Diagnostic layer only; zero historical
+  verdicts modified.
+- GPU OWNERSHIP (§55, checked 2026-11-30 ~15:05Z): IJ-H2 E01 owns
+  the GPU (`run_e01.py --model S1 --arms A0`; llama-server PIDs
+  12856/19284, ports 18392/18393). IJ-NANO does NOT preempt; R-0
+  physical execution QUEUED — re-check owner, then acquire the
+  host-wide lease via `benchmarks/root_cause/gpu_lease.py`, use a
+  FRESH clean-slate workdir (stale OPEN breakers silently suppress
+  re-runs), then `python -m benchmarks.ij_nano.n03h.campaign run
+  --scope AUTH-1-R0` (admission + resume-integrity + ≤48 ledgered
+  dispatches are automatic).
 
 ## How to resume
 
