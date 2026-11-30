@@ -25,3 +25,7 @@ valid response structure · evidence-grounded diagnosis · applicable patch · a
 ## 4. Why the floors are conservative
 
 The E01-1.0 selector failed 69/69 episodes and the raw-model improver failed all 6 archived attempts; the floors are set at levels that distinguish "protocol-recoverable" from "not recoverable at this scale" — e.g., improver structure ≥ 36/48 and actual modification ≥ 12/48 would be unattainable by the historical channel (which produced zero effective edits across the entire campaign), while 48/48 perfection is not required because bilingual and composition cases legitimately vary in difficulty.
+
+## 5. IJ-NANO-1.4A passport consumption (read-only)
+
+The qualified-protocol passports at `<IJNANO>/atlas/ij_nano/r0_model_reasoning_policy_passports.json` (schema `ijnano.14a.r0.passports.v1`, **marked `diagnostic_only: true`** by their issuing lane) are consumed here strictly as diagnostic evidence for model-specific physical behaviors — e.g., MiniCPM5-2B T1 suppression (`t1_class: SUPPRESSED_SERVER_*`, FIELD_ABSENT) vs T0 reasoning-field emission. Per mission H08, T1 suppression and reasoning-budget enforcement remain model-specific physical behaviors: any I4 sizing decision must re-verify these behaviors on this host's stack before relying on them; diagnostic-only passports never substitute for an IJ-H2-scoped authorization.
