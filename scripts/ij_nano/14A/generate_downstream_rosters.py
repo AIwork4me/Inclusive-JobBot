@@ -245,10 +245,22 @@ def base_meta(experiment_id: str, request: str, auth: str,
 
 
 def emit(name: str, meta: dict, slots: list[dict]) -> pathlib.Path:
+    """Idempotent freeze: if the file already exists with the SAME
+    slot digest, the original frozen metadata (incl. frozen_utc) is
+    PRESERVED and the file is left untouched — regeneration must
+    never silently re-stamp a frozen roster. A digest change is a
+    legitimate re-freeze and gets a new timestamp."""
     meta["roster_sha256"] = roster_digest(slots)
     meta["slot_count"] = len(slots)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p = OUT_DIR / name
+    if p.is_file():
+        try:
+            old = json.loads(p.read_text(encoding="utf-8"))
+            if old.get("roster_sha256") == meta["roster_sha256"]:
+                return p
+        except Exception:                # noqa: BLE001
+            pass
     p.write_text(json.dumps({**meta, "slots": slots}, indent=1,
                             ensure_ascii=False), encoding="utf-8")
     return p
