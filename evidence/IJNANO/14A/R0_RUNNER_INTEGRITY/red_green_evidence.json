@@ -1,0 +1,41 @@
+{
+ "schema": "ijnano.14a.r0.runner_integrity.red_green.v1",
+ "audited_head_red": "87c3057dc3649889d6e2db1459534d8253d4c122",
+ "repair_commit_green": "732244ba9e8948e99a49af7050a1732c7f05697e",
+ "order": "docs/IJNANO_14A_R0_MISSION_ORDER.md (sha256 ae7d04315f409dfe379c1d3870fcb36c740ad91331b7ae73be15010d1394e250, sections 3-11)",
+ "test_module": "tests/ij_nano/test_n14a_r0_runner_integrity.py",
+ "red_state": {
+  "run": "python -m unittest tests.ij_nano.test_n14a_r0_runner_integrity at 87c3057 (before repairs)",
+  "result": "FAILED (failures=8, errors=19) - 27 of 33 red",
+  "headline_failures": [
+   "test_plan_preserves_all_48_released_slots: plan produced 6 rows (roster-collapse defect R0-D01)",
+   "test_all_48_slot_keys_unique: 6 unique keys for 48 slots (R0-D03)",
+   "test_completed_t0_does_not_suppress_t1_same_case_model: 'n03-C02-project-d00|MiniCPM5-2B|chat' == 'n03-C02-project-d00|MiniCPM5-2B|chat' (R0-D03)",
+   "test_repeat_slot_keeps_own_identity: primary slot 9 == repeat slot 13 key (R0-D03)",
+   "test_recheck_refuses_after_durable_revocation: ACCEPTED_AFTER_REVOCATION exit 3 at the audited HEAD (R0-D07 cached-boolean hazard, real pinned bootstrap)",
+   "capture_impl/field-state/raw-envelope tests: attributes absent (R0-D04)",
+   "DispatchLedger tests: module absent (R0-D05/D06)"
+  ],
+  "note": "6 of 33 passed trivially at red (guard tests + assertRaises(Exception) vacuous passes); those were tightened to concrete exception types (TransportMismatch / DispatchBudgetExhausted / RuntimeError) at green."
+ },
+ "green_state": {
+  "run": "python -m unittest tests.ij_nano.test_n14a_r0_runner_integrity at 732244b",
+  "result": "OK - 34 tests",
+  "regressions": {
+   "test_n03h_reasoning_capture": "10/10 OK",
+   "test_n03h_bootstrap": "15/15 OK (legacy cross-product plan + subprocess EAE bootstrap probes at legacy pins unchanged)",
+   "test_n03_runner": "24/24 OK",
+   "tests/ij_nano full discovery": "348/348 OK"
+  }
+ },
+ "defect_verdicts": {
+  "R0-D01": "CONFIRMED -> REPAIRED (slot-direct execution_plan + plan_integrity_report exact-equality; evidence plan_integrity_r0.json: 48 == 48, EXACT, per-model-policy counts match release)",
+  "R0-D02": "CONFIRMED -> REPAIRED (runtime_identity_digest transport keying + fail-closed _bind_transport; negative controls: T0 transport for T1 slot refused pre-dispatch, weights/policy changes move the identity)",
+  "R0-D03": "CONFIRMED -> REPAIRED (slot-suffixed trial key + canonical 21-parameter trial_identity_digest; SlotAwareDualPathSession; all 48 keys unique; repeats keep own identity)",
+  "R0-D04": "CONFIRMED -> REPAIRED (wire.py explicit field states for content and reasoning_content, RESPONSE_MISSING/TRUNCATED, complete raw request+response persisted then stripped, capture_implement_id recorded, missing telemetry never zero)",
+  "R0-D05": "CONFIRMED -> REPAIRED (DispatchLedger: intent persisted before send, atomic reservation, 49th dispatch refused, UNCERTAIN disposition retained, retry allowance 0 under the R-0 release; the 3:1 attempt undercount is removed)",
+  "R0-D06": "CONFIRMED -> REPAIRED (slot state machine + resume_integrity_check: roster/experiment/capture drift refusal, ledger-authoritative reconciliation, contamination guard, VOID restores provably-unsent reservations)",
+  "R0-D07": "PARTIAL at audit -> REPAIRED (real pin/checksum gate already present at 87c3057 and reproduced here; consumer recheck now consults pinned durable recheck_execution_authorization - revocation-after-issuance refused in a real bootstrap subprocess; admission verifies the scope pin 1bff10d instead of the module default a50c3c5)"
+ },
+ "generated_utc": "2026-11-30T14:20:00Z"
+}
