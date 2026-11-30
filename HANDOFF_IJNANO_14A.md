@@ -26,16 +26,18 @@ completed physical evidence.
 
 - P0 complete: order committed verbatim, plan frozen
   (`IJNANO_14A_RESEARCH_PLAN_FROZEN` GRANTED), terminology clarified.
-- P1 offline failure-mechanism audit IN PROGRESS (AUTH-0, CPU only):
-  evidence inputs are `runs/n03h/<experiment>/results.jsonl` +
-  `session_state.json` (trial → `artifact_sha256` map) +
-  `artifacts/<sha24>.json` (raw response content) for the five sealed
-  scopes; committed compact copies under
-  `evidence/IJNANO/N03H/<scope>/`. Early established facts (2026-11-30):
-  all 1,300 EMPTY_OUTPUT trials have `finish_reason=length`; all 747
-  INVALID_OUTPUT trials have `reference=INCORRECT` (independent oracle
-  extracted a complete answer where the production parser rejected the
-  structure) — mechanism attribution pending content inspection.
+- P1 COMPLETE (2026-11-30): offline failure-mechanism audit finished —
+  `reports/IJNANO_14A_FAILURE_MECHANISM_ATLAS.md`,
+  `evidence/IJNANO/14A/failure_mechanism_atlas.json`,
+  `evidence/IJNANO/14A/trial_mechanism_ledger.jsonl`. Headline: A1
+  budget-empty 1,300 (all EMPTY trials finish=length at exactly 1,024
+  tokens; reasoning channel NOT captured — transport.py:133 keeps only
+  message.content), A2 truncated 58, B parse-lost 690 (ALL judged
+  INCORRECT by the reference oracle — zero content-correct answers
+  masked by parsing), C semantic 253, CORRECT 1,539; D/F/G empty;
+  undeclared output contracts established as family-level E findings.
+  Pinned-parser replay agreed with sealed verdicts on 3,840/3,840.
+  Gate `IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY` = PASS.
 - P2+ physical work is BLOCKED on EAE scope releases (14A-B-001);
   qualification request to be published and coordinated via PR #13
   (comment only — IJEVAL worktree is read-only for this lane).

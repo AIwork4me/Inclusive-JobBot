@@ -13,9 +13,9 @@ EAE authorization.
 | 0.3 | Commit mission order verbatim | §4 | DONE 2026-11-30 | `docs/IJNANO_14A_MISSION_ORDER.md` sha256 c916f87f… |
 | 0.4 | Freeze continuation plan, preserve rosters, preregister panels | §4 | DONE 2026-11-30 | `IJNANO_14A_RESEARCH_PLAN_FROZEN` GRANTED |
 | 0.5 | Versioned terminology clarification | §3 | DONE 2026-11-30 | `docs/IJNANO_14A_TERMINOLOGY_CLARIFICATION.md` v1 |
-| 1.1 | Offline audit of all 3,840 physical trials → mechanism classes A–G | §5 | IN_PROGRESS (AUTH-0) | target `evidence/IJNANO/14A/failure_mechanism_atlas.json` |
-| 1.2 | Source-level audit of low-performing families C02, C04, C17–C24, C30 | §6 | IN_PROGRESS (AUTH-0) | same artifact, family section |
-| 1.3 | Gate: failure mechanism atlas | §5–6 | PLANNED | `IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY` |
+| 1.1 | Offline audit of all 3,840 physical trials → mechanism classes A–G | §5 | DONE 2026-11-30 | `evidence/IJNANO/14A/failure_mechanism_atlas.json` + `trial_mechanism_ledger.jsonl`; replay 3,840/3,840 |
+| 1.2 | Source-level audit of low-performing families C02, C04, C17–C24, C30 | §6 | DONE 2026-11-30 | atlas report family section + violation inventory |
+| 1.3 | Gate: failure mechanism atlas | §5–6 | PASS 2026-11-30 | `IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY` GRANTED |
 | 2.1 | Physical platform verification (GPU, driver, Vulkan, binary identity, GPU lease) | §7 | PLANNED | `evidence/IJNANO/14A/platform_verification.json` |
 | 2.2 | EAE qualification request for 14A scopes (thinking/budget/schema/grammar/compact-action/reference/adaptive/repeat/Runtime) | §8 | PLANNED | `docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md` + PR #13 comment |
 | 3.x | P3 reasoning-budget ladder: policy enforcement verification, roster, execution, Pareto | §9–11 | PLANNED (BLOCKED on EAE scope) | `IJNANO_REASONING_BUDGET_CHARACTERIZED` |
