@@ -8,3 +8,5 @@ Require independent grading of tool selection, typed arguments, observation-admi
 
 - [Frozen development roster and stability subset](../evidence/IJSLM/13/semantic-panel.json)
 - [Prior three-task study](IJSLM_ADAPTER_RUNTIME_RELIABILITY.md)
+
+Roster schema 2 retains the original 30 public development cases byte for byte. It corrects the language rotation in the unexecuted schema 1 roster and preserves its earlier commit identity.

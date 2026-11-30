@@ -5,7 +5,7 @@ from collections import Counter
 import json
 
 from evaluation.aeve.runtime import ROOT, fingerprint
-from .tc_v3 import CONFIG, FIRST_SEED, LANGUAGES, PROMPTS, case_data
+from .tc_v3 import CONFIG, FIRST_SEED, HERE, LANGUAGES, PROMPTS, case_data
 
 OUTPUT = ROOT / "evidence/IJSLM/13/semantic-panel.json"
 EXTRA = {"handoff_verification": "dependency", "fallback_scope_verification": "scope_update"}
@@ -42,6 +42,8 @@ def chained_case(family, index):
 
 
 def build():
+    historical_public = {row["case_id"]: row for row in
+                         map(json.loads, (HERE / "development-public.jsonl").read_bytes().splitlines())}
     families = [*PROMPTS, *EXTRA]
     members = []
     stability_ids = []
@@ -52,7 +54,9 @@ def build():
                 public, world, oracle = chained_case(family, index)
             else:
                 namespace = "D" if index < 3 else "SLM13"
-                public, world, oracle = case_data(family, LANGUAGES[index % len(LANGUAGES)], namespace, index)
+                public, world, oracle = case_data(family, LANGUAGES[(index + position) % len(LANGUAGES)], namespace, index)
+                if namespace == "D" and historical_public[public["case_id"]] != public:
+                    raise ValueError("Archived public fixture identity differs")
             cohort.append(public["case_id"])
             members.append({
                 "public": public, "public_sha256": fingerprint(public),
@@ -69,7 +73,7 @@ def build():
             {"id": "C2", "weight": "HA-P", "attention": "auto"},
             {"id": "C3", "weight": "HA-P", "attention": "off"}]
     return {
-        "schema_version": 1, "split": "public-synthetic-development", "runtime": "R1-strict",
+        "schema_version": 2, "replaces_unexecuted_roster": "7053080b0f464c947c636b16a65a5694b5bd6de6", "split": "public-synthetic-development", "runtime": "R1-strict",
         "arms": arms, "tasks": members, "task_roster_sha256": fingerprint(members),
         "stability_task_ids": stability_ids, "stability_roster_sha256": fingerprint(stability_ids),
         "task_family_counts": dict(Counter(row["public"]["family"] for row in members)),

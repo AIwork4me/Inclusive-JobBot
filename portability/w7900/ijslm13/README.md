@@ -7,7 +7,7 @@ Physical validation belongs to the W7900 owner. Bind the host, driver, Vulkan de
 3. Build both the runtime and the replay harness. Use a private install prefix.
 
 ```sh
-cmake -S "$LLAMA_SOURCE" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGML_BACKEND_DL=ON -DLLAMA_BUILD_TESTS=ON -DCMAKE_INSTALL_PREFIX="$PREFIX"
+cmake -S "$LLAMA_SOURCE" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGML_BACKEND_DL=ON -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_NUMBER=12359 -DLLAMA_BUILD_COMMIT=b1b770d90d94cad9e9ea5b993bdbc383a522fb28 -DCMAKE_INSTALL_PREFIX="$PREFIX"
 cmake --build "$BUILD" --parallel 8
 cmake --install "$BUILD"
 cmake -S portability/w7900/ijslm13 -B "$OPERATOR_BUILD" -DCMAKE_PREFIX_PATH="$PREFIX"
@@ -20,3 +20,5 @@ cmake --build "$OPERATOR_BUILD"
 6. Replay the [Off failure and passing control roster](../../../evidence/IJSLM/13/off-target-roster.json), then the [46 routing controls](../../../evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-routes.json) on the uninstrumented strict build. Keep R0, strict and Observer identities distinct. Follow the [semantic panel contract](../../../reports/IJSLM_13_NUMERICAL_TO_SEMANTIC_RELIABILITY.md) after independent target approval.
 
 Bind evidence to upstream SHA, ordered patch hashes, compiler/options, process/module hashes, weights and adapter, host and GPU digests, attention/cache/seed/slot policy, roster, request and result hashes, elapsed time, disposition and authority. Keep target CPU and Radeon results distinct. Archive any guard or runtime failure before rerunning.
+
+The replay binary accepts a trailing `non-fused` argument for the separately registered matmul, masked softmax and value-projection reference. Its recorded output is a distinct experimental identity.

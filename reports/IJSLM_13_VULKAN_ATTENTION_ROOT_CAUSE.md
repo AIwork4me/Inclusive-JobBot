@@ -18,3 +18,7 @@ The post-synchronization observer preserved the earlier output differences. It r
 - [Physical graph input receipt](../evidence/IJSLM/13/attention-input-results.json)
 - [Isolated replay receipt](../evidence/IJSLM/13/operator-replay-results.json)
 - [Portable reproducer](../portability/w7900/ijslm13/README.md)
+
+## Cooperative matrix control
+
+The pinned Vulkan device reported KHR cooperative matrix capability. Setting only `GGML_VK_DISABLE_COOPMAT=1` removed both captured-pair differences. A separate performance-logging-only pass preserved the original output hashes and both deltas. The runtime setting selects another shader path according to the upstream tuning code. The experiment identifies the cooperative-matrix path dependency on this host. Exact runtime pipeline specialization and the source instruction still require capture and intervention. [Scalar control](../evidence/IJSLM/13/operator-scalar-results.json) · [Profiler control](../evidence/IJSLM/13/operator-profile-results.json)

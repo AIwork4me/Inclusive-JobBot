@@ -67,11 +67,15 @@ capture_source source(std::istream & in, ggml_context * ctx) {
 } // namespace
 
 int main(int argc, char ** argv) {
-    if (argc != 7) {
-        std::cerr << "usage: <backend-module-dir> <device> <layout.txt> <inputs.bin> <repeats> <output-prefix>\n";
+    if (argc != 7 && argc != 8) {
+        std::cerr << "usage: <backend-module-dir> <device> <layout.txt> <inputs.bin> <repeats> <output-prefix> [non-fused]\n";
         return 2;
     }
     try {
+        const bool non_fused = argc == 8;
+        if (non_fused && std::string(argv[7]) != "non-fused") {
+            throw std::runtime_error("unknown algorithm");
+        }
         const auto repeats = std::stoi(argv[5]);
         if (repeats < 1 || repeats > 32) {
             throw std::runtime_error("repeats must be in [1, 32]");
@@ -106,12 +110,26 @@ int main(int argc, char ** argv) {
         }
         std::array<float, 3> floats{};
         std::memcpy(floats.data(), params.data(), sizeof(floats));
-        auto * result = ggml_flash_attn_ext(ctx.get(), sources[0].tensor, sources[1].tensor, sources[2].tensor,
-                                          sources[3].tensor, floats[0], floats[1], floats[2]);
-        if (sources[4].tensor) {
-            ggml_flash_attn_ext_add_sinks(result, sources[4].tensor);
+        ggml_tensor * result = nullptr;
+        if (non_fused) {
+            if (!sources[3].tensor || sources[4].tensor || floats[2] != 0.0f) {
+                throw std::runtime_error("non-fused reference requires mask, no sinks and no softcap");
+            }
+            auto * kq = ggml_mul_mat(ctx.get(), sources[1].tensor, sources[0].tensor);
+            ggml_prec_set_acc(kq, GGML_PREC_BF16);
+            auto * mask = ggml_cast(ctx.get(), sources[3].tensor, GGML_TYPE_F32);
+            auto * probabilities = ggml_soft_max_ext(ctx.get(), kq, mask, floats[0], floats[1]);
+            auto * value = ggml_cont(ctx.get(), ggml_transpose(ctx.get(), sources[2].tensor));
+            auto * weighted = ggml_mul_mat(ctx.get(), value, probabilities);
+            result = ggml_cont(ctx.get(), ggml_permute(ctx.get(), weighted, 0, 2, 1, 3));
+        } else {
+            result = ggml_flash_attn_ext(ctx.get(), sources[0].tensor, sources[1].tensor, sources[2].tensor,
+                                         sources[3].tensor, floats[0], floats[1], floats[2]);
+            if (sources[4].tensor) {
+                ggml_flash_attn_ext_add_sinks(result, sources[4].tensor);
+            }
+            std::memcpy(result->op_params, params.data(), sizeof(params));
         }
-        std::memcpy(result->op_params, params.data(), sizeof(params));
         if (!ggml_backend_dev_supports_op(device, result)) {
             throw std::runtime_error("requested device does not support this graph");
         }

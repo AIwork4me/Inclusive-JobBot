@@ -1,12 +1,12 @@
 # IJ-SLM-1.3 disposition
 
-The isolated Vulkan operator reproduced the historical layer-2 short and warm differences from actual captured inputs. The changes were confined to fully masked K/V rows. Zeroing those rows removed each difference and restoring their bytes reproduced it. The pinned CPU operator ignored those changes. The responsible shader instruction, dispatch specialization or driver mechanism is still open.
+The isolated Vulkan operator reproduced the historical layer-2 short and warm differences from actual captured inputs. The changes were confined to fully masked K/V rows. Zeroing those rows removed each difference and restoring their bytes reproduced it. The pinned CPU operator and the Vulkan scalar-path control ignored those changes. The responsible shader instruction, dispatch specialization or driver mechanism is still open.
 
 | Verdict | Status | Evidence |
 |---|---|---|
 | Archived numerical atlas | PASS | [1,920 pairs, exact Off failure joins](IJSLM_13_RESIDUAL_NUMERICAL_ATLAS.md) |
 | Vulkan internal root cause | INCONCLUSIVE | [Masked K/V cause at operator boundary](IJSLM_13_VULKAN_ATTENTION_ROOT_CAUSE.md) |
-| Off residual mechanism | INCONCLUSIVE | [History-dependent Vulkan witness, 16 recovered arrays](IJSLM_13_OFF_MODE_RESIDUAL_ANALYSIS.md) |
+| Off residual mechanism | INCONCLUSIVE | [History-dependent Vulkan witness, 16 recovered arrays, first observed layer-2 CONT](IJSLM_13_OFF_MODE_RESIDUAL_ANALYSIS.md) |
 | Routing qualification | PASS | [Historical R1-strict 46/46](IJSLM_ADAPTER_ROUTING_RADEON_VALIDATION.md) |
 | Full numerical regression | FAIL | [Frozen 1e-5 criterion](IJSLM_13_RUNTIME_REGRESSION.md) |
 | Token repeatability | PASS scoped to Off, FAIL for each Auto panel | Off 480/480 per runtime. Auto 476/480 per runtime. |

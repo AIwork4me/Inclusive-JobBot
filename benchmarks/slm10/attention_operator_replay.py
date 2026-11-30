@@ -47,10 +47,11 @@ def main():
     parser.add_argument("--captured", type=Path, required=True)
     parser.add_argument("--replay-inputs", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--control", choices=("scalar", "profile"))
+    parser.add_argument("--control", choices=("scalar", "profile", "non-fused", "kv-role"))
     args = parser.parse_args()
     head = git_head()
-    roster = EVIDENCE / "operator-scalar-roster.json"
+    followup = args.control in ("non-fused", "kv-role")
+    roster = EVIDENCE / ("operator-followup-roster.json" if followup else "operator-scalar-roster.json")
     committed = (Path(__file__).resolve(), roster, EVIDENCE / "attention-input-results.json",
                  ROOT / "portability/w7900/ijslm13/attention_replay.cpp",
                  ROOT / "portability/w7900/ijslm13/prepare_pairs.py")
@@ -59,17 +60,18 @@ def main():
                 ["git", "show", f"{head}:{path.relative_to(ROOT).as_posix()}"], cwd=ROOT):
             raise ValueError("Commit the exact operator controls and input receipt first")
     spec = read(roster)
-    controls = spec[f"{args.control}_controls"] if args.control else {}
+    controls = spec["followups"][args.control] if followup else spec[f"{args.control}_controls"] if args.control else {}
     variant_environment = spec["scalar_controls"]["environment"] | spec["profile_controls"]["environment"]
     if any(key in os.environ for key in variant_environment):
         raise ValueError("Unset inherited scalar control or profiling settings")
     run_backends = controls.get("backends", spec["backends"])
+    treatments = controls.get("treatments", spec["treatments"])
     environment = os.environ | controls.get("environment", {})
     identity = read(EVIDENCE / "attention-input-results.json")
     baselines = identity["report"]["arms"]["Original"]["observed"]
     engine = args.engine.resolve(strict=True)
     exe = engine / "ijslm13-attention-replay.exe"
-    if (digest(exe) != identity["operator_executable_sha256"]
+    if (digest(exe) != controls.get("executable_sha256", identity["operator_executable_sha256"])
             or {p.name: digest(p) for p in engine.glob("*.dll")} != identity["operator_runtime_modules_sha256"]):
         raise ValueError("Isolated operator binary identity differs")
     target = args.output.resolve()
@@ -79,12 +81,17 @@ def main():
     mask = identity["mask_analysis"]
     if digest(captured) != mask["captured_payload_sha256"] or digest(zeroed) != mask["zeroed_payload_sha256"]:
         raise ValueError("Isolated operator input identity differs")
+    payloads = {treatment: inputs / f"{treatment}.bin" if treatment.startswith("masked-") else captured
+                for treatment in treatments}
+    for label, expected in controls.get("payloads", {}).items():
+        if digest(payloads[label]) != expected:
+            raise ValueError("K/V intervention payload differs")
     target.mkdir(parents=True, exist_ok=False)
     run_id = "ijslm-13-op-" + uuid4().hex
     result = {"run_id": run_id, "git_sha": head, "roster_sha256": digest(roster),
               "executable_sha256": digest(exe), "input_receipt_sha256": digest(EVIDENCE / "attention-input-results.json"),
               "module_sha256": identity["operator_runtime_modules_sha256"], "backends": {}, "comparisons": {},
-              "runtime_environment": controls.get("environment", {})}
+              "runtime_environment": controls.get("environment", {}), "control": args.control}
 
     with physical_gpu(mission_id="IJ-SLM-1.3", runtime_session=run_id, lease_owner="isolated-attention") as lease:
         prior = identity["report"]["arms"]["Original"]["launch"]["lease"]
@@ -93,15 +100,17 @@ def main():
         result["lease"] = lease
         for backend in run_backends:
             measurements = {}
-            for treatment in spec["treatments"]:
-                payload = zeroed if treatment == "masked-kv-zeroed" else captured
+            for treatment, payload in payloads.items():
                 for mode, cell in zip(spec["capture_mode_order"], baselines, strict=True):
                     stem = target / f"{backend}-{treatment}-{mode}"
                     repetitions = spec["repeats_per_isolated_process"]
                     with stem.with_suffix(".log").open("wb") as log:
-                        subprocess.run([str(exe), str(engine), backend, str(inputs / f"{mode}.txt"),
-                                        str(payload), str(repetitions), str(stem)], cwd=engine, env=environment,
-                                       stdout=log, stderr=subprocess.STDOUT, check=True, timeout=40)
+                        command = [str(exe), str(engine), backend, str(inputs / f"{mode}.txt"),
+                                   str(payload), str(repetitions), str(stem)]
+                        if args.control == "non-fused":
+                            command.append("non-fused")
+                        subprocess.run(command, cwd=engine, env=environment, stdout=log,
+                                       stderr=subprocess.STDOUT, check=True, timeout=40)
                     paths = [Path(f"{stem}-{i}.f32") for i in range(repetitions)]
                     hashes = [digest(p) for p in paths]
                     graph = cell["graph_output"][0]
@@ -120,7 +129,7 @@ def main():
                 treatment: {
                     mode: max_delta(*(target / f"{backend}-{treatment}-{mode}-{cell}-0.f32" for cell in ("initial", "repeat")))
                     for mode in ("short", "warm")
-                } for treatment in spec["treatments"]
+                } for treatment in treatments
             }
     (target / "receipt.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(run_id, result["comparisons"])

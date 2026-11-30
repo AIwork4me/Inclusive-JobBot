@@ -83,7 +83,9 @@ def inspect_pair(initial, repeat, payload, controlled):
                     if not math.isfinite(struct.unpack("<e", value)[0]):
                         nonfinite[f"{name}_{bucket}"] += 1
                 if key in fully_masked:
-                    controlled[aa:aa + 2] = controlled[bb:bb + 2] = b"\0\0"
+                    for key in ("kv", role):
+                        variant = controlled[key]
+                        variant[aa:aa + 2] = variant[bb:bb + 2] = b"\0\0"
             if row_changed:
                 differing_rows.append(key)
         details["diffs"][role] = {"changed_elements": dict(changed), "changed_rows": differing_rows,
@@ -111,15 +113,18 @@ def main():
             span = payload[first:first + count]
             if len(span) != count or sha256(span).hexdigest() != source["sha256"]:
                 raise ValueError("Captured span differs from the physical receipt")
-    controlled = bytearray(payload)
+    controlled = {role: bytearray(payload) for role in ("kv", "k", "v")}
     details = {mode: inspect_pair(rows[index], rows[index + 1], payload, controlled)
                for mode, index in (("short", 0), ("warm", 2))}
     args.output.mkdir(parents=True, exist_ok=False)
     for label, row in zip(("short-initial", "short-repeat", "warm-initial", "warm-repeat"), rows, strict=True):
         (args.output / f"{label}.txt").write_text(descriptor(row), encoding="ascii", newline="\n")
-    (args.output / "masked-kv-zeroed.bin").write_bytes(controlled)
-    summary = {"schema_version": 1, "captured_payload_sha256": sha256(payload).hexdigest(),
-               "zeroed_payload_sha256": sha256(controlled).hexdigest(), "modes": details}
+    digests = {}
+    for role, variant in controlled.items():
+        (args.output / f"masked-{role}-zeroed.bin").write_bytes(variant)
+        digests[role] = sha256(variant).hexdigest()
+    summary = {"schema_version": 2, "captured_payload_sha256": sha256(payload).hexdigest(),
+               "zeroed_payload_sha256": digests["kv"], "role_payload_sha256": digests, "modes": details}
     (args.output / "mask-analysis.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
                                                    encoding="utf-8", newline="\n")
 
