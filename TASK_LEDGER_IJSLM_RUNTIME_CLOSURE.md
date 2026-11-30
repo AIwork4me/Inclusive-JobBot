@@ -7,3 +7,5 @@
 | Physical routing, ShortConv and downstream work | NOT_RUN | [Mission state](MISSION_STATE_IJSLM_RUNTIME_CLOSURE.json) |
 | R1 adapter ID controls on Radeon | PASS | 22/22. The extended panel identified duplicate ID and invalid scale handling defects. |
 | R1-strict isolated build | PASS | [Strict candidate manifest](evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-manifest.json) |
+| R1-strict expanded routing controls | PASS | 46/46 on the pinned Vulkan host. |
+| ShortConv observer build | PASS | Distinct instrumented runtime manifest. |

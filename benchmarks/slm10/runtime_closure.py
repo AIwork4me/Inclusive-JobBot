@@ -21,7 +21,10 @@ from scripts.tools.verify_ij06_evidence import verify_gpu
 
 from . import ha11_cache as cache, lfm3_ha_admission as ha
 from .admission import git_head
-from .ha11_preflight import checked_runtime
+from .ha11_compatibility_admission import cases as development_cases
+from .ha11_preflight import CORRECTED, DIRECT, FLAGS as SDK_FLAGS, FixedChatClient, checked_runtime, trial
+from .tc_capability_replay import assess
+from .tc_v3 import FIRST_SEED
 from .ha11_shortconv import compare_states, snapshot
 
 
@@ -34,6 +37,9 @@ SHORTCONV_MODES = {
     "no-vulkan-fusion": {"GGML_VK_DISABLE_FUSION": "1"},
     "no-vulkan-optimizer": {"GGML_VK_DISABLE_GRAPH_OPTIMIZE": "1"},
 }
+TRACE_PATCH = PATCH.with_name("llama-b12359-observe-shortconv-graph.patch")
+TENSOR_TRACE = "IJSLM_SHORTCONV_TENSOR_TRACE"
+PILOT_TRACKS = ("direct_first", "sdk_first", "sdk_streaming")
 LAYOUT = {"state_layers": [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23],
           "block_count": 24, "width": 12288}
 
@@ -152,7 +158,7 @@ def route_matrix(client, *, strict_extensions):
                                "token_equivalence": ha.verdict(before["tokens"] == after["tokens"])}}
 
 
-def shortconv(client, folder, fresh_mode):
+def shortconv(client, folder, fresh_mode, tensor_trace=None):
     modes = {}
     for mode, (cached, prompts) in cache.PROMPTS.items():
         if fresh_mode and mode != fresh_mode:
@@ -170,7 +176,17 @@ def shortconv(client, folder, fresh_mode):
                 if status != 200:
                     raise ValueError("native slot erase failed")
                 records[label + "_erase_receipt"] = json.loads(raw)
+            start = tensor_trace.stat().st_size if tensor_trace else None
             probe = cache.sample(client, text, request_cache)
+            if tensor_trace:
+                with tensor_trace.open("rb") as handle:
+                    handle.seek(start)
+                    encoded = handle.read()
+                tensors = [json.loads(line) for line in encoded.splitlines()]
+                if not tensors:
+                    raise ValueError("instrumented request did not yield graph observations")
+                probe["graph_observations"] = tensors
+                probe["graph_sha256"] = sha256(encoded).hexdigest()
             probes[label] = probe
             states[label], records[label] = snapshot(
                 client, folder, mode + "-" + label, probe, LAYOUT)
@@ -182,6 +198,31 @@ def shortconv(client, folder, fresh_mode):
                      for label, value in states.items() if label != "initial"}
         modes[mode] = {"states": records, "probes": probes, "contrasts": contrasts}
     return modes
+
+
+def agent_pilot(port, folder, run_id, harness, cohort, trace):
+    client = FixedChatClient(port, trace, max_nonstream_calls=12)
+    rows = []
+    for case_id, (public, world, oracle) in cohort.items():
+        for track in PILOT_TRACKS:
+            ident = fingerprint([run_id, case_id, track])
+            result = trial(client, public, world, DIRECT if track == "direct_first" else CORRECTED,
+                           ident, folder / ident, harness, seed=FIRST_SEED, track=track)
+            raw = folder / (ident + ".json")
+            write_evidence(raw, result)
+            rows.append({
+                "case_id": case_id, "family": public["family"], "track": track,
+                "trial_id": ident, "seed": FIRST_SEED, "capture_sha256": digest(raw),
+                "failure_type": (result.get("failure") or {}).get("type"),
+                "provider_requests": len(result["wire"]),
+                "callback_statuses": [row["status"] for row in result.get("callbacks", ())],
+                "ordered_actions_sha256": fingerprint([
+                    (call.get("tool"), call.get("arguments"), call.get("decision")) for call in result["calls"]
+                ]),
+                "terminal_answer_sha256": fingerprint(result.get("answer")),
+                "assessment": assess(result, oracle, "BLOCKED"),
+            })
+    return rows
 
 
 def host():
@@ -210,14 +251,15 @@ def boot_details(folder, launch, pin):
 
 def run(args):
     assets = args.assets.resolve(strict=True)
-    registry, pin, model, binary, _ = checked_runtime(assets)
+    registry, pin, model, binary, harness = checked_runtime(assets)
     handoff = require_handoff(ROOT)
     joint_pin = pin
     runtime_name = "R0"
     runtime_overrides = SHORTCONV_MODES[args.shortconv_intervention]
     all_controls = set().union(*(set(value) for value in SHORTCONV_MODES.values()))
-    if all_controls & os.environ.keys():
+    if (all_controls | {TENSOR_TRACE}) & os.environ.keys():
         raise ValueError("unset inherited ShortConv interventions before choosing an explicit arm")
+    instrumented = False
     if args.r1_manifest:
         candidate = read(args.r1_manifest)
         engine = args.r1_engine.resolve(strict=True)
@@ -230,8 +272,13 @@ def run(args):
         strict = candidate.get("strict_parser_patch_sha256")
         if strict and digest(STRICT_PATCH) != strict:
             raise ValueError("strict parser patch digest differs from the candidate manifest")
-        runtime_name = "R1-strict" if strict else "R1"
+        trace_patch = candidate.get("tensor_observer_patch_sha256")
+        if trace_patch and (args.mode != "shortconv" or not strict or digest(TRACE_PATCH) != trace_patch):
+            raise ValueError("tensor observer requires the exact ShortConv diagnostic patch")
+        instrumented = bool(trace_patch)
+        runtime_name = "R1-strict-trace" if instrumented else ("R1-strict" if strict else "R1")
         binary, joint_pin = engine / "llama-server.exe", pin | {"binary_sha256": files}
+    cohort = development_cases() if args.mode == "agent-pilot" else None
     run_id = "ijslm-12-" + uuid4().hex
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"run_id": run_id, "git_sha": git_head(), "runner_sha256": digest(Path(__file__)),
@@ -240,10 +287,12 @@ def run(args):
               "engine": joint_pin, "base": registry["base"]["asset"], "core_trial_attribution": 0,
               "dataset_sha256": fingerprint({"mode": args.mode, "seed": ha.SEED, "prompts": cache.PROMPTS}),
               "arms": {}}
+    if cohort:
+        report["dataset_sha256"] = fingerprint([cohort, PILOT_TRACKS, FIRST_SEED])
     if report["host"]["driver"] != joint_pin["driver"]:
         raise ValueError("Radeon driver differs from the frozen runtime")
     weights = {"routing": ["HA-O"], "shortconv": ["Original", "fresh-short", "fresh-warm"],
-               "positive": list(cache.WEIGHTS)}[args.mode]
+               "positive": list(cache.WEIGHTS), "agent-pilot": list(cache.WEIGHTS)}[args.mode]
     if runtime_overrides:
         weights = ["Original"]
     for name in weights:
@@ -252,15 +301,26 @@ def run(args):
         folder = args.output / name
         folder.mkdir()
         flags = (*ha.FLAGS, "--slots", "--slot-save-path", str(folder))
-        with (patch.dict(os.environ, runtime_overrides),
+        native_trace = folder / "native.jsonl" if cohort else None
+        tensor_trace = folder / "shortconv-tensor.jsonl" if instrumented else None
+        child_env = runtime_overrides
+        if tensor_trace:
+            tensor_trace.touch()
+            child_env = runtime_overrides | {TENSOR_TRACE: str(tensor_trace.resolve())}
+        if cohort:
+            flags = SDK_FLAGS
+        with (patch.dict(os.environ, child_env),
               ha.server(binary, model, lora, args.port, folder, joint_pin, run_id + "-" + name,
-                        handoff, launch_flags=flags) as (client, launch)):
+                        handoff, launch_flags=flags, trace_path=native_trace,
+                        sampler_seconds=600 if cohort else 90) as (client, launch)):
             modules = get_loaded_modules(launch["pid"], binary.parent, joint_pin["binary_sha256"])
             if args.mode == "routing":
                 observed = route_matrix(client, strict_extensions=args.extended_routing)
             elif args.mode == "shortconv":
                 fresh_mode = dict(zip(("fresh-short", "fresh-warm"), cache.PROMPTS)).get(name)
-                observed = shortconv(client, folder, fresh_mode)
+                observed = shortconv(client, folder, fresh_mode, tensor_trace)
+            elif cohort:
+                observed = agent_pilot(args.port, folder, run_id + "-" + name, harness, cohort, native_trace)
             else:
                 observed = {"scale_zero" if lora else "original": ha.panel(client, 0.0 if lora else None)}
                 if lora:
@@ -300,7 +360,7 @@ def get_loaded_modules(pid, engine, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("routing", "shortconv", "positive"))
+    parser.add_argument("mode", choices=("routing", "shortconv", "positive", "agent-pilot"))
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18761)
