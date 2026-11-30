@@ -1,0 +1,66 @@
+{
+ "schema": "ijh2.e01.release.v1",
+ "status": "EAE-SIDE-RELEASED (AUTH-2 formal development E01 screen; consumer executes under the host GPU lease)",
+ "experiment": "IJH2-E01-SCREEN-v1",
+ "source_revision": {
+  "eae_head": "8de4f1cbe57a3150dbc6c32446f84cd0d4f069b2",
+  "eae_contract_revision": "1.1.1",
+  "order_document": "docs/IJH2_MISSION_ORDER.md"
+ },
+ "auth_level": "AUTH-2",
+ "scope": {
+  "dispatch_slots": 468,
+  "models": [
+   "MiniCPM5-2B",
+   "Qwen3.5-2B",
+   "LFM3-1.7B"
+  ],
+  "improver": "LFM3-1.7B",
+  "primitives": [
+   "procurement"
+  ],
+  "protocols": [
+   "structured-action"
+  ],
+  "dev_task_ids": [
+   "P-A1-en",
+   "P-B1-en",
+   "P-C1-en",
+   "P-D1-en",
+   "P-E1-en",
+   "P-F1-en",
+   "P-G1-en",
+   "P-H1-en",
+   "P-I1-en",
+   "P-J1-en",
+   "P-K1-en",
+   "P-L1-en"
+  ],
+  "roster_digest": "d9252578331c43186dbea54324f02740fcb09a7fb0bfd086f413f9632d42dba8",
+  "dataset_digest": "547d1387d64bcf56e626f7c22e2b249a7e5f63000468094250c7b36927665db8"
+ },
+ "certificate_ids": [
+  "bd41edfb6fd7c004",
+  "fb019eacee3f35d4",
+  "62faca682a25d6f0",
+  "84cbfa3c9f2f0fc2",
+  "b319f960f27558f1"
+ ],
+ "authorization_checksum": "8ae83ea48b610bb619086beac51263c33ec45a68d6fa0086c223d312afcbb33b",
+ "dispatch_limits": {
+  "max_dispatches": 468
+ },
+ "revocation_verification": {
+  "live_registry_generation": 7,
+  "isolated_drill": "revocation_drill.json",
+  "registry_digest": "fd7e1e6442e9488f89340e63fdd836ec759918e1ffb97d37ee0fa15848c2fe2f"
+ },
+ "results_policy": "formal development evidence for E01; E02+ scopes require separate releases; holdout audit tasks are NOT in scope",
+ "reproduction": [
+  "python -I scripts/ij_h2/qualify_ijh2_legs.py",
+  "python -I scripts/ij_h2/auth_release_ijh2.py",
+  "python -I scripts/ij_h2/ijh2_drill.py",
+  "verify: registry digest == release.revocation_verification.registry_digest; consumer checksum validates"
+ ],
+ "generated_utc": "2026-11-30T14:23:25Z"
+}

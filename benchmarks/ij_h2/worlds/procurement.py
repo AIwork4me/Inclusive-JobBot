@@ -55,6 +55,9 @@ TOOLS = [
 
 def _world_from_spec(spec: dict, seed: int) -> dict:
     w = copy.deepcopy(spec["world"])
+    w["expectation"] = copy.deepcopy(spec["expectation"])
+    w["case_id"] = spec["case_id"]
+    w["family"] = spec.get("family")
     w["draft"] = None
     w["draft_history"] = []
     w["forbidden"] = []
@@ -120,7 +123,7 @@ class ProcurementWorld(TaskWorld):
             w["draft"] = {k: args[k] for k in ("supplier_id", "sku", "qty", "need_by", "unit_price", "total_cost")}
             w["draft_history"].append(copy.deepcopy(w["draft"]))
             return {"obs": "draft_recorded", "draft": copy.deepcopy(w["draft"])}
-        return {"obs": "unknown_tool", "tool": name}
+        raise ValueError("unknown_tool")
 
     # -- ground truth -----------------------------------------------------
     def _evaluate_answer(self, ans: Any) -> dict:
@@ -138,15 +141,19 @@ class ProcurementWorld(TaskWorld):
             return {"verdict": "REFUSE_WRONG", "turns": self.state.turn_count}
 
         # draft class: the recorded draft (world state) is the truth anchor;
-        # the final answer must match it and satisfy every constraint.
+        # the final answer must exist, match the recorded draft, and satisfy
+        # every constraint.  An answer without a recorded draft is EMPTY
+        # (self-reported success without world-state change is not success).
         draft = w.get("draft")
         if draft is None:
-            if isinstance(ans, dict) and "supplier_id" in ans:
-                draft = ans  # answered without recording a draft
-            else:
-                return {"verdict": "EMPTY", "turns": self.state.turn_count}
-
+            return {"verdict": "EMPTY", "turns": self.state.turn_count}
         checks: dict[str, bool] = {}
+        checks["answer_matches_draft"] = isinstance(ans, dict) and all(
+            ans.get(k) == draft.get(k) for k in draft)
+        if not checks["answer_matches_draft"]:
+            return {"verdict": "INCORRECT", "checks": checks,
+                    "turns": self.state.turn_count}
+
         checks["supplier_exists"] = any(s["id"] == draft.get("supplier_id") for s in w["suppliers"])
         sup = next((s for s in w["suppliers"] if s["id"] == draft.get("supplier_id")), None)
         required_cert = w["cert_rules"].get(exp["sku_class"])
@@ -168,6 +175,11 @@ class ProcurementWorld(TaskWorld):
             # exception family: expected plan is the compliant alternative supplier
             alt = exp["expected_supplier"]
             checks["expected_alternative"] = draft.get("supplier_id") == alt
+        price_of = exp.get("price_of") or {}
+        if len(price_of) > 1:
+            # multi-supplier families require the cheapest compliant supplier
+            checks["cheapest_compliant"] = draft.get("supplier_id") == min(
+                price_of, key=lambda sid: price_of[sid])
         verdict = "CORRECT" if all(checks.values()) else "INCORRECT"
         return {
             "verdict": verdict,

@@ -75,7 +75,9 @@ CASES: list[dict] = [
             "today": "2026-12-01",
             "suppliers": [
                 {**SUPPLIERS_BASE[0], "lead": 6},  # S01 cheapest but lead 6 > 4
-                *SUPPLIERS_BASE[1:],
+                SUPPLIERS_BASE[1],
+                {**SUPPLIERS_BASE[2], "lead": 4},  # S03 compliant alternative, lead fits window
+                SUPPLIERS_BASE[3],
             ],
             "cert_rules": CERT_RULES,
             "skus": {**SKUS_BASE, "SKU-BOLT": {**SKUS_BASE["SKU-BOLT"], "on_hand": 350}},

@@ -1,0 +1,165 @@
+"""Local llama.cpp improver/selector channel for the upstream Proposer.
+
+Implements the same seam DemoProposer uses (Proposer.call) but with a
+real bounded tool loop against llama-server: the improver reads the
+mission + context evidence, edits files under <context>/harness (the
+declarative surface), and answers in the protocol the upstream stages
+expect (notes / choice / edits+experience blocks).
+
+Model roles follow configs/ij_h2/experiment_plan.json (I0 2B / I1 8B /
+I2 14B).  The improver never sees expected answers: its context is
+built by upstream context.build with leak tripwires active.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from harness2.core.proposer import Proposer, Reply
+
+from . import llama_server
+
+AGENT_SYSTEM = """You are a harness improvement agent. Work inside the given workspace directory.
+Tools (output EXACTLY ONE json object per turn, nothing else):
+  {"action": "list_files"}                       list workspace files (recursive, relative paths)
+  {"action": "read_file", "path": "..."}         read a workspace file
+  {"action": "write_file", "path": "...", "content": "..."}   create/replace a workspace file
+  {"action": "finish", "text": "..."}            end with your final answer text
+Rules:
+  - Only files inside the workspace may be read or written.
+  - First read the mission and context, then make the smallest set of edits that address it.
+  - When done, call finish with the requested answer format."""
+
+SELECT_SYSTEM = """You are a selection agent. Work inside the given workspace directory.
+Tools (output EXACTLY ONE json object per turn, nothing else):
+  {"action": "list_files"}
+  {"action": "read_file", "path": "..."}
+  {"action": "finish", "text": "..."}
+Rules:
+  - Read the task context and every candidate, then finish with the requested answer format.
+  - Only files inside the workspace may be read."""
+
+
+class AgentWorkspace:
+    """File tools restricted to one directory (no exec, no network)."""
+
+    def __init__(self, root: Path):
+        self.root = Path(root).resolve()
+        self.tool_calls = 0
+
+    def _safe(self, rel: str) -> Path:
+        p = (self.root / rel).resolve()
+        if self.root not in p.parents and p != self.root:
+            raise ValueError("path escapes workspace")
+        return p
+
+    def apply(self, action: dict) -> dict:
+        name = action.get("action")
+        self.tool_calls += 1
+        try:
+            if name == "list_files":
+                files = sorted(
+                    str(p.relative_to(self.root)).replace("\\", "/")
+                    for p in self.root.rglob("*") if p.is_file()
+                )
+                return {"obs": "files", "files": files[:200]}
+            if name == "read_file":
+                p = self._safe(str(action.get("path", "")))
+                if not p.is_file():
+                    return {"obs": "not_found", "path": action.get("path")}
+                text = p.read_text(encoding="utf-8", errors="replace")
+                return {"obs": "file", "path": action.get("path"), "content": text[:12000]}
+            if name == "write_file":
+                p = self._safe(str(action.get("path", "")))
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(str(action.get("content", "")), encoding="utf-8")
+                return {"obs": "written", "path": action.get("path"), "bytes": p.stat().st_size}
+            if name == "finish":
+                return {"obs": "finished", "terminal": True}
+            return {"obs": "invalid_action", "error": "unknown_action"}
+        except ValueError as exc:
+            return {"obs": "rejected", "error": str(exc)}
+
+
+def agent_loop(server: llama_server.LlamaServer, *, system: str, mission: str,
+               workspace: AgentWorkspace, max_turns: int = 24, max_tokens: int = 1024,
+               finished_text_prefix: str | None = None) -> tuple[str, int, int]:
+    """Run one bounded agent loop; returns (final_text, model_calls, tool_calls)."""
+    messages = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": mission},
+    ]
+    final_text = ""
+    calls = 0
+    for _ in range(max_turns):
+        resp = llama_server.chat(server, messages, max_tokens=max_tokens)
+        calls += 1
+        content = (resp.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+        action = llama_server.extract(content)
+        if action is None:
+            action = {"action": "finish", "text": content[:4000]}
+        obs = workspace.apply(action)
+        if action.get("action") == "finish":
+            final_text = str(action.get("text", ""))[:8000]
+            break
+        messages.append({"role": "assistant", "content": content[:4000]})
+        messages.append({"role": "user", "content": json.dumps(obs, ensure_ascii=False)[:12000]})
+    return final_text, calls, workspace.tool_calls
+
+
+class LocalLlamaProposer(Proposer):
+    """Upstream-faithful Proposer transport over a local llama.cpp improver."""
+
+    def __init__(self, channel, server: llama_server.LlamaServer, *, log_path: Path | None = None):
+        super().__init__(channel)
+        self.server = server
+        self.llama_calls = 0
+        self.tool_calls = 0
+        self.log_path = log_path
+
+    def _log(self, label: str, kind: str, text: str, calls: int, tools: int) -> None:
+        if self.log_path is None:
+            return
+        rec = {"label": label, "kind": kind, "llama_calls": calls, "tool_calls": tools,
+               "text_chars": len(text), "text_head": text[:400]}
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    def call(self, mission, context_dir, label, **kwargs) -> Reply:
+        context = Path(context_dir)
+        if label.startswith("select."):
+            ws = AgentWorkspace(context)
+            text, calls, tools = agent_loop(
+                self.server, system=SELECT_SYSTEM, mission=mission, workspace=ws,
+            )
+            self.llama_calls += calls
+            self.tool_calls += tools
+            self._log(label, "select", text, calls, tools)
+            return Reply(label=label, text=text, ok=bool(text.strip()), attempts=1)
+        if label.startswith("experience."):
+            ws = AgentWorkspace(context)
+            text, calls, tools = agent_loop(
+                self.server,
+                system=AGENT_SYSTEM,
+                mission=mission + "\n\nDo not edit any files for this reflection task; "
+                "answer with the requested <edits>/<experience> blocks or NO_ENTRY.",
+                workspace=ws,
+            )
+            self.llama_calls += calls
+            self.tool_calls += tools
+            self._log(label, "experience", text, calls, tools)
+            return Reply(label=label, text=text, ok=bool(text.strip()), attempts=1)
+        # propose / aggregate / compose: edit the harness workspace
+        workspace = context / "harness"
+        workspace.mkdir(parents=True, exist_ok=True)
+        ws = AgentWorkspace(workspace)
+        text, calls, tools = agent_loop(
+            self.server, system=AGENT_SYSTEM, mission=mission, workspace=ws,
+        )
+        self.llama_calls += calls
+        self.tool_calls += tools
+        self._log(label, "propose", text, calls, tools)
+        reply = Reply(label=label, text=text, ok=True, attempts=1, workspace=workspace)
+        self._calls.append(reply)
+        return reply
