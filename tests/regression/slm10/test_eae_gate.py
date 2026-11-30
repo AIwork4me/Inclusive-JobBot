@@ -297,10 +297,17 @@ else:
                 stderr=subprocess.PIPE, text=True, cwd=ROOT,
                 env={**os.environ, "PYTHONPATH": f"{ROOT / 'src'}{os.pathsep}{ROOT}"}))
         with ThreadPoolExecutor(max_workers=2) as pool:
-            ready = [pool.submit(proc.stdout.readline) for proc in children]
-            assert [r.result(timeout=30).strip() for r in ready] == ["READY", "READY"]
-            outcomes = [pool.submit(proc.communicate, "go\n", 30) for proc in children]
-            results = [r.result(timeout=35) for r in outcomes]
+            try:
+                ready = [pool.submit(proc.stdout.readline) for proc in children]
+                assert [r.result(timeout=30).strip() for r in ready] == ["READY", "READY"]
+                outcomes = [pool.submit(proc.communicate, "go\n", 30) for proc in children]
+                results = [r.result(timeout=35) for r in outcomes]
+            except BaseException:
+                # Unblock pending pipe reads before executor shutdown.
+                for proc in children:
+                    if proc.poll() is None:
+                        proc.kill()
+                raise
         assert all(proc.returncode == 0 for proc in children), results
         assert sorted(out.strip() for out, _ in results) == ["ADMITTED", "DENIED"]
     finally:
