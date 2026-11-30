@@ -84,6 +84,23 @@
     "report": "reports/IJNANO_14A_R0_RUNNER_INTEGRITY_CLOSURE.md",
     "rule": "Every defect was reproduced by a CPU-only red test before repair; red-to-green evidence preserved; historical single-policy compatibility retained."
   },
+  "downstream_rosters": {
+    "frozen_utc": "2026-11-30",
+    "generator": "scripts/ij_nano/14A/generate_downstream_rosters.py (deterministic; rerun reproduces digests)",
+    "handoff_document": "docs/IJNANO_14A_DOWNSTREAM_ROSTER_HANDOFF.md",
+    "panels_registered": {
+      "DEV-60": "12 P1-priority primitives x {en,zh} x canonical idx 0+1 + 6 anchors x 2 (R-1, R-3)",
+      "DIFF-60": "DEV-48 + one sealed-difficulty case per priority primitive (R-2)",
+      "CC-60": "8 factorial priority primitives x {en,zh} x idx 0+1+2 + 6 anchors (factorial)"
+    },
+    "rosters": [
+      {"experiment": "N14A-R1-REASONING-POLICY-v1", "slots": 1080, "roster_sha256": "1502bb902cc94dcbfe55fe6ca1ef49247e248b8f1c0ea6a1fee85f59bc7776a3", "file": "evidence/IJNANO/14A/rosters/r1_reasoning_policy_roster.json"},
+      {"experiment": "N14A-R2-GENERATION-BUDGET-v1", "slots": 540, "roster_sha256": "3d346494985fd3b9600a0cbf9dd15bfb0c52c78d33a4146726592ca802f03624", "file": "evidence/IJNANO/14A/rosters/r2_generation_budget_roster.json"},
+      {"experiment": "N14A-R3-OUTPUT-PROTOCOLS-v1", "slots": 720, "roster_sha256": "7c7491d4de9de5873c65448bc0b33f892971075ecf887414103eb7fffdafe45b", "file": "evidence/IJNANO/14A/rosters/r3_output_protocol_roster.json"},
+      {"experiment": "N14A-CC-CONTRACT-CLARITY-FACTORIAL-v1", "slots": 720, "roster_sha256": "6da7039957beb708ef0a7639acd8f1ee78e6a016a76971837b88b7766d79c4de", "file": "evidence/IJNANO/14A/rosters/contract_clarity_factorial_roster.json"}
+    ],
+    "rules": "slot-level executable rosters; inapplicable rows retained and marked, never removed; no aggregate counts without membership; IJEVAL can qualify without waiting for R-0 completion"
+  },
   "pending_eae_releases": {
     "R-1_reasoning_budget": "requested; blocked on R-0 behavior acceptance",
     "R-2_generation_budget": "requested; roster handoff prepared this phase",
