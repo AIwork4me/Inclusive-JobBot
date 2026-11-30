@@ -1,0 +1,2355 @@
+.......FFFFF.FFFF..........................F..........................  [100%]
+================================== FAILURES ===================================
+_ BaselineJudgeTests.test_missing_numerator_is_ungraded_for_baseline_and_selected_runs (bases=False) _
+
+self = <test_baseline_judge.BaselineJudgeTests testMethod=test_missing_numerator_is_ungraded_for_baseline_and_selected_runs>
+
+    def test_missing_numerator_is_ungraded_for_baseline_and_selected_runs(self):
+        for bases in (False, True):
+            with self.subTest(bases=bases):
+                result, rows = self.judge_cached({"n_criteria": 2, "all_pass": False}, bases=bases)
+>               self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_baseline_judge.py:134: TypeError
+_ BaselineJudgeTests.test_selected_run_uses_the_same_criteria_contract (criteria=None) _
+
+self = <test_baseline_judge.BaselineJudgeTests testMethod=test_selected_run_uses_the_same_criteria_contract>
+
+    def test_selected_run_uses_the_same_criteria_contract(self):
+        for criteria, status in ((None, 2), (0, 2), (2, 0)):
+            with self.subTest(criteria=criteria):
+                result, rows = self.judge_cached(
+                    {"n_passed": 0, "n_criteria": criteria, "all_pass": False}, bases=False
+                )
+>               self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_baseline_judge.py:122: TypeError
+_ BaselineJudgeTests.test_selected_run_uses_the_same_criteria_contract (criteria=0) _
+
+self = <test_baseline_judge.BaselineJudgeTests testMethod=test_selected_run_uses_the_same_criteria_contract>
+
+    def test_selected_run_uses_the_same_criteria_contract(self):
+        for criteria, status in ((None, 2), (0, 2), (2, 0)):
+            with self.subTest(criteria=criteria):
+                result, rows = self.judge_cached(
+                    {"n_passed": 0, "n_criteria": criteria, "all_pass": False}, bases=False
+                )
+>               self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_baseline_judge.py:122: TypeError
+_ BaselineJudgeTests.test_selected_run_uses_the_same_criteria_contract (criteria=2) _
+
+self = <test_baseline_judge.BaselineJudgeTests testMethod=test_selected_run_uses_the_same_criteria_contract>
+
+    def test_selected_run_uses_the_same_criteria_contract(self):
+        for criteria, status in ((None, 2), (0, 2), (2, 0)):
+            with self.subTest(criteria=criteria):
+                result, rows = self.judge_cached(
+                    {"n_passed": 0, "n_criteria": criteria, "all_pass": False}, bases=False
+                )
+>               self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+
+tests\test_baseline_judge.py:122: TypeError
+_____________ KilledRolloutTests.test_clean_rollout_is_left_alone _____________
+
+self = <test_jobbench_killed_rollout.KilledRolloutTests testMethod=test_clean_rollout_is_left_alone>
+
+    def test_clean_rollout_is_left_alone(self):
+>       delivered, (traj,) = self._roll("clean")
+                   ^^^^^^^
+E       ValueError: too many values to unpack (expected 1)
+
+tests\test_jobbench_killed_rollout.py:150: ValueError
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpwe202wlr\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] run t1 (base1) attempt 2 -> <TEMP>\tmpwe202wlr\tasks\t1\model_traj\base1\t1_base1_attempt2_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+_______________ KilledRolloutTests.test_crashed_rollout_says_so _______________
+
+self = <test_jobbench_killed_rollout.KilledRolloutTests testMethod=test_crashed_rollout_says_so>
+
+    def test_crashed_rollout_says_so(self):
+>       delivered, (traj,) = self._roll("crash")
+                   ^^^^^^^
+E       ValueError: too many values to unpack (expected 1)
+
+tests\test_jobbench_killed_rollout.py:118: ValueError
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpxkewl4d3\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] run t1 (base1) attempt 2 -> <TEMP>\tmpxkewl4d3\tasks\t1\model_traj\base1\t1_base1_attempt2_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+______ KilledRolloutTests.test_note_survives_an_unterminated_last_event _______
+
+self = <test_jobbench_killed_rollout.KilledRolloutTests testMethod=test_note_survives_an_unterminated_last_event>
+
+    def test_note_survives_an_unterminated_last_event(self):
+>       delivered, (traj,) = self._roll("unterminated", limit="1")
+                   ^^^^^^^
+E       ValueError: too many values to unpack (expected 1)
+
+tests\test_jobbench_killed_rollout.py:110: ValueError
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmp3lco49bb\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] run t1 (base1) attempt 2 -> <TEMP>\tmp3lco49bb\tasks\t1\model_traj\base1\t1_base1_attempt2_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+_________ KilledRolloutTests.test_retried_attempt_keeps_its_own_note __________
+
+self = <test_jobbench_killed_rollout.KilledRolloutTests testMethod=test_retried_attempt_keeps_its_own_note>
+
+    def test_retried_attempt_keeps_its_own_note(self):
+        delivered, (first, second) = self._roll("flaky")
+    
+>       self.assertTrue(delivered)
+E       AssertionError: False is not true
+
+tests\test_jobbench_killed_rollout.py:129: AssertionError
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpzppfg08q\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] run t1 (base1) attempt 2 -> <TEMP>\tmpzppfg08q\tasks\t1\model_traj\base1\t1_base1_attempt2_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+______ KilledRolloutTests.test_rollout_stopped_at_the_time_limit_says_so ______
+
+self = <test_jobbench_killed_rollout.KilledRolloutTests testMethod=test_rollout_stopped_at_the_time_limit_says_so>
+
+    def test_rollout_stopped_at_the_time_limit_says_so(self):
+>       delivered, (traj,) = self._roll("slow", limit="1")
+                   ^^^^^^^
+E       ValueError: too many values to unpack (expected 1)
+
+tests\test_jobbench_killed_rollout.py:100: ValueError
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpt40ra_vf\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] run t1 (base1) attempt 2 -> <TEMP>\tmpt40ra_vf\tasks\t1\model_traj\base1\t1_base1_attempt2_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+_ RolloutIsolationTests.test_fence_blocks_other_rollouts_but_keeps_own_dirs_and_tmp _
+
+self = <test_jobbench_rollout_isolation.RolloutIsolationTests testMethod=test_fence_blocks_other_rollouts_but_keeps_own_dirs_and_tmp>
+
+    def test_fence_blocks_other_rollouts_but_keeps_own_dirs_and_tmp(self):
+>       report = self._roll("base1", "probe")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_jobbench_rollout_isolation.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_jobbench_rollout_isolation.py:119: in _roll
+    self.assertTrue(runner.run_one(cfg, "t1"))
+E   AssertionError: False is not true
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpv5cry66a\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+_________ RolloutIsolationTests.test_installed_commands_stay_on_path __________
+
+self = <test_jobbench_rollout_isolation.RolloutIsolationTests testMethod=test_installed_commands_stay_on_path>
+
+    def test_installed_commands_stay_on_path(self):
+>       report = self._roll("base1", "probe")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_jobbench_rollout_isolation.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_jobbench_rollout_isolation.py:119: in _roll
+    self.assertTrue(runner.run_one(cfg, "t1"))
+E   AssertionError: False is not true
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpt_sdjz4d\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+_ RolloutIsolationTests.test_later_rollout_cannot_see_earlier_installs_or_temp_files _
+
+self = <test_jobbench_rollout_isolation.RolloutIsolationTests testMethod=test_later_rollout_cannot_see_earlier_installs_or_temp_files>
+
+    def test_later_rollout_cannot_see_earlier_installs_or_temp_files(self):
+>       first = self._roll("base1", "install")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_jobbench_rollout_isolation.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_jobbench_rollout_isolation.py:119: in _roll
+    self.assertTrue(runner.run_one(cfg, "t1"))
+E   AssertionError: False is not true
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmpelmkg0k0\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+________ RolloutIsolationTests.test_retry_starts_from_a_clean_sandbox _________
+
+self = <test_jobbench_rollout_isolation.RolloutIsolationTests testMethod=test_retry_starts_from_a_clean_sandbox>
+
+    def test_retry_starts_from_a_clean_sandbox(self):
+>       report = self._roll("base1", "flaky", retries=2)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_jobbench_rollout_isolation.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_jobbench_rollout_isolation.py:119: in _roll
+    self.assertTrue(runner.run_one(cfg, "t1"))
+E   AssertionError: False is not true
+---------------------------- Captured stdout call -----------------------------
+[21:45:14] run t1 (base1) attempt 1 -> <TEMP>\tmp6d00ozo_\tasks\t1\model_traj\base1\t1_base1_attempt1_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] run t1 (base1) attempt 2 -> <TEMP>\tmp6d00ozo_\tasks\t1\model_traj\base1\t1_base1_attempt2_20261130_214514.jsonl
+[21:45:14] EXIT 1: Rollout runner: the executor exited with status 1; the output directory was empty.
+[21:45:14] NO OUTPUT for t1 (base1)
+_ ProposerSessionErrorsTests.test_session_error_rejects_partial_output_and_preserves_cost (answer_file=False) _
+
+self = <test_proposer_session_errors.ProposerSessionErrorsTests testMethod=test_session_error_rejects_partial_output_and_preserves_cost>
+
+    def test_session_error_rejects_partial_output_and_preserves_cost(self):
+        for answer_file in (False, True):
+            with self.subTest(answer_file=answer_file):
+>               self.run_session(answer_file=answer_file, fail=True)
+
+tests\test_proposer_session_errors.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_proposer_session_errors.py:81: in run_session
+    self.assertIn("provider unavailable", str(caught.exception))
+E   AssertionError: 'provider unavailable' not found in '[fixture] opencode/local/protocol-fixture: OSError: [WinError 193] %1 不是有效的 Win32 应用程序。'
+_ ProposerSessionErrorsTests.test_session_error_rejects_partial_output_and_preserves_cost (answer_file=True) _
+
+self = <test_proposer_session_errors.ProposerSessionErrorsTests testMethod=test_session_error_rejects_partial_output_and_preserves_cost>
+
+    def test_session_error_rejects_partial_output_and_preserves_cost(self):
+        for answer_file in (False, True):
+            with self.subTest(answer_file=answer_file):
+>               self.run_session(answer_file=answer_file, fail=True)
+
+tests\test_proposer_session_errors.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_proposer_session_errors.py:81: in run_session
+    self.assertIn("provider unavailable", str(caught.exception))
+E   AssertionError: 'provider unavailable' not found in '[fixture] opencode/local/protocol-fixture: OSError: [WinError 193] %1 不是有效的 Win32 应用程序。'
+_ ProposerSessionErrorsTests.test_successful_file_and_stdout_answers_remain_usable (answer_file=False) _
+
+self = <test_proposer_session_errors.ProposerSessionErrorsTests testMethod=test_successful_file_and_stdout_answers_remain_usable>
+
+    def test_successful_file_and_stdout_answers_remain_usable(self):
+        for answer_file in (False, True):
+            with self.subTest(answer_file=answer_file):
+>               self.run_session(answer_file=answer_file, fail=False)
+
+tests\test_proposer_session_errors.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_proposer_session_errors.py:89: in run_session
+    reply = proposer.call("Read the local protocol fixture", None, "fixture")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = Proposer(spec=ChannelSpec(kind='opencode', model='local/protocol-fixture', effort='high', steps=120, timeout=3600), au...ndowsPath('<TEMP>/tmpquh3tkab/audit/fixture.34c98472fc02b62a.response.md'), workspace=None)])
+mission = 'Read the local protocol fixture', context_dir = None
+label = 'fixture', system = '', timeout = None, max_attempts = None
+harvest = None
+
+    def call(
+        self,
+        mission: str,
+        context_dir: Path | str | None,
+        label: str,
+        *,
+        system: str = "",
+        timeout: int | None = None,
+        max_attempts: int | None = None,
+        harvest: str | None = None,
+    ) -> Reply:
+        """Run one session. Raises ProposerError if no usable reply after `attempts`.
+    
+        `harvest` names a subpath of the session's working directory to copy out before that
+        directory is destroyed -- e.g. "context/harness", which is how an edited tree comes back.
+        """
+    
+        cache_key = _call_fingerprint(label, mission, system, context_dir)
+        cached = self._cached(label, cache_key, require_workspace=bool(harvest))
+        if cached is not None:
+            self._calls.append(cached)
+            return cached
+    
+        wall = int(timeout or self.spec.timeout)
+        tries = max(1, int(self.attempts if max_attempts is None else max_attempts))
+        last = ""
+        spent_usd = 0.0
+        t0 = time.time()
+        for attempt in range(1, tries + 1):
+            if attempt > 1:
+                time.sleep(10 * (attempt - 1))
+            tmp = Path(tempfile.mkdtemp(prefix="harness2-prop-"))
+            try:
+                if context_dir and Path(context_dir).is_dir():
+                    shutil.copytree(context_dir, tmp / "context", dirs_exist_ok=True)
+                with _SEM if _SEM is not None else contextlib.nullcontext():
+                    text, cost, err = (
+                        self._claude_cli if self.spec.kind == "claude_cli" else self._opencode
+                    )(tmp, mission, system, wall)
+                spent_usd += cost
+                if not text.strip():
+                    last = err or "empty reply"
+                    continue
+                r = Reply(
+                    label=label,
+                    text=text,
+                    ok=True,
+                    cost_usd=spent_usd,
+                    wall_s=round(time.time() - t0, 1),
+                    attempts=attempt,
+                    channel=self.spec.kind,
+                )
+                if harvest:
+                    r.workspace = self._harvest(tmp, harvest, label, cache_key)
+                    if r.workspace is None:
+                        _drop_workspace(self._paths(label, cache_key))
+                self._write_audit(r, mission, system, cache_key)
+                self._calls.append(r)
+                return r
+            except subprocess.TimeoutExpired:
+                last = f"timeout after {wall}s"
+            except Exception as exc:
+                last = f"{type(exc).__name__}: {exc}"
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+    
+        r = Reply(
+            label=label,
+            text="",
+            ok=False,
+            wall_s=round(time.time() - t0, 1),
+            attempts=tries,
+            channel=self.spec.kind,
+            error=last,
+            cost_usd=spent_usd,
+        )
+        self._calls.append(r)
+        self._write_audit(r, mission, system, cache_key)
+>       raise ProposerError(
+            f"[{label}] {self.spec.kind}/{self.spec.model}: {last}",
+            attempts=tries,
+            cost_usd=spent_usd,
+        )
+E       harness2.core.proposer.ProposerError: [fixture] opencode/local/protocol-fixture: OSError: [WinError 193] %1 不是有效的 Win32 应用程序。
+
+harness2\core\proposer.py:195: ProposerError
+_ ProposerSessionErrorsTests.test_successful_file_and_stdout_answers_remain_usable (answer_file=True) _
+
+self = <test_proposer_session_errors.ProposerSessionErrorsTests testMethod=test_successful_file_and_stdout_answers_remain_usable>
+
+    def test_successful_file_and_stdout_answers_remain_usable(self):
+        for answer_file in (False, True):
+            with self.subTest(answer_file=answer_file):
+>               self.run_session(answer_file=answer_file, fail=False)
+
+tests\test_proposer_session_errors.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_proposer_session_errors.py:89: in run_session
+    reply = proposer.call("Read the local protocol fixture", None, "fixture")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = Proposer(spec=ChannelSpec(kind='opencode', model='local/protocol-fixture', effort='high', steps=120, timeout=3600), au...ndowsPath('<TEMP>/tmp8j1wqq7x/audit/fixture.34c98472fc02b62a.response.md'), workspace=None)])
+mission = 'Read the local protocol fixture', context_dir = None
+label = 'fixture', system = '', timeout = None, max_attempts = None
+harvest = None
+
+    def call(
+        self,
+        mission: str,
+        context_dir: Path | str | None,
+        label: str,
+        *,
+        system: str = "",
+        timeout: int | None = None,
+        max_attempts: int | None = None,
+        harvest: str | None = None,
+    ) -> Reply:
+        """Run one session. Raises ProposerError if no usable reply after `attempts`.
+    
+        `harvest` names a subpath of the session's working directory to copy out before that
+        directory is destroyed -- e.g. "context/harness", which is how an edited tree comes back.
+        """
+    
+        cache_key = _call_fingerprint(label, mission, system, context_dir)
+        cached = self._cached(label, cache_key, require_workspace=bool(harvest))
+        if cached is not None:
+            self._calls.append(cached)
+            return cached
+    
+        wall = int(timeout or self.spec.timeout)
+        tries = max(1, int(self.attempts if max_attempts is None else max_attempts))
+        last = ""
+        spent_usd = 0.0
+        t0 = time.time()
+        for attempt in range(1, tries + 1):
+            if attempt > 1:
+                time.sleep(10 * (attempt - 1))
+            tmp = Path(tempfile.mkdtemp(prefix="harness2-prop-"))
+            try:
+                if context_dir and Path(context_dir).is_dir():
+                    shutil.copytree(context_dir, tmp / "context", dirs_exist_ok=True)
+                with _SEM if _SEM is not None else contextlib.nullcontext():
+                    text, cost, err = (
+                        self._claude_cli if self.spec.kind == "claude_cli" else self._opencode
+                    )(tmp, mission, system, wall)
+                spent_usd += cost
+                if not text.strip():
+                    last = err or "empty reply"
+                    continue
+                r = Reply(
+                    label=label,
+                    text=text,
+                    ok=True,
+                    cost_usd=spent_usd,
+                    wall_s=round(time.time() - t0, 1),
+                    attempts=attempt,
+                    channel=self.spec.kind,
+                )
+                if harvest:
+                    r.workspace = self._harvest(tmp, harvest, label, cache_key)
+                    if r.workspace is None:
+                        _drop_workspace(self._paths(label, cache_key))
+                self._write_audit(r, mission, system, cache_key)
+                self._calls.append(r)
+                return r
+            except subprocess.TimeoutExpired:
+                last = f"timeout after {wall}s"
+            except Exception as exc:
+                last = f"{type(exc).__name__}: {exc}"
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+    
+        r = Reply(
+            label=label,
+            text="",
+            ok=False,
+            wall_s=round(time.time() - t0, 1),
+            attempts=tries,
+            channel=self.spec.kind,
+            error=last,
+            cost_usd=spent_usd,
+        )
+        self._calls.append(r)
+        self._write_audit(r, mission, system, cache_key)
+>       raise ProposerError(
+            f"[{label}] {self.spec.kind}/{self.spec.model}: {last}",
+            attempts=tries,
+            cost_usd=spent_usd,
+        )
+E       harness2.core.proposer.ProposerError: [fixture] opencode/local/protocol-fixture: OSError: [WinError 193] %1 不是有效的 Win32 应用程序。
+
+harness2\core\proposer.py:195: ProposerError
+_ RunnerSeedTests.test_actual_judge_and_report_consume_the_seeded_summary (stale_unseeded_summary=False) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_actual_judge_and_report_consume_the_seeded_summary>
+
+    def test_actual_judge_and_report_consume_the_seeded_summary(self):
+        for stale in (False, True):
+            with self.subTest(stale_unseeded_summary=stale):
+>               result, _, judged = self.run_script(
+                    "run_lab.sh", ["--seed", "7"], real=True, stale=stale
+                )
+
+tests\test_runner_seed.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpe3oj3u7j\\scripts\\run_lab.sh --seed 7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpe3oj3u7j\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpe3oj3u7j\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF467DA0>
+creationflags = 0, shell = False, p2cread = Handle(424), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1396), errread = 12, errwrite = Handle(1892)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_actual_judge_and_report_consume_the_seeded_summary (stale_unseeded_summary=True) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_actual_judge_and_report_consume_the_seeded_summary>
+
+    def test_actual_judge_and_report_consume_the_seeded_summary(self):
+        for stale in (False, True):
+            with self.subTest(stale_unseeded_summary=stale):
+>               result, _, judged = self.run_script(
+                    "run_lab.sh", ["--seed", "7"], real=True, stale=stale
+                )
+
+tests\test_runner_seed.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmp3chc8jln\\scripts\\run_lab.sh --seed 7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmp3chc8jln\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmp3chc8jln\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF407AD0>
+creationflags = 0, shell = False, p2cread = Handle(972), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1892), errread = 12, errwrite = Handle(1552)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_lab.sh', args=['--seed', '7']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpm7va267j\\scripts\\run_lab.sh --seed 7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpm7va267j\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpm7va267j\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46F980>
+creationflags = 0, shell = False, p2cread = Handle(424), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1552), errread = 12, errwrite = Handle(1408)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_lab.sh', args=['--seed=-3']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpox845j7n\\scripts\\run_lab.sh --seed=-3'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpox845j7n\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpox845j7n\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46C3B0>
+creationflags = 0, shell = False, p2cread = Handle(1628), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1408), errread = 12, errwrite = Handle(1032)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_lab.sh', args=['--seed', '2', '--seed=7']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpchgumb3s\\scripts\\run_lab.sh --seed 2 --seed=7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpchgumb3s\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpchgumb3s\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46DB20>
+creationflags = 0, shell = False, p2cread = Handle(1824), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1140), errread = 12, errwrite = Handle(1380)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_jobbench.sh', args=['--seed', '7']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpu4ln765t\\scripts\\run_jobbench.sh --seed 7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpu4ln765t\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpu4ln765t\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46F3E0>
+creationflags = 0, shell = False, p2cread = Handle(1620), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1460), errread = 12, errwrite = Handle(1160)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_jobbench.sh', args=['--seed=-3']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmp0qqohd77\\scripts\\run_jobbench.sh --seed=-3'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmp0qqohd77\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmp0qqohd77\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46E3F0>
+creationflags = 0, shell = False, p2cread = Handle(1628), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1160), errread = 12, errwrite = Handle(1140)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_jobbench.sh', args=['--seed', '2', '--seed=7']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpwxkrzveq\\scripts\\run_jobbench.sh --seed 2 --seed=7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpwxkrzveq\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpwxkrzveq\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46F5C0>
+creationflags = 0, shell = False, p2cread = Handle(1960), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1748), errread = 12, errwrite = Handle(1076)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_workbuddy.sh', args=['--seed', '7']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmp6txe6m9v\\scripts\\run_workbuddy.sh --seed 7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmp6txe6m9v\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmp6txe6m9v\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF46FD70>
+creationflags = 0, shell = False, p2cread = Handle(1388), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1456), errread = 12, errwrite = Handle(1644)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_workbuddy.sh', args=['--seed=-3']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpzv0jznkc\\scripts\\run_workbuddy.sh --seed=-3'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpzv0jznkc\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpzv0jznkc\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF4C55B0>
+creationflags = 0, shell = False, p2cread = Handle(996), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(716), errread = 12, errwrite = Handle(424)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_ RunnerSeedTests.test_seed_reaches_every_stage_for_each_runner (runner='run_workbuddy.sh', args=['--seed', '2', '--seed=7']) _
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seed_reaches_every_stage_for_each_runner>
+
+    def test_seed_reaches_every_stage_for_each_runner(self):
+        for runner in ("run_lab.sh", "run_jobbench.sh", "run_workbuddy.sh"):
+            for args, seed in (
+                (["--seed", "7"], "7"),
+                (["--seed=-3"], "-3"),
+                (["--seed", "2", "--seed=7"], "7"),
+            ):
+                with self.subTest(runner=runner, args=args):
+>                   result, calls, _ = self.run_script(runner, args)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpv6o5z0go\\scripts\\run_workbuddy.sh --seed 2 --seed=7'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpv6o5z0go\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpv6o5z0go\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF4C5430>
+creationflags = 0, shell = False, p2cread = Handle(1408), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(424), errread = 12, errwrite = Handle(972)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+_____ RunnerSeedTests.test_seedless_workflow_keeps_its_existing_arguments _____
+
+self = <test_runner_seed.RunnerSeedTests testMethod=test_seedless_workflow_keeps_its_existing_arguments>
+
+    def test_seedless_workflow_keeps_its_existing_arguments(self):
+>       result, calls, _ = self.run_script("run_lab.sh", [])
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runner_seed.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_runner_seed.py:110: in run_script
+    result = subprocess.run(
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['/bin/bash', '<WORKSPACE>\\AppData\\Loca...>
+args = '/bin/bash <TEMP>\\tmpx69jevxn\\scripts\\run_lab.sh'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = None
+env = {'HOME': '<WORKSPACE>', 'LANG': 'C.UTF-8', 'PATH': '<TEMP>\\tmpx69jevxn\\bin;.;C:\\bin', 'TRACE': '<TEMP>\\tmpx69jevxn\\trace.jsonl', ...}
+startupinfo = <subprocess.STARTUPINFO object at 0x000002C4AF4C6210>
+creationflags = 0, shell = False, p2cread = Handle(1864), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(972), errread = 12, errwrite = Handle(1600)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py:1538: FileNotFoundError
+============================== warnings summary ===============================
+tests/test_baseline_judge.py::BaselineJudgeTests::test_missing_numerator_is_ungraded_for_baseline_and_selected_runs
+  <WORKSPACE>\Desktop\Job\IJH2\venv-h2\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-3 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa1 in position 116: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_baseline_judge.py::BaselineJudgeTests::test_selected_run_uses_the_same_criteria_contract
+  <WORKSPACE>\Desktop\Job\IJH2\venv-h2\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-23 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa1 in position 116: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_baseline_judge.py::BaselineJudgeTests::test_selected_run_uses_the_same_criteria_contract
+  <WORKSPACE>\Desktop\Job\IJH2\venv-h2\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-21 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa1 in position 116: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_baseline_judge.py::BaselineJudgeTests::test_selected_run_uses_the_same_criteria_contract
+  <WORKSPACE>\Desktop\Job\IJH2\venv-h2\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-19 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "<WORKSPACE>\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\subprocess.py", line 1599, in _readerthread
+      buffer.append(fh.read())
+                    ^^^^^^^^^
+    File "<frozen codecs>", line 322, in decode
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa1 in position 116: invalid start byte
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SUBFAILED(bases=False) tests/test_baseline_judge.py::BaselineJudgeTests::test_missing_numerator_is_ungraded_for_baseline_and_selected_runs
+SUBFAILED(criteria=None) tests/test_baseline_judge.py::BaselineJudgeTests::test_selected_run_uses_the_same_criteria_contract
+SUBFAILED(criteria=0) tests/test_baseline_judge.py::BaselineJudgeTests::test_selected_run_uses_the_same_criteria_contract
+SUBFAILED(criteria=2) tests/test_baseline_judge.py::BaselineJudgeTests::test_selected_run_uses_the_same_criteria_contract
+FAILED tests/test_jobbench_killed_rollout.py::KilledRolloutTests::test_clean_rollout_is_left_alone
+FAILED tests/test_jobbench_killed_rollout.py::KilledRolloutTests::test_crashed_rollout_says_so
+FAILED tests/test_jobbench_killed_rollout.py::KilledRolloutTests::test_note_survives_an_unterminated_last_event
+FAILED tests/test_jobbench_killed_rollout.py::KilledRolloutTests::test_retried_attempt_keeps_its_own_note
+FAILED tests/test_jobbench_killed_rollout.py::KilledRolloutTests::test_rollout_stopped_at_the_time_limit_says_so
+FAILED tests/test_jobbench_rollout_isolation.py::RolloutIsolationTests::test_fence_blocks_other_rollouts_but_keeps_own_dirs_and_tmp
+FAILED tests/test_jobbench_rollout_isolation.py::RolloutIsolationTests::test_installed_commands_stay_on_path
+FAILED tests/test_jobbench_rollout_isolation.py::RolloutIsolationTests::test_later_rollout_cannot_see_earlier_installs_or_temp_files
+FAILED tests/test_jobbench_rollout_isolation.py::RolloutIsolationTests::test_retry_starts_from_a_clean_sandbox
+SUBFAILED(answer_file=False) tests/test_proposer_session_errors.py::ProposerSessionErrorsTests::test_session_error_rejects_partial_output_and_preserves_cost
+SUBFAILED(answer_file=True) tests/test_proposer_session_errors.py::ProposerSessionErrorsTests::test_session_error_rejects_partial_output_and_preserves_cost
+SUBFAILED(answer_file=False) tests/test_proposer_session_errors.py::ProposerSessionErrorsTests::test_successful_file_and_stdout_answers_remain_usable
+SUBFAILED(answer_file=True) tests/test_proposer_session_errors.py::ProposerSessionErrorsTests::test_successful_file_and_stdout_answers_remain_usable
+SUBFAILED(stale_unseeded_summary=False) tests/test_runner_seed.py::RunnerSeedTests::test_actual_judge_and_report_consume_the_seeded_summary
+SUBFAILED(stale_unseeded_summary=True) tests/test_runner_seed.py::RunnerSeedTests::test_actual_judge_and_report_consume_the_seeded_summary
+SUBFAILED(runner='run_lab.sh', args=['--seed', '7']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_lab.sh', args=['--seed=-3']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_lab.sh', args=['--seed', '2', '--seed=7']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_jobbench.sh', args=['--seed', '7']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_jobbench.sh', args=['--seed=-3']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_jobbench.sh', args=['--seed', '2', '--seed=7']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_workbuddy.sh', args=['--seed', '7']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_workbuddy.sh', args=['--seed=-3']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+SUBFAILED(runner='run_workbuddy.sh', args=['--seed', '2', '--seed=7']) tests/test_runner_seed.py::RunnerSeedTests::test_seed_reaches_every_stage_for_each_runner
+FAILED tests/test_runner_seed.py::RunnerSeedTests::test_seedless_workflow_keeps_its_existing_arguments
+29 failed, 60 passed, 4 warnings, 54 subtests passed in 50.70s

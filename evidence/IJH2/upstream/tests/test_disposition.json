@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-11-30T15:12:00Z",
+  "upstream_revision": "6868817518876de8fd170c6a8354daca273b6191",
+  "environment": "Windows native, Python 3.12.16 venv, patched working copy harness2-win (4 minimal patches), clean clone preserved separately",
+  "patch": "patches/ij_h2/windows-compat.patch (P1 portable file lock schedule.py, P2 posix separators read_tree tree.py, P3 utf-8 subprocess+answer read proposer.py, P4 utf-8 marker io runmark.py)",
+  "discovery": {"files": 15, "runner": "pytest 9.2.0", "command": "python -m pytest tests -q"},
+  "final_tally": {"passed_files": 10, "failed_files_posix_stack": 5, "passed": 60, "failed": 29, "subtests_passed": 54, "log": "pytest_final.log"},
+  "per_file": {
+    "test_workflow.py": {"result": "PASS", "note": "full pipeline: recursion budget, resume, selection stability, evidence/library contract; exercises P1+P2 patches"},
+    "test_requested_mode_resume.py": {"result": "PASS"},
+    "test_stage_retry.py": {"result": "PASS", "note": "exercises P3"},
+    "test_task_input_identity.py": {"result": "PASS"},
+    "test_proposer_failures.py": {"result": "PASS"},
+    "test_subprocess_env.py": {"result": "PASS"},
+    "test_env_example.py": {"result": "PASS"},
+    "test_lab_judge_patch.py": {"result": "PASS", "note": "passed after CRLF->LF restoration of vendored fixtures"},
+    "test_lab_nested_deliverables.py": {"result": "PASS", "note": "same CRLF restoration"},
+    "test_jobbench_worker_failure.py": {"result": "PASS", "note": "same CRLF restoration incl third_party patches/licenses"},
+    "test_jobbench_killed_rollout.py": {"result": "FAIL", "root_cause": "POSIX runner stack: fake-bun stub is a #!-shebang file executed directly (POSIX exec semantics) and GNU timeout semantics; Windows unsupported; not used by the local research substrate", "class": "environment"},
+    "test_jobbench_rollout_isolation.py": {"result": "FAIL", "root_cause": "fake-bun shebang exec + /tmp path assumptions", "class": "environment"},
+    "test_proposer_session_errors.py": {"result": "FAIL", "root_cause": "fake BUN stub executed as bare shebang file (not executable on Windows)", "class": "environment"},
+    "test_runner_seed.py": {"result": "FAIL", "root_cause": "bash runner scripts (scripts/run_*.sh) with PATH shims and POSIX env expectations", "class": "environment"},
+    "test_baseline_judge.py": {"result": "FAIL", "root_cause": "minimal env whitelist (HOME/PATH/TMPDIR/LANG/LC_ALL/TERM) drops Windows-required variables (SystemRoot etc.); child python cannot start", "class": "environment"}
+  },
+  "windows_defects_fixed_by_patch": [
+    {"id": "W1", "file": "harness2/core/schedule.py:311", "defect": "import fcntl inside _write_summary -> ModuleNotFoundError on Windows; first summary write crashes every task", "fix": "portable lock: msvcrt.locking on nt, fcntl elsewhere", "reproduction": "demo_pre_patch_failed/ (0/2 tasks, k=1,2,3)"},
+    {"id": "W2", "file": "harness2/core/tree.py:140", "defect": "read_tree keys use str(p.relative_to(d)) with OS separator; on Windows keys contain backslashes and silently never match forward-slash surface lookups (skill names, script refs, autotrigger)", "fix": "p.relative_to(d).as_posix()"},
+    {"id": "W3", "file": "harness2/core/proposer.py:228,292,300", "defect": "subprocess text=True without encoding + read_text without encoding -> cp1252 mojibake of UTF-8 model replies on Windows", "fix": "explicit encoding='utf-8'"},
+    {"id": "W4", "file": "harness2/core/runmark.py:119,127", "defect": "default-encoding marker IO", "fix": "explicit encoding='utf-8'"}
+  ],
+  "environment_defect_not_upstream": {
+    "id": "E1", "defect": "git core.autocrlf=true on Windows converted vendored LF fixtures/patches/licenses to CRLF during clone -> 19 sha256 provenance failures in fixture-replay tests",
+    "resolution": "converted ASSETS-referenced + fixtures + licenses files back to LF; set core.autocrlf=false in working copy; clean clone not affected by working-copy fix (documented for any future Windows clones)",
+    "note": "upstream's provenance hashing worked exactly as designed and caught the corruption"
+  }
+}

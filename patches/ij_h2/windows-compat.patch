@@ -1,0 +1,112 @@
+diff --git a/harness2/core/proposer.py b/harness2/core/proposer.py
+index 0652863..ed81de4 100644
+--- a/harness2/core/proposer.py
++++ b/harness2/core/proposer.py
+@@ -227,6 +227,7 @@ class Proposer:
+             cwd=cwd,
+             env=self.env(),
+             text=True,
++            encoding="utf-8",
+             stdout=subprocess.PIPE,
+             stderr=subprocess.PIPE,
+             timeout=wall,
+@@ -287,6 +288,7 @@ class Proposer:
+             cwd=cwd,
+             env=env,
+             text=True,
++            encoding="utf-8",
+             stdout=subprocess.PIPE,
+             stderr=subprocess.PIPE,
+             timeout=wall,
+@@ -296,8 +298,8 @@ class Proposer:
+         if err:
+             return "", cost, err
+         ans = out / "answer.md"
+-        if ans.is_file() and ans.read_text(errors="replace").strip():
+-            return ans.read_text(errors="replace"), cost, ""
++        if ans.is_file() and ans.read_text(encoding="utf-8", errors="replace").strip():
++            return ans.read_text(encoding="utf-8", errors="replace"), cost, ""
+         if text.strip():
+             return text, cost, ""
+         tail = _strip_oc_banner(p.stderr or "").strip()[-300:]
+diff --git a/harness2/core/runmark.py b/harness2/core/runmark.py
+index afa1287..bed32e6 100644
+--- a/harness2/core/runmark.py
++++ b/harness2/core/runmark.py
+@@ -116,7 +116,7 @@ def mark_complete(
+     if inputs is not None:
+         payload["inputs"] = inputs
+     tmp = d / f"{MARK}.{os.getpid()}.tmp"
+-    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True))
++    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+     final = d / MARK
+     os.replace(tmp, final)
+     return final
+@@ -124,7 +124,7 @@ def mark_complete(
+ 
+ def read_mark(where: Path) -> dict | None:
+     try:
+-        return json.loads((Path(where) / MARK).read_text())
++        return json.loads((Path(where) / MARK).read_text(encoding="utf-8"))
+     except Exception:
+         return None
+ 
+diff --git a/harness2/core/schedule.py b/harness2/core/schedule.py
+index 293767e..d7d7dd0 100644
+--- a/harness2/core/schedule.py
++++ b/harness2/core/schedule.py
+@@ -308,11 +308,30 @@ def _write_summary(summary_path: Path, res: TaskResult) -> None:
+ 
+     Modes may be written by separate processes, so records accumulate per mode.
+     """
+-    import fcntl
++    import os
+ 
+     lock = summary_path.with_suffix(".lock")
+     with open(lock, "w") as lf:
+-        fcntl.flock(lf, fcntl.LOCK_EX)
++        if os.name == "nt":
++            import msvcrt
++
++            def _lock():
++                msvcrt.locking(lf.fileno(), msvcrt.LK_LOCK, 1)
++
++            def _unlock():
++                try:
++                    msvcrt.locking(lf.fileno(), msvcrt.LK_UNLCK, 1)
++                except OSError:
++                    pass
++        else:
++            import fcntl
++
++            def _lock():
++                fcntl.flock(lf, fcntl.LOCK_EX)
++
++            def _unlock():
++                fcntl.flock(lf, fcntl.LOCK_UN)
++        _lock()
+         try:
+             merged = res.to_dict()
+             if summary_path.is_file():
+@@ -355,7 +374,7 @@ def _write_summary(summary_path: Path, res: TaskResult) -> None:
+             tmp.write_text(json.dumps(merged, indent=2, default=str))
+             os.replace(tmp, summary_path)
+         finally:
+-            fcntl.flock(lf, fcntl.LOCK_UN)
++            _unlock()
+ 
+ 
+ def _resolve_libraries(
+diff --git a/harness2/core/tree.py b/harness2/core/tree.py
+index c9bf134..b981d47 100644
+--- a/harness2/core/tree.py
++++ b/harness2/core/tree.py
+@@ -137,7 +137,7 @@ def read_tree(surface: SurfaceSpec, d: Path | str, *, rejected: list[str] | None
+     for p in sorted(d.rglob("*")):
+         if not p.is_file() or "__pycache__" in p.parts:
+             continue
+-        rel = str(p.relative_to(d))
++        rel = p.relative_to(d).as_posix()
+         if rel in stubs:
+             continue
+         if not is_allowed(surface, rel):
