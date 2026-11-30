@@ -12,6 +12,17 @@ ROSTER_FILE = ROOT / "evidence/IJSLM/13/off-target-roster.json"
 ORDER = ROOT / "docs/IJSLM_13_MISSION_ORDER.md"
 
 
+def schedule_for(spec):
+    result = []
+    for cell in spec["sequence"]:
+        key = ("passing_control" if "passing_control" in cell else
+               "preceding_input" if cell == "preceding_input" else "witness")
+        result.append((cell, spec[key]))
+    if len(result) != spec["dispatch_limit"]:
+        raise ValueError("Frozen dispatch ceiling differs from exact roster")
+    return result
+
+
 def capture(client, roster, prompts):
     results = []
     for cell, prompt_id in roster:
@@ -48,13 +59,7 @@ def main():
             or spec["seed"] != closure.ha.SEED or spec["n_predict"] != 4 or spec["top_k"] != 32
             or spec["temperature"] != -1.0 or spec["attention"] != "off" or spec["request_cache"]):
         raise ValueError("Frozen native request identity differs")
-    roster = []
-    for cell in spec["sequence"]:
-        prompt_key = ("passing_control" if "passing_control" in cell else
-                      "preceding_input" if cell == "preceding_input" else "witness")
-        roster.append((cell, spec[prompt_key]))
-    if len(roster) != spec["dispatch_limit"]:
-        raise ValueError("Frozen dispatch ceiling differs from exact roster")
+    roster = schedule_for(spec)
     args.mode = "cpu-shortconv" if args.runtime == "cpu" else "repeat-panel"
     args.shortconv_intervention = "reference"
     args.flash_off = True

@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 from . import runtime_closure as closure
-from .off_residual import ORDER, ROSTER_FILE, capture
+from .off_residual import ORDER, ROSTER_FILE, capture, schedule_for
 
 ROOT = closure.ROOT
 SPEC = ROOT / "evidence/IJSLM/13/coopmat-runtime-roster.json"
@@ -38,9 +38,9 @@ def main():
         raise ValueError("Uninstrumented strict binary manifest differs")
     if args.flash_off:
         prompts = closure.repeat_roster()
-        schedule = [(cell, base["passing_control"] if "passing_control" in cell else
-                            "preceding_input" if cell == "preceding_input" else "witness")
-                    for cell in base["sequence"]]
+        schedule = schedule_for(base)
+        if any(case_id not in prompts for _, case_id in schedule):
+            raise ValueError("Cooperative-matrix Off prompt identity differs")
         observe = lambda client, _folder, _trace: capture(client, schedule, prompts)
     else:
         observe = lambda client, folder, _trace: closure.shortconv(client, folder, None)
