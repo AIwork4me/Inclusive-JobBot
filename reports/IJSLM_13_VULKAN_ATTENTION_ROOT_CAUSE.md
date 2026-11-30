@@ -22,3 +22,7 @@ The post-synchronization observer preserved the earlier output differences. It r
 ## Cooperative matrix control
 
 The pinned Vulkan device reported KHR cooperative matrix capability. Setting only `GGML_VK_DISABLE_COOPMAT=1` removed both captured-pair differences. A separate performance-logging-only pass preserved the original output hashes and both deltas. The runtime setting selects another shader path according to the upstream tuning code. The experiment identifies the cooperative-matrix path dependency on this host. Exact runtime pipeline specialization and the source instruction still require capture and intervention. [Scalar control](../evidence/IJSLM/13/operator-scalar-results.json) · [Profiler control](../evidence/IJSLM/13/operator-profile-results.json)
+
+## V-only causal intervention
+
+Zeroing only the fully masked K rows leaves the short and warm output deltas exactly unchanged. Zeroing only the fully masked V rows removes both differences. Restoring the original bytes restores the differences. The reconstructed non-fused Vulkan graph and its CPU counterpart return identical initial and repeat outputs under the original captured inputs and the masked-row interventions. This localizes the captured dependency to V on the cooperative fused path. The exact source instruction, dispatch specialization and driver arithmetic remain open. [K-only and V-only interventions](../evidence/IJSLM/13/operator-kv-role-results.json) · [Non-fused comparison](../evidence/IJSLM/13/operator-non-fused-results.json)

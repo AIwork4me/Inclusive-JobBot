@@ -9,3 +9,5 @@ The isolated [ggml replay harness](../portability/w7900/ijslm13/README.md) recre
 The regression criterion is bitwise equality between outputs under a change exclusively to finite K/V in fully masked rows. The recorded Vulkan variant fails it. The observer patch and adapter routing patches are independently reviewable. The responsible shader instruction or driver behavior and a corrective source patch are pending.
 
 [Measured evidence](IJSLM_13_VULKAN_ATTENTION_ROOT_CAUSE.md)
+
+Zeroing only masked V removes both differences. Zeroing only masked K leaves both deltas unchanged. A process-local cooperative-matrix disable removes the differences. A profiler-only control restores the original hashes. Separate Vulkan matmul, masked softmax and value projection show no paired difference on the captured operands.

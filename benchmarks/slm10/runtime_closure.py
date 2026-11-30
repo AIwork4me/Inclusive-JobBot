@@ -43,6 +43,7 @@ SHORTCONV_MODES = {
     "no-vulkan-fusion": {"GGML_VK_DISABLE_FUSION": "1"},
     "no-vulkan-optimizer": {"GGML_VK_DISABLE_GRAPH_OPTIMIZE": "1"},
     "no-vulkan-async": {"GGML_VK_DISABLE_ASYNC": "1"},
+    "no-vulkan-coopmat": {"GGML_VK_DISABLE_COOPMAT": "1"},
     "no-flash-attention": {},
 }
 TRACE_PATCH = PATCH.with_name("llama-b12359-observe-shortconv-graph.patch")

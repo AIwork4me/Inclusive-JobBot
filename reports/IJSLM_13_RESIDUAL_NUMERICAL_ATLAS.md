@@ -15,9 +15,9 @@ The repeat runner saved initial ranked arrays, repeated token sequences, repeat 
 
 In both Auto profiles the 480 numerical comparisons failed. Four Pi pairs per runtime changed all four sampled tokens, all at `TCV3-D-authorization-002`. Those records establish token-sequence instability within the measured scope. A sampling mechanism and any semantic effect are unmeasured.
 
-The archived atlas is ready. Full quantitative detail for historical failures remains **BLOCKED** by the discarded arrays. Targeted replay can measure new failures under new run identities while retaining the historical gaps.
+The initial offline replay was limited by the discarded arrays. Subsequent scoped physical runs recovered the exact historical repeat arrays for all 96 Off failures by matching each archived digest. Full historical Off failure detail is now **PASS**.
 
 - [All pair rows](../evidence/IJSLM/13/atlas-pairs.jsonl)
 - [Counts, exact R0/R1-strict joins and run pins](../evidence/IJSLM/13/atlas-summary.json)
 
-The subsequent targeted replay recovered 16 historical arrays by exact digest. See the [Off-mode analysis](IJSLM_13_OFF_MODE_RESIDUAL_ANALYSIS.md) for their individual deltas and remaining coverage.
+The expanded [machine-readable backfill](../evidence/IJSLM/13/off-expanded-results.json) reports the recovered arrays and per-token-position ranks, margins, delta distributions and top-1 decisions for every failed Off pair. All 96 exceed 1e-5. In each runtime 40/48 change at least one top-k rank or membership, and 0/48 change top-1 or the generated token sequence. Application semantics remain unmeasured.
