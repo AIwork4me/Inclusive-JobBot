@@ -102,15 +102,28 @@ completed physical evidence.
   attribution WITHDRAWN (only such primitive in C01–C32); atlas
   ADDENDUM v1 banner. Diagnostic layer only; zero historical
   verdicts modified.
-- GPU OWNERSHIP (§55, checked 2026-11-30 ~15:05Z): IJ-H2 E01 owns
-  the GPU (`run_e01.py --model S1 --arms A0`; llama-server PIDs
-  12856/19284, ports 18392/18393). IJ-NANO does NOT preempt; R-0
-  physical execution QUEUED — re-check owner, then acquire the
-  host-wide lease via `benchmarks/root_cause/gpu_lease.py`, use a
-  FRESH clean-slate workdir (stale OPEN breakers silently suppress
-  re-runs), then `python -m benchmarks.ij_nano.n03h.campaign run
-  --scope AUTH-1-R0` (admission + resume-integrity + ≤48 ledgered
-  dispatches are automatic).
+- S1 COMPLETE (2026-11-30, commit `a19fbc1`): R-0 EXECUTED AND
+  SEALED — 48/48 slots, exactly 48 physical attempts = 48 ledger
+  intents, 0 uncertain/failed, 0 integrity problems, seal
+  14:48:09Z. One live fault (crash-after-response at slot 1, my
+  SlotAwareDualPathSession bug) recovered OFFLINE from the preserved
+  wire artifact per §60 with zero new dispatches; fault class now a
+  permanent red-to-green test (36/36). Wire findings (diagnostic
+  only): T1 server-level suppression on all 3 models (token-grade
+  NOT_ESTABLISHED — runtime exposes no reasoning-token counters);
+  T2 ladder monotone with exercised boundaries (char-provenance
+  layer recorded); T0 reproduces the A1 mechanism LIVE on
+  LFM3+Qwen with the reasoning channel captured; all 12 preregistered
+  repeat pairs byte-identical. Report:
+  `reports/IJNANO_14A_R0_PHYSICAL_WIRE_VERIFICATION.md`; evidence:
+  `evidence/IJNANO/14A/R0/`; passports:
+  `atlas/ij_nano/r0_model_reasoning_policy_passports.json`.
+  Gates: DIAGNOSTIC_EXECUTION_COMPLETE = PASS;
+  BEHAVIOR_ACCEPTANCE REQUESTED (PR #13 comment 7282131901);
+  R1_FORMAL_AUTHORIZATION REQUESTED against the frozen roster.
+- NEXT (awaiting IJEVAL): R-0 behavior acceptance → R-1 release →
+  execute R-1 (1,080 slots) via the same integrity-gated runner;
+  R-2/R-3 rosters already published. GPU lease released at seal.
 
 ## How to resume
 
