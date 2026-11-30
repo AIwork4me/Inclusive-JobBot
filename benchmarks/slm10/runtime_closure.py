@@ -1,0 +1,282 @@
+"""Run preregistered synthetic IJ-SLM-1.2 probes on the pinned Radeon host."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import file_digest, sha256
+import json
+from pathlib import Path
+import re
+import time
+from urllib.error import HTTPError
+from urllib.request import Request
+from uuid import uuid4
+
+from audit import write_evidence
+from benchmarks.root_cause.gpu_lease import windows_query
+from evaluation.aeve.gpu_handoff import require_handoff
+from evaluation.aeve.runtime import ROOT, fingerprint
+from scripts.tools.verify_ij06_evidence import verify_gpu
+
+from . import ha11_cache as cache, lfm3_ha_admission as ha
+from .admission import git_head
+from .ha11_preflight import checked_runtime
+from .ha11_shortconv import compare_states, snapshot
+
+
+PATCH = ROOT / "patches/lfm3-ha-1.1/llama-b12359-reject-unknown-lora-id.patch"
+PATCH_SHA = "48b3e6bf7e96b0943230fd28c6dd63d2210074f25b7ad1fcce8dbf5e2e6e3361"
+LAYOUT = {"state_layers": [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23],
+          "block_count": 24, "width": 12288}
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def get(client, route):
+    with client.opener.open(client.base_url + route, timeout=15) as response:
+        return json.load(response)
+
+
+def adapter_spec(registry, weight):
+    if weight == "Original":
+        return None
+    spec, = (value for name, value in registry["adapters"][weight]["artifacts"].items()
+             if name.endswith(".gguf"))
+    return spec
+
+
+def route_matrix(client):
+    native = {"prompt": "Return OK.", "n_predict": 1, "seed": 7107, "temperature": 0,
+              "cache_prompt": False}
+    chat = {"model": ha.ALIAS, "messages": [{"role": "user", "content": "Return OK."}],
+            "max_completion_tokens": 1, "seed": 7107, "temperature": 0, "cache_prompt": False}
+    baseline = get(client, "/lora-adapters")
+    baseline_digest = fingerprint(baseline)
+    controls = {}
+
+    def post(name, route, payload, expected):
+        request = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+        started = time.perf_counter()
+        try:
+            reply = client.opener.open(Request(client.base_url + route, request,
+                                               {"Content-Type": "application/json"}), timeout=30)
+        except HTTPError as error:
+            reply = error
+        with reply:
+            status, response = reply.status, reply.read()
+        row = {"route": route, "request_utf8": request.decode(), "http_status": status,
+               "response_utf8": response.decode(), "expected_http_status": expected,
+               "request_sha256": sha256(request).hexdigest(),
+               "response_sha256": sha256(response).hexdigest(),
+               "wall_seconds": time.perf_counter() - started, "status": ha.verdict(status == expected)}
+        return name, row
+
+    def send(name, route, payload, expected):
+        key, row = post(name, route, payload, expected)
+        controls[key] = row
+
+    def unchanged(name, expected):
+        current = get(client, "/lora-adapters")
+        controls[name] = {"status": ha.verdict(current == expected),
+                          "registry_sha256": fingerprint(current),
+                          "observed_scales": [row["scale"] for row in current]}
+
+    # The odd known value makes partial application visible independently of generation.
+    known = [{"id": 0, "scale": 1.0}]
+    zero = [{"id": 0, "scale": 0.0}]
+    for name, selection in (
+        ("negative", [{"id": -1, "scale": 1.0}]),
+        ("out_of_range", [{"id": 99, "scale": 1.0}]),
+        ("upper_boundary", [{"id": 1, "scale": 1.0}]),
+        ("mixed_known_and_unknown", [{"id": 0, "scale": 0.5}, {"id": 99, "scale": 1.0}]),
+    ):
+        send("completion_" + name, "/completion", native | {"lora": selection}, 400)
+        send("chat_" + name, "/v1/chat/completions", chat | {"lora": selection}, 400)
+        send("global_" + name, "/lora-adapters", selection, 400)
+        unchanged("global_unchanged_" + name, baseline)
+        if get(client, "/lora-adapters") != baseline:
+            send("diagnostic_restore_" + name, "/lora-adapters", known, 200)
+
+    send("known_completion", "/completion", native | {"lora": known}, 200)
+    send("known_chat", "/v1/chat/completions", chat | {"lora": known}, 200)
+    send("known_global_zero", "/lora-adapters", zero, 200)
+    unchanged("global_applied_zero", [baseline[0] | {"scale": 0.0}])
+    send("known_global_restore", "/lora-adapters", known, 200)
+    unchanged("restored_default", baseline)
+
+    send("omitted", "/completion", native, 200)
+    send("empty", "/completion", native | {"lora": []}, 200)
+    for label, selection in (
+        ("duplicate", [{"id": 0, "scale": 1.0}, {"id": 0, "scale": 0.0}]),
+        ("invalid_scale", [{"id": 0, "scale": "invalid"}]),
+        ("non_finite_scale", [{"id": 0, "scale": float("inf")}]),
+        ("unsupported_shape", {"id": 0, "scale": 1.0}),
+    ):
+        send(label, "/completion", native | {"lora": selection}, 400)
+        unchanged(label + "_global_unchanged", baseline)
+
+    before = cache.sample(client, ha.PROMPTS[0], False, scale=1.0)
+    invalid = {"lora": [{"id": 99, "scale": 1.0}]}
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        jobs = [executor.submit(post, name, "/completion", native | override, expected)
+                for name, override, expected in (
+                    ("interleaved_invalid", invalid, 400), ("interleaved_valid", {"lora": known}, 200))]
+        controls.update(job.result() for job in jobs)
+    for index in range(3):
+        send(f"repeated_invalid_{index}", "/completion", native | invalid, 400)
+    after = cache.sample(client, ha.PROMPTS[0], False, scale=1.0)
+    unchanged("post_rejection_global_unchanged", baseline)
+    return {"registry_initial_sha256": baseline_digest, "controls": controls,
+            "post_rejection": {"before": before, "after": after,
+                               "numerical_equivalence": ha.verdict(cache.same_numerics(before, after)),
+                               "token_equivalence": ha.verdict(before["tokens"] == after["tokens"])}}
+
+
+def shortconv(client, folder, fresh_mode):
+    modes = {}
+    for mode, (cached, prompts) in cache.PROMPTS.items():
+        if fresh_mode and mode != fresh_mode:
+            continue
+        prompt = prompts[0]
+        records, states, probes = {}, {}, {}
+        steps = (("initial", prompt, cached),) if fresh_mode else (
+            ("initial", prompt, cached), ("repeat", prompt, cached),
+            ("erase", prompt, cached), ("unrelated", cache.DISTRACTOR, cached),
+            ("after_unrelated", prompt, cached), ("erase_request_cache_off", prompt, False),
+        )
+        for label, text, request_cache in steps:
+            if label.startswith("erase") or (label == "initial" and not fresh_mode):
+                status, _, raw = client.post("/slots/0?action=erase", {})
+                if status != 200:
+                    raise ValueError("native slot erase failed")
+                records[label + "_erase_receipt"] = json.loads(raw)
+            probe = cache.sample(client, text, request_cache)
+            probes[label] = probe
+            states[label], records[label] = snapshot(
+                client, folder, mode + "-" + label, probe, LAYOUT)
+            if label == "initial":
+                states["save_again"], records["save_again"] = snapshot(
+                    client, folder, mode + "-save-again", probe, LAYOUT)
+        contrasts = {label: compare_states(states["initial"], value)
+                     | {"same_saved_tokens": records["initial"]["token_sha256"] == records[label]["token_sha256"]}
+                     for label, value in states.items() if label != "initial"}
+        modes[mode] = {"states": records, "probes": probes, "contrasts": contrasts}
+    return modes
+
+
+def host():
+    return json.loads(windows_query(
+        "$ErrorActionPreference='Stop'; "
+        "$gpu=Get-CimInstance Win32_VideoController | Where-Object Name -Like '*8060S*'; "
+        "$cpu=Get-CimInstance Win32_Processor; $pc=Get-CimInstance Win32_ComputerSystem; "
+        "@{gpu=$gpu.Name; driver=$gpu.DriverVersion; processor=$cpu.Name.Trim(); "
+        "installed_memory_bytes=$pc.TotalPhysicalMemory} | ConvertTo-Json -Compress"
+    ))
+
+
+def boot_details(folder, launch, pin):
+    boot = (folder / "server.log").read_text(encoding="utf-8", errors="replace")
+    lines = [line.strip() for line in boot.splitlines()
+             if ("ggml_vulkan:" in line and "AMD Radeon" in line)
+             or re.search(r"Vulkan0\s+(?:model|compute|KV|LoRA) buffer size", line)]
+    counters = [json.loads(line) for line in (folder / "gpu.jsonl").read_bytes().splitlines()]
+    rows = [row for row in counters if row.get("instance", "").startswith(f'pid_{launch["pid"]}_')]
+    return {"vulkan_device_log": lines, "gpu_samples": len(rows),
+            "peak_gpu_commitment_bytes": max((row.get("committed_bytes", 0) for row in rows), default=0),
+            "server_log_sha256": digest(folder / "server.log"), "counters_sha256": digest(folder / "gpu.jsonl"),
+            "binary_sha256": pin["binary_sha256"]}
+
+
+def run(args):
+    assets = args.assets.resolve(strict=True)
+    registry, pin, model, binary, _ = checked_runtime(assets)
+    handoff = require_handoff(ROOT)
+    joint_pin = pin
+    if args.r1_manifest:
+        candidate = read(args.r1_manifest)
+        engine = args.r1_engine.resolve(strict=True)
+        files = {p.name: digest(p) for p in engine.iterdir() if p.suffix in {".exe", ".dll"}}
+        expected_changes = {name for name, sha in pin["binary_sha256"].items() if files.get(name) != sha}
+        if (files != candidate["binary_sha256"] or files.keys() != pin["binary_sha256"].keys()
+                or expected_changes != {"llama-server-impl.dll"} or digest(PATCH) != PATCH_SHA
+                or candidate.get("patch_sha256") != PATCH_SHA):
+            raise ValueError("R1 must bind the exact patch and differ only in the server-implementation DLL")
+        binary, joint_pin = engine / "llama-server.exe", pin | {"binary_sha256": files}
+    run_id = "ijslm-12-" + uuid4().hex
+    args.output.mkdir(parents=True, exist_ok=False)
+    report = {"run_id": run_id, "git_sha": git_head(), "runner_sha256": digest(Path(__file__)),
+              "order_sha256": digest(ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"),
+              "runtime": "R1" if args.r1_manifest else "R0", "host": host(),
+              "engine": joint_pin, "base": registry["base"]["asset"], "core_trial_attribution": 0,
+              "dataset_sha256": fingerprint({"mode": args.mode, "seed": ha.SEED, "prompts": cache.PROMPTS}),
+              "arms": {}}
+    if report["host"]["driver"] != joint_pin["driver"]:
+        raise ValueError("Radeon driver differs from the frozen runtime")
+    weights = {"routing": ["HA-O"], "shortconv": ["Original", "fresh-short", "fresh-warm"],
+               "positive": list(cache.WEIGHTS)}[args.mode]
+    for name in weights:
+        spec = adapter_spec(registry, "Original" if name.startswith("fresh-") else name)
+        lora = ha.pinned_file(assets, spec) if spec else None
+        folder = args.output / name
+        folder.mkdir()
+        flags = (*ha.FLAGS, "--slots", "--slot-save-path", str(folder))
+        with ha.server(binary, model, lora, args.port, folder, joint_pin, run_id + "-" + name,
+                       handoff, launch_flags=flags) as (client, launch):
+            modules = get_loaded_modules(launch["pid"], binary.parent, joint_pin["binary_sha256"])
+            if args.mode == "routing":
+                observed = route_matrix(client)
+            elif args.mode == "shortconv":
+                fresh_mode = dict(zip(("fresh-short", "fresh-warm"), cache.PROMPTS)).get(name)
+                observed = shortconv(client, folder, fresh_mode)
+            else:
+                observed = {"scale_zero" if lora else "original": ha.panel(client, 0.0 if lora else None)}
+                if lora:
+                    observed["scale_one"] = ha.panel(client, 1.0)
+        launch_path = folder / "launch.json"
+        write_evidence(launch_path, launch)
+        physical = verify_gpu({"gpu_launch": launch_path, "gpu_counters": folder / "gpu.jsonl"}, "vulkan")
+        report["arms"][name] = {"adapter_sha256": spec["sha256"] if spec else None,
+                                "launch": launch, "loaded_runtime_module_sha256": modules,
+                                "physical_gpu": ha.verdict(physical),
+                                "telemetry": boot_details(folder, launch, joint_pin), "observed": observed}
+        write_evidence(args.output / "report.json", report)
+        print(name, ha.verdict(physical), flush=True)
+
+
+def get_loaded_modules(pid, engine, expected):
+    script = (
+        "$ErrorActionPreference='Stop'; "
+        f"@((Get-Process -Id {pid}).Modules | ForEach-Object FileName) | "
+        "ForEach-Object -Begin {$files=@()} -Process {$files+=$_} -End {"
+        "ConvertTo-Json -InputObject $files -Compress}"
+    )
+    paths = [Path(path) for path in json.loads(windows_query(script))]
+    observed = {path.name: digest(path) for path in paths if path.name in expected}
+    if observed != expected or any(path.parent.resolve() != engine.resolve() for path in paths
+                                   if path.name in expected):
+        raise ValueError("loaded module identities differ from the engine pin")
+    return observed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("routing", "shortconv", "positive"))
+    parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--port", type=int, default=18761)
+    parser.add_argument("--r1-engine", type=Path)
+    parser.add_argument("--r1-manifest", type=Path)
+    args = parser.parse_args()
+    if (args.r1_engine is None) != (args.r1_manifest is None):
+        parser.error("R1 requires both engine directory and manifest")
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

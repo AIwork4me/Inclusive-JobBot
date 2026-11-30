@@ -1,5 +1,7 @@
 # Task Ledger
 
+IJ-SLM-1.2 froze the original and isolated routing-candidate identities. [Runtime closure ledger](TASK_LEDGER_IJSLM_RUNTIME_CLOSURE.md)
+
 ## LFM3-HA-1.1
 
 | Stage | Status | Evidence |

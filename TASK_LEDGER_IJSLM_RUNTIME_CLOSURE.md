@@ -1,0 +1,7 @@
+# IJ-SLM-1.2 task ledger
+
+| Task | Status | Evidence |
+|---|---|---|
+| Reconcile PR #9 and freeze physical scope | PASS | [Mission order](docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md) |
+| Assemble isolated routing patch | PASS | [R1 manifest](evidence/IJSLM/RUNTIME_CLOSURE/r1-manifest.json) |
+| Physical routing, ShortConv and downstream work | NOT_RUN | [Mission state](MISSION_STATE_IJSLM_RUNTIME_CLOSURE.json) |
