@@ -18,7 +18,8 @@ import time
 
 from eval_assurance.dualpath import (MISSING, MISSING_EVIDENCE,
                                      DUPLICATE_TRIAL, DualPathResult,
-                                     DualPathSession, capture_artifact)
+                                     DualPathSession, capture_artifact,
+                                     evaluate_dual)
 
 
 class LegDualPathSession(DualPathSession):
@@ -171,7 +172,11 @@ class SlotAwareDualPathSession(DualPathSession):
             payload = art["payload"]
         (self.workdir / "artifacts" / f"{digest[:24]}.json").write_text(
             payload, encoding="utf-8")
-        result = self._evaluate_dual_leg(case, expectation, response)
+        # AUTH-1-R0 runs on the Batch A core legs: evaluate through the
+        # pinned module-level evaluate_dual (NOT a _evaluate_dual_leg
+        # attribute — that adapter pattern belongs to the per-batch
+        # LegDualPathSession only)
+        result = evaluate_dual(case, expectation, response)
         self.trials[tid] = {
             "trial_id": tid, "case_id": case.get("case_id", ""),
             "model": model, "protocol": protocol, "slot": slot,
@@ -191,7 +196,7 @@ class SlotAwareDualPathSession(DualPathSession):
         rec = self.trials[tid]
         raw = json.loads(self._artifact_payload(rec["artifact_sha256"]))
         content = raw["content"] if isinstance(raw, dict) else str(raw)
-        result = self._evaluate_dual_leg(case, expectation, content)
+        result = evaluate_dual(case, expectation, content)
         return {"trial_id": tid,
                 "replay_classification": result.classification,
                 "recorded_classification": rec["classification"],

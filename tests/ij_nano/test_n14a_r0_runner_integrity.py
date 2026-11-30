@@ -9,6 +9,7 @@ No GPU, no server, no network: HTTP and transports are faked; the real
 pinned EAE (pin 1bff10d) is exercised only in subprocess helpers (one
 EAE pin revision per process, same rule as test_n03h_bootstrap).
 """
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -799,6 +800,83 @@ def _fake_eae(camp):
         "canary": _FakeCanary(), "cases_by_id": cases,
         "expectations": {}, "legs": "a",
     }
+
+
+# ---------------------------------------------------------------------------
+# fault-injection recovery: crash after RESPONSE_RECEIVED, before
+# completion persistence (order sections 9 / 60: offline evidence
+# recovery, never a duplicate physical dispatch)
+# ---------------------------------------------------------------------------
+class TestR0CrashRecovery(unittest.TestCase):
+    def _session_class(self):
+        sys.path.insert(0, str(eae_mod.PIN_SRC))
+        from benchmarks.ij_nano.n03h.session_b import \
+            SlotAwareDualPathSession
+        return SlotAwareDualPathSession
+
+    def test_slot_aware_session_evaluates_batch_a_legs(self):
+        import tempfile
+        # pins the regression for the live fault hit at slot 1: the
+        # slot-aware session must evaluate through the pinned module
+        # legs (no _evaluate_dual_leg AttributeError)
+        S = self._session_class()
+        with tempfile.TemporaryDirectory() as td:
+            sess = S(pathlib.Path(td))
+            case = {"case_id": "c", "primitive": "C22",
+                    "public_payload": {"instruction": "x"}}
+            res = sess.run_trial(case, {"case_id": "c",
+                                        "expected": {}},
+                                 "- is_error: true", model="m",
+                                 protocol="chat", slot=1)
+            self.assertTrue(hasattr(res, "classification"))
+
+    def test_resume_recovers_response_received_slot_offline(self):
+        import tempfile
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        camp = bare_campaign(workdir=tmp)
+        camp._init_run_state(roster_digest=R0_ROSTER_DIGEST)
+        from benchmarks.ij_nano.n03h.dispatch import DispatchLedger
+        led = DispatchLedger(tmp / "dispatch_ledger.json", limit=48)
+        camp.dispatch_ledger = led
+        slot = next(s for s in camp.roster_slots if s["slot"] == 1)
+        tid = camp._trial_key(slot)
+        # simulate the crash: response received, wire artifact
+        # persisted, NO result row, NO completed credit
+        intent = led.reserve(tid, purpose="benchmark")
+        led.begin_send(intent)
+        led.record(intent, "RESPONSE_RECEIVED")
+        raw_response = _wire_response(content="final answer",
+                                      reasoning="thoughts")
+        wdir = tmp / "artifacts_wire"
+        wdir.mkdir()
+        blob = json.dumps({"trial_id": tid, "raw_request": {},
+                           "raw_response": raw_response},
+                          ensure_ascii=False, sort_keys=True).encode(
+                              "utf-8")
+        digest = hashlib.sha256(blob).hexdigest()
+        (wdir / f"{digest[:24]}.json").write_text(
+            blob.decode("utf-8"), encoding="utf-8")
+        camp.state["physical_attempts"] = 1
+        camp._set_slot_state(tid, "RESPONSE_RECEIVED")
+        # resume: the slot must be completed OFFLINE from the wire
+        # artifact with ZERO new physical dispatches
+        built = []
+        camp._start_transport_for_slot = lambda s: built.append(
+            s["slot"]) or _FakeTransport()
+        before = led.physical_attempts()
+        outcome = camp._execute_slot(slot)
+        self.assertEqual(outcome["disposition"], "EVALUATED_RECOVERED")
+        self.assertIn(tid, camp.state["completed_trial_ids"])
+        self.assertEqual(led.physical_attempts(), before,
+                         "recovery must not consume a new dispatch")
+        self.assertEqual(built, [], "no server may be started")
+        rows = [json.loads(l) for l in
+                (tmp / "results.jsonl").read_text(
+                    encoding="utf-8").splitlines() if l.strip()]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["dispatch_intent"], intent)
+        self.assertTrue(rows[0].get("recovered_from_wire_artifact"))
+        self.assertEqual(rows[0]["classification"], "CORRECT")
 
 
 if __name__ == "__main__":

@@ -26,7 +26,8 @@ from benchmarks.ij_nano.n03h.dispatch import (
     FAILED, PLANNED, RESERVED, RESPONSE_RECEIVED, UNCERTAIN)
 from benchmarks.ij_nano.n03h.transport import (
     ChatTransport, renderer_digest, runtime_identity_digest)
-from benchmarks.ij_nano.n03h.wire import CAPTURE_IMPLEMENT_ID
+from benchmarks.ij_nano.n03h.wire import (
+    CAPTURE_IMPLEMENT_ID, field_state, state_text)
 
 ROOT = eae_mod.ROOT
 RUNS = ROOT / "runs" / "n03h"
@@ -851,6 +852,20 @@ class Campaign:
             transports = {}
         if results_path is None:
             results_path = self.workdir / "results.jsonl"
+        # Offline crash recovery (order sections 9 / 60): a slot whose
+        # dispatch was RESPONSE_RECEIVED but whose completion was
+        # persisted nowhere is completed FROM THE PRESERVED WIRE
+        # ARTIFACT — zero new physical dispatches, never a duplicate
+        # allowance, never a silent re-run. If no artifact exists, the
+        # normal (authorized) dispatch path proceeds.
+        if self.dispatch_ledger is not None and \
+                self.dispatch_ledger.slot_disposition(tid) == \
+                RESPONSE_RECEIVED:
+            recovered = self._recover_from_wire_artifact(
+                slot, tid, results_path)
+            if recovered is not None:
+                return {"disposition": "EVALUATED_RECOVERED",
+                        "trial_id": tid}
         self.breaker.may_dispatch(tid)
         # 1-4: authorization, membership, identity, revocation — recheck
         # before EVERY physical dispatch
@@ -947,6 +962,76 @@ class Campaign:
         return {"disposition": EVALUATED, "trial_id": tid,
                 "intent": intent,
                 "classification": result.classification}
+
+    def _recover_from_wire_artifact(self, slot: dict, tid: str,
+                                    results_path: pathlib.Path) -> dict | None:
+        """Complete a RESPONSE_RECEIVED slot from its preserved wire
+        artifact (order section 60: offline evidence recovery — the
+        raw response exists; re-running physical inference would be
+        unnecessary and would duplicate a consumed allowance)."""
+        wdir = self.workdir / "artifacts_wire"
+        if not wdir.is_dir():
+            return None
+        candidates = sorted(wdir.glob("*.json"))
+        content = None
+        wire_digest = None
+        intent = None
+        for w in candidates:
+            try:
+                blob = json.loads(w.read_text(encoding="utf-8"))
+            except Exception:            # noqa: BLE001
+                continue
+            if blob.get("trial_id") != tid:
+                continue
+            raw_response = blob.get("raw_response") or {}
+            choices = raw_response.get("choices") or [{}]
+            message = choices[0].get("message") or {}
+            state = field_state(message, "content")
+            content = state_text(state, message, "content")
+            if content is None:
+                content = ""
+            wire_digest = hashlib.sha256(
+                w.read_bytes()).hexdigest()
+            break
+        if wire_digest is None:
+            return None                  # no preserved artifact
+        for r in self.dispatch_ledger.intents():
+            if r["slot_key"] == tid and r["state"] == RESPONSE_RECEIVED:
+                intent = r["intent_id"]
+                break
+        case = self.eae["cases_by_id"][slot["case_id"]]
+        expectation = self.eae["expectations"].get(slot["case_id"])
+        result = self.session.run_trial(
+            case, expectation, content, model=slot["model"],
+            protocol=slot.get("protocol", "chat"),
+            slot=slot.get("slot") if self.identity_version == "v2"
+            else None)
+        self.breaker.complete_dispatch(tid)
+        self.state["completed_trial_ids"].append(tid)
+        self._set_slot_state(tid, EVALUATED)
+        self._append_result(results_path, {
+            "trial_id": tid, "slot": slot.get("slot"),
+            "model": slot["model"], "case_id": slot["case_id"],
+            "protocol": slot.get("protocol", "chat"),
+            "reasoning_policy": slot.get("reasoning_policy", "T0"),
+            "probe_purpose": slot.get("probe_purpose"),
+            "identity_digest": slot.get("identity_digest"),
+            "classification": result.classification,
+            "disposition": "EVALUATED_RECOVERED",
+            "recovered_from_wire_artifact": True,
+            "wire_artifact_sha256": wire_digest,
+            "dispatch_intent": intent,
+            "telemetry": {},
+            "physical_attempts": self.state["physical_attempts"],
+            "authorization": None,
+            "block": getattr(self, "_current_block", None),
+            "production": result.production_verdict,
+            "reference": result.reference_verdict,
+            "typed_match": result.typed_match})
+        canaries = self.canary.on_trial(tid)
+        if canaries is not None:
+            self._require_healthy(canaries, f"post-recovery-{tid}")
+        return {"classification": result.classification}
 
     def _slot_row(self, slot: dict, tid: str, classification: str,
                   telemetry: dict, block_auth: dict | None,
