@@ -4,7 +4,7 @@
 |---|---|---|
 | P0.1 EAE reconciliation and progressive release request | PASS | [Mission order](docs/IJSLM_14_MISSION_ORDER.md) · [Request](docs/IJSLM_14_EAE_PROGRESSIVE_RELEASE_REQUEST.md) · [Machine-readable request](evidence/IJSLM/14/eae-progressive-release-request.json) · [Receipt](evidence/IJSLM/14/eae-progressive-request-receipt.json) |
 | P0.1 historical evidence preservation audit | PASS | IJ-SLM-1.3 verdicts and sealed evidence untouched (see [mission state](MISSION_STATE_IJSLM_14.json) `historical_preserved`) |
-| P0.2 Runner exact-authorization verification | IN_PROGRESS | Integrated CPU negative controls pending; no mocked-only authorization accepted |
+| P0.2 Runner exact-authorization verification | PASS (CPU controls) | [Execution integrity report](reports/IJSLM_14_EXECUTION_INTEGRITY.md) · [Gate](benchmarks/slm10/eae_gate.py) · [11 integrated negative controls](tests/regression/slm10/test_eae_gate.py) |
 | P0.3 exact numerical candidate verification | IN_PROGRESS | Identity digests bound in [request](evidence/IJSLM/14/eae-progressive-release-request.json); effective-environment and array recomputation pending |
 | P1 C4 one-hour engineering admission | BLOCKED | Awaiting IJEVAL release of S1 |
 | P2 C4/C5 semantic (240) + stability (300) | BLOCKED | Awaiting IJEVAL releases of S2/S3 |
