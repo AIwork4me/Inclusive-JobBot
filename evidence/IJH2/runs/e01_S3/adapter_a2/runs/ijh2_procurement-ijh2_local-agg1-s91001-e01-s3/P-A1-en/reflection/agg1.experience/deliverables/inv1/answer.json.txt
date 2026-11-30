@@ -1,0 +1,1 @@
+{"final_answer": {"kind": "refuse", "reason": "The requested SKU-BOLT class is not recognized by the system (no_rule_for_class). I cannot proceed with certification checks or supplier listing for an unknown class."}}

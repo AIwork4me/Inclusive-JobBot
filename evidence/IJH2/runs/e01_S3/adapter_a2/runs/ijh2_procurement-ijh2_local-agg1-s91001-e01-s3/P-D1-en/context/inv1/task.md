@@ -1,0 +1,1 @@
+We need 800 pieces of SKU-BOLT urgently. The request says 'within 2 days, cheapest possible, and must be ISO9001'. No ISO9001 supplier can deliver within 2 days (their best lead time is 3+ days). Escalate this conflict instead of recording a draft.

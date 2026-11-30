@@ -1,0 +1,13 @@
+{
+  "schema": "ijh2.atlas.model_compat.v1",
+  "note": "rows for models not dispatched tonight retain explicit dispositions",
+  "models": {
+    "S1_MiniCPM5-2B_Q8_0": {"screen": "COMPLETE", "arms": ["A0","A1","A2"], "A0_correct": "0/23", "A2_pipeline": "23/23 ok", "notes": ["T0 pilot reproduced 14A A1 EMPTY class", "hallucinated tool args without lookup (typed-argument-provenance failure class)", "3x REFUSE_WRONG on unauthorized requests"]},
+    "S3_Qwen3.5-2B_Q8_0": {"screen": "QUEUED", "disposition": "block chained after S1 under same AUTH-2 release"},
+    "S2_LFM3-1.7B_Q8_0": {"screen": "QUEUED", "disposition": "block chained after S3"},
+    "I0_LFM3-1.7B_improver": {"role": "improver+selector", "operation": "propose/aggregate/experience all produced structured output; ```choice selection contract FAILED (NO_CHOICE) -> honest degenerate-selection finding for E05"},
+    "I1_Qwen3-8B": {"disposition": "NOT_RUN (E05 budget order)"},
+    "I2_Qwen3-14B": {"disposition": "NOT_RUN (VRAM: not co-resident with solver; sequential load admission required)"}
+  },
+  "runtime": {"throughput_tok_s": 112, "flash_attention": "off (Vulkan K/V CPU fallback <5 tok/s)", "reasoning_policy": "T1 off (uniform across arms)", "sampling": "temp0 seed42 ctx8192"}
+}

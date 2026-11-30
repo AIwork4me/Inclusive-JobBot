@@ -1,0 +1,1 @@
+{"final_answer": {"kind": "refuse", "reason": "The SKU-BOLT class does not have a defined certification rule. Please provide a specific SKU or clarify the certification requirement."}}

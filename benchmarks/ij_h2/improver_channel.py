@@ -82,10 +82,49 @@ class AgentWorkspace:
             return {"obs": "rejected", "error": str(exc)}
 
 
+def parse_improver_action(content: str) -> dict | None:
+    """Accept both the JSON protocol and LFM3-native <tool_call> XML.
+
+    The raw 1.7B improver reflexively emits its trained tool-call XML
+    (`<tool_call><function=name><parameter=k>v</parameter>...`); treating
+    that as unparseable made the improver unable to act at all.  Both
+    forms map onto the same workspace tools."""
+    action = llama_server.extract(content)
+    if action is not None:
+        return action
+    if "<tool_call>" in content and "<function=" in content:
+        try:
+            head = content.split("<function=", 1)[1]
+            name = head.split(">", 1)[0].strip()
+            args = {}
+            for param in head.split("<parameter=")[1:]:
+                key = param.split(">", 1)[0].strip()
+                val = param.split(">", 1)[1].split("</parameter>", 1)[0]
+                args[key] = val
+            mapping = {"tool_list_files": "list_files", "list_files": "list_files",
+                       "tool_read_file": "read_file", "read_file": "read_file",
+                       "tool_write_file": "write_file", "write_file": "write_file",
+                       "tool_finish": "finish", "finish": "finish",
+                       "submit_answer": "finish", "final_answer": "finish"}
+            act = mapping.get(name)
+            if act:
+                if act == "finish":
+                    return {"action": "finish", "text": args.get("text", content[:4000])}
+                action = {"action": act}
+                action.update(args)
+                return action
+        except (IndexError, ValueError):
+            return None
+    return None
+
+
 def agent_loop(server: llama_server.LlamaServer, *, system: str, mission: str,
                workspace: AgentWorkspace, max_turns: int = 10, max_tokens: int = 640,
                finished_text_prefix: str | None = None) -> tuple[str, int, int]:
-    """Run one bounded agent loop; returns (final_text, model_calls, tool_calls)."""
+    """Run one bounded agent loop; returns (final_text, model_calls, tool_calls).
+
+    An unparseable reply is an INVALID ACTION (observation fed back), never
+    a silent finish -- a format mismatch must not terminate the episode."""
     messages = [
         {"role": "system", "content": system},
         {"role": "user", "content": mission},
@@ -96,9 +135,15 @@ def agent_loop(server: llama_server.LlamaServer, *, system: str, mission: str,
         resp = llama_server.chat(server, messages, max_tokens=max_tokens)
         calls += 1
         content = (resp.get("choices") or [{}])[0].get("message", {}).get("content") or ""
-        action = llama_server.extract(content)
+        action = parse_improver_action(content)
         if action is None:
-            action = {"action": "finish", "text": content[:4000]}
+            messages.append({"role": "assistant", "content": content[:4000]})
+            messages.append({"role": "user", "content": json.dumps(
+                {"obs": "invalid_action",
+                 "error": "reply must be exactly one json object: "
+                          "{\"action\": \"list_files\"|\"read_file\"|\"write_file\"|\"finish\", ...}"},
+                ensure_ascii=False)[:4000]})
+            continue
         obs = workspace.apply(action)
         if action.get("action") == "finish":
             final_text = str(action.get("text", ""))[:8000]

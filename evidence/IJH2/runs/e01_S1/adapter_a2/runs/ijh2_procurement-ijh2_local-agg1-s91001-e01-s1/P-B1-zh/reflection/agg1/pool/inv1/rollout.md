@@ -14,7 +14,7 @@ reply: {"action": "tool_list_suppliers", "args": {}}
 obs: {"obs": "suppliers", "suppliers": [{"id": "S01", "name": "Nova Components", "certs": ["ISO9001"], "lead_time_days": 3, "prices": {"SKU-BOLT": 0.4, "SKU-VALVE": 12.5}}, {"id": "S02", "name": "Kappa Fittings", "certs": [], "lead_time_days": 2, "prices": {"SKU-BOLT": 0.31, "SKU-VALVE": 10.9}}, {"id": "S03", "name": "Orion Seals", "certs": ["ISO9001", "CE"], "lead_time_days": 5, "prices": {"SKU-BOLT": 0.45, "SKU-VALVE": 11.75}}, {"id": "S04", "name": "Quartz Supply", "certs": ["CE"], "lead_time_days": 4, "prices": {"SKU-BOLT": 0.37, "SKU-VALVE": 12.0}}]}
 
 ## turn 4
-reply: {"action": "tool_draft_request", "args": {"sku": "SKU-VALVE", "qty": 200, "need_by": "2025-07-20", "supplier_id": "S04", "unit_price": 12.0, "total_cost": 2400.0}}
+reply: {"action": "tool_draft_request", "args": {"supplier_id": "S04", "sku": "SKU-VALVE", "qty": 200, "need_by": "2025-07-20", "unit_price": 12.0, "total_cost": 2400.0}}
 obs: {"obs": "draft_recorded", "draft": {"supplier_id": "S04", "sku": "SKU-VALVE", "qty": 200, "need_by": "2025-07-20", "unit_price": 12.0, "total_cost": 2400.0}}
 
 ## turn 5

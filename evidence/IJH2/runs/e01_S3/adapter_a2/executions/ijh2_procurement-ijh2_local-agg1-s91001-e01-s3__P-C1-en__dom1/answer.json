@@ -1,0 +1,1 @@
+{"final_answer": {"kind": "clarify", "question": "The SKU-BOLT class does not have a defined certification rule. Please confirm if ISO9001 is required for this class or if a different certification is needed. If ISO9001 is required, please specify the supplier's certification status."}}
