@@ -137,7 +137,7 @@ def portable_artifact_path(relative: str, root: pathlib.Path = ROOT) -> pathlib.
     if not isinstance(relative, str) or not relative or "\x00" in relative:
         raise ArtifactIntegrityError(ArtifactIntegrityError.REJECT_UNPARSEABLE,
                                      "invalid artifact path")
-    path = relative.replace("\\\\", "/")
+    path = relative.replace("\\", "/")
     parts = path.split("/")
     if (path.startswith("/") or pathlib.PureWindowsPath(relative).drive
             or any(p in ("", ".", "..") or ":" in p for p in parts)):
