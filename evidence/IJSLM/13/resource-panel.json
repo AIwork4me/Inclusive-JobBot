@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "NOT_RUN",
+  "profiles": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "source": "semantic-panel.json",
+  "select_per_family": 1,
+  "selection": "first task for each family in frozen task order",
+  "contexts": [
+    {
+      "id": "short",
+      "prompt_tokens": [
+        256,
+        512
+      ],
+      "generation_ceiling": 128
+    },
+    {
+      "id": "medium",
+      "prompt_tokens": [
+        2048,
+        3072
+      ],
+      "generation_ceiling": 384
+    },
+    {
+      "id": "long",
+      "prompt_tokens": [
+        6144,
+        7168
+      ],
+      "generation_ceiling": 768
+    }
+  ],
+  "total_context_limit": 8192,
+  "matching": "freeze tokenized prefix and exact synthetic workload before dispatch",
+  "metrics": [
+    "prefill tok/s",
+    "TTFT",
+    "decode tok/s",
+    "P50/P95/P99 end-to-end",
+    "peak GPU memory",
+    "peak process memory",
+    "generated tokens",
+    "tool calls",
+    "verified correctness",
+    "latency and memory cost per correct task"
+  ],
+  "admission": "independent evaluation scope required before inference",
+  "minimum_configuration": "NO_QUALIFIED_CONFIGURATION"
+}

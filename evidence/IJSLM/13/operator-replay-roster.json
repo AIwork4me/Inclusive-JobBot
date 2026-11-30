@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scope": "K1 extracted layer-2 operator inputs, Original short and warm captures",
+  "attention": "auto",
+  "capture_mode_order": [
+    "short-initial",
+    "short-repeat",
+    "warm-initial",
+    "warm-repeat"
+  ],
+  "backends": [
+    "Vulkan0",
+    "CPU"
+  ],
+  "treatments": [
+    "captured",
+    "masked-kv-zeroed",
+    "captured-restored"
+  ],
+  "repeats_per_isolated_process": 3,
+  "processes_per_backend": 12,
+  "expected_if_padding_causal": "Vulkan captured initial/repeat outputs differ, zeroed outputs agree, and restoring each original byte span restores the recorded isolated output; CPU ignores all-mask-negative-infinity rows.",
+  "replay_acceptance": "same-output hashes for repeats and controls, finite element-wise max absolute output differences and comparison to captured graph output digests",
+  "limits": "Synthetic standalone backend replay can change tensor-buffer ownership and dispatch. A negative operator replay cannot close the internal gate."
+}
