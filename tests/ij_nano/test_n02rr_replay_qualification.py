@@ -20,6 +20,19 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import n02rr_replay_lib as rl                    # noqa: E402
 import n02rr_qualification_lib as qlib           # noqa: E402
+from n02r import tasks as tasks_mod               # noqa: E402
+
+
+class OfflineReplayContext:
+    """CPU replay fixture; uses the sealed task builder and real telemetry.
+
+    No physical controller is constructed. Physical identity checks remain
+    mandatory on the real execution / qualification path.
+    """
+    _telemetry = qlib.ControllerV2._telemetry
+
+    def __init__(self):
+        self.suite = tasks_mod.build_suite()
 
 RUNS = ROOT / "evidence" / "IJNANO" / "N02R" / "runs"
 
@@ -29,14 +42,13 @@ RUNS = ROOT / "evidence" / "IJNANO" / "N02R" / "runs"
 class TestReplayQualification(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.c = qlib.make_controller()
+        cls.c = OfflineReplayContext()
+        runtime_dir = ROOT / ".runtime"
+        runtime_dir.mkdir(parents=True, exist_ok=True)
         cls.tmp = tempfile.TemporaryDirectory(
-            prefix="n02rr_test_", dir=str(ROOT / ".runtime"))
+            prefix="n02rr_test_", dir=str(runtime_dir))
+        cls.addClassCleanup(cls.tmp.cleanup)
         cls.battery = qlib.ControlBattery(cls.c, pathlib.Path(cls.tmp.name))
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
 
     def test_green_all_controls_pass(self):
         results = self.battery.run_green()
