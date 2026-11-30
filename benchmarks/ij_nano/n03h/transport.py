@@ -27,6 +27,20 @@ CONTEXT_FLAGS = ["-c", "8192", "-ngl", "99", "--jinja",
                  "--cache-reuse", "256", "--metrics"]
 REQUEST_TIMEOUT_S = 600
 
+# IJ-NANO-14A reasoning-policy surface (order section 9-11; see
+# docs/IJNANO_14A_REASONING_POLICY_CONTRACT.md). Flag strings verified
+# against `llama-server --help` of the pinned b12359 binary on
+# 2026-11-30. T0 reproduces the sealed 48H server configuration
+# exactly (no explicit reasoning flags -> template defaults).
+REASONING_POLICY_FLAGS = {
+    "T0": [],
+    "T1": ["--reasoning", "off"],
+    "T2-64": ["--reasoning-budget", "64"],
+    "T2-128": ["--reasoning-budget", "128"],
+    "T2-256": ["--reasoning-budget", "256"],
+    "T2-512": ["--reasoning-budget", "512"],
+}
+
 
 def render_chat_user_content(case: dict) -> str:
     """Canonical, deterministic chat rendering of a public payload.
@@ -69,10 +83,17 @@ class ChatTransport:
 
     def __init__(self, model_alias: str, weights_path: pathlib.Path,
                  port: int, workdir: pathlib.Path,
-                 lora_file: pathlib.Path | None = None):
+                 lora_file: pathlib.Path | None = None,
+                 reasoning_policy: str = "T0"):
         self.alias = model_alias
         self.lora_file = lora_file
-        flags = list(CONTEXT_FLAGS)
+        if reasoning_policy not in REASONING_POLICY_FLAGS:
+            raise ValueError(
+                f"unknown reasoning policy {reasoning_policy!r}; "
+                f"expected one of {sorted(REASONING_POLICY_FLAGS)}")
+        self.reasoning_policy = reasoning_policy
+        flags = list(CONTEXT_FLAGS) + \
+            list(REASONING_POLICY_FLAGS[reasoning_policy])
         if lora_file is not None:
             # fixed-adapter isolated server process (order section 4.2)
             flags += ["--lora", str(lora_file)]
@@ -112,6 +133,14 @@ class ChatTransport:
         choice = (j.get("choices") or [{}])[0]
         message = choice.get("message") or {}
         usage = j.get("usage") or {}
+        # IJ-NANO-14A capture extension (P1 finding F1): persist the
+        # reasoning channel instead of discarding it. The raw text is
+        # carried under "reasoning_content" for the campaign layer to
+        # write to a content-addressed reasoning artifact and strip
+        # from the persisted row. Reasoning is evidence, never a
+        # verdict source (order section 5/16).
+        reasoning_content = message.get("reasoning_content") or ""
+        details = usage.get("completion_tokens_details") or {}
         telemetry = {
             "actual_provider_request": {
                 "temperature": request["temperature"],
@@ -119,6 +148,7 @@ class ChatTransport:
                 "max_tokens": request["max_tokens"],
                 "cache_prompt": request["cache_prompt"],
                 "n_ctx": 8192,
+                "reasoning_policy": self.reasoning_policy,
             },
             "prompt_sha256": hashlib.sha256(
                 content.encode("utf-8")).hexdigest(),
@@ -126,8 +156,13 @@ class ChatTransport:
             "completion_tokens": usage.get("completion_tokens"),
             "prompt_tokens": usage.get("prompt_tokens"),
             "total_tokens": usage.get("total_tokens"),
+            "reasoning_policy": self.reasoning_policy,
+            "reasoning_chars": len(reasoning_content),
+            "reasoning_tokens_observable": details.get("reasoning_tokens"),
             "finish_reason": choice.get("finish_reason"),
             "latency_s": round(latency_s, 3),
             "ttft_s": None,   # not captured on non-streaming endpoint
         }
+        if reasoning_content:
+            telemetry["reasoning_content"] = reasoning_content
         return message.get("content") or "", telemetry

@@ -38,9 +38,25 @@ completed physical evidence.
   undeclared output contracts established as family-level E findings.
   Pinned-parser replay agreed with sealed verdicts on 3,840/3,840.
   Gate `IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY` = PASS.
-- P2+ physical work is BLOCKED on EAE scope releases (14A-B-001);
-  qualification request to be published and coordinated via PR #13
-  (comment only — IJEVAL worktree is read-only for this lane).
+- P2 COMPLETE (2026-11-30): platform re-verified
+  (`evidence/IJNANO/14A/platform_verification.json`); reasoning-policy
+  runtime contract v1 (`docs/IJNANO_14A_REASONING_POLICY_CONTRACT.md`);
+  EAE qualification request R-0..R-7 published
+  (`docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md`) and posted on
+  PR #13. Physical P3+ remains BLOCKED on EAE releases (14A-B-001);
+  R-0 (reasoning-policy wire-verification diagnostic) gates every
+  P3/P4 dispatch.
+- AUTH-0 preparation (2026-11-30, continuing while EAE scopes are
+  pending): runner capture extension IMPLEMENTED — `transport.py`
+  carries `REASONING_POLICY_FLAGS` (T0/T1/T2-64/128/256/512) and
+  persists `message.reasoning_content` into telemetry; `campaign.py`
+  writes content-addressed `artifacts_reasoning/<sha24>.json`, records
+  `reasoning_artifact_sha256` on the row, strips the raw text, and
+  accepts `--reasoning-policy`. Renderer digest intentionally changed
+  → all 14A experiments run under NEW identities (guarded by test);
+  sealed 48H evidence untouched. Tests:
+  `tests/ij_nano/test_n03h_reasoning_capture.py` 10/10; n03h 25/25;
+  n03_runner 24/24.
 
 ## How to resume
 

@@ -13,6 +13,7 @@ controls are never benchmark trials.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import time
@@ -72,10 +73,12 @@ def utc() -> str:
 class Campaign:
     def __init__(self, scope: str, workdir: pathlib.Path | None = None,
                  weights_root: pathlib.Path | None = None,
-                 port_base: int = 8230):
+                 port_base: int = 8230,
+                 reasoning_policy: str = "T0"):
         self.scope = scope
         sc = eae_mod.SCOPES[scope]
         self.experiment_id = sc["experiment_id"]
+        self.reasoning_policy = reasoning_policy
         self.workdir = workdir or (RUNS / self.experiment_id)
         self.weights_root = pathlib.Path(weights_root) if weights_root \
             else (ROOT.parent / "IJSDK")
@@ -463,6 +466,8 @@ class Campaign:
                             "circuit breaker opened: transport failures")
                     continue
                 self.state["consecutive_transport_failures"] = 0
+                reasoning_note = self._persist_reasoning(
+                    tid, model, t["protocol"], t["case_id"], telemetry)
                 result = self.session.run_trial(
                     case, expectation, content,
                     model=model, protocol=t["protocol"])
@@ -478,6 +483,7 @@ class Campaign:
                     "production": result.production_verdict,
                     "reference": result.reference_verdict,
                     "typed_match": result.typed_match,
+                    **reasoning_note,
                     "telemetry": telemetry,
                     "block": block["block"],
                     "authorization": block_auth[
@@ -523,7 +529,8 @@ class Campaign:
                                  MODEL_SLOTS).index(model)
         tr = ChatTransport(model, res["base"], port,
                            self.workdir / "server" / model,
-                           lora_file=res["lora"])
+                           lora_file=res["lora"],
+                           reasoning_policy=self.reasoning_policy)
         info = tr.start()
         (self.workdir / "server" / model / "session.json").write_text(
             json.dumps({"started_utc": utc(), **info}, indent=1,
@@ -558,6 +565,26 @@ class Campaign:
             raise RuntimeError(
                 f"canary failure at {where}: "
                 f"{[(f.family, f.positive_checks, f.negative_checks) for f in failed]}")
+
+    def _persist_reasoning(self, tid: str, model: str, protocol: str,
+                           case_id: str, telemetry: dict) -> dict:
+        """14A capture extension: move the raw reasoning channel out of
+        telemetry into a content-addressed reasoning artifact; return
+        the annotation fields for the result row. Reasoning is
+        supplementary evidence — the production leg never sees it."""
+        raw = telemetry.pop("reasoning_content", None)
+        if not raw:
+            return {}
+        blob = json.dumps({"case_id": case_id, "model": model,
+                           "protocol": protocol,
+                           "reasoning_content": raw},
+                          ensure_ascii=False).encode("utf-8")
+        digest = hashlib.sha256(blob).hexdigest()
+        rdir = self.workdir / "artifacts_reasoning"
+        rdir.mkdir(exist_ok=True)
+        (rdir / f"{digest[:24]}.json").write_text(
+            blob.decode("utf-8"), encoding="utf-8")
+        return {"reasoning_artifact_sha256": digest}
 
     def _append_result(self, path: pathlib.Path, row: dict) -> None:
         with open(path, "a", encoding="utf-8") as f:
@@ -670,13 +697,20 @@ def main() -> int:
     ap.add_argument("--workdir", default=None)
     ap.add_argument("--weights-root", default=None)
     ap.add_argument("--max-blocks", type=int, default=None)
+    ap.add_argument("--reasoning-policy", default="T0",
+                    choices=["T0", "T1", "T2-64", "T2-128", "T2-256",
+                             "T2-512"],
+                    help="14A reasoning policy (docs/"
+                         "IJNANO_14A_REASONING_POLICY_CONTRACT.md); "
+                         "T0 reproduces the sealed 48H configuration")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
     camp = Campaign(args.scope,
                     pathlib.Path(args.workdir) if args.workdir else None,
                     pathlib.Path(args.weights_root)
-                    if args.weights_root else None)
+                    if args.weights_root else None,
+                    reasoning_policy=args.reasoning_policy)
     if args.command == "plan":
         out = {"blocks": [
             {"block": b["block"], "trials": len(b["trials"])}
