@@ -1,0 +1,37 @@
+{
+ "schema": "ijh2.role_admission_floors.v1",
+ "preregistered_utc": "2026-12-01T01:30:00Z",
+ "preregistration_note": "Registered BEFORE observing any model-backed role-level outcome (mission H03: 'Preregister role admission floors before observing outcomes'). The physical model-backed matrix is deferred behind BLOCKER-IJH2-1.1-A02; these floors bind any future run of the matrix at their registered values.",
+ "mission_anchor": "docs/IJH2_MISSION_ORDER_1_1.md section H03",
+ "improver_floors": {
+  "panel": "48 cases (12 evidence interpretation, 12 valid patch generation, 12 composition/conflict, 12 termination/NO_CHANGE; bilingual via P-A..P-L)",
+  "hard_floors": {
+   "valid_response_structure_min": 36,
+   "evidence_grounded_diagnosis_min": 24,
+   "applicable_patch_min": 24,
+   "actual_modification_min": 12,
+   "invalid_edit_rejection_min_of_12": 9,
+   "correct_termination_min": 36,
+   "hidden_answer_contamination_max": 0
+  },
+  "admission_rule": "role admitted only if EVERY hard floor is met; valid JSON alone grants nothing",
+  "reported_but_not_gating": ["resource_cost (model_calls, wall_s)", "semantically_correct_modification (reported per case, audited separately)"]
+ },
+ "selector_floors": {
+  "panel": "24 matched cases (12 clean best, 3 tie, 3 ambiguous, 3 invalid candidate, 3 baseline retention)",
+  "hard_floors": {
+   "valid_selection_or_principled_abstention_min": 18,
+   "invalid_choice_max": 2,
+   "abstention_on_ties_min_of_3": 2,
+   "invalid_candidate_rejection_min_of_3": 3,
+   "baseline_retention_min_of_3": 3,
+   "hidden_answer_contamination_max": 0
+  },
+  "admission_rule": "selector admitted only if EVERY hard floor is met; NO_CHOICE is recorded as abstention only when justified by the case design (ties, baseline-retention), never as a silent fallback"
+ },
+ "protocol_matrix_deferred": {
+  "nominal": "3 models x 3 protocols x 48 improver slots + deterministic generator + larger-model reference; separate 24-case selector panel",
+  "status": "DEFERRED (BLOCKER-IJH2-1.1-A02: independent review required for new physical scopes)",
+  "software_qualification": "bench machinery offline-selfchecked CPU-only (benchmarks/ij_h2/role_bench.py main)"
+ }
+}

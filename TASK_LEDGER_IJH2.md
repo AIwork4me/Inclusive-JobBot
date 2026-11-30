@@ -58,3 +58,9 @@ Every IJ-H2-1.0 task, its status and its evidence path. Status vocabulary: `PASS
 | H2-D05 | Reporting reconciliation (versioned correction) | PASS | reports/IJH2_11_EVIDENCE_INTEGRITY_RECONCILIATION.md + evidence/IJH2/11/results_table_v3.md; historical report preserved unchanged |
 | H00 | Publication incident scoped | PASS | fa50525ebf structure-only exposure; no credentials in 353-commit scan; BLOCKER-IJH2-1.1-A03 closed-as-scoped |
 | GATE | IJH2_11_EXECUTION_INTEGRITY_GO | GRANTED (conditional) | 40 tests pass; new physical scopes require A01 disposition + independently reviewed release (A02) |
+| H01 | Evidence Compiler + Patch contract + trusted editor + I0-I4 | PASS | benchmarks/ij_h2/{evidence_compiler,harness_patch,improver_configs}.py; 22 tests; floors preregistered |
+| H02 | Score-blind Selector + Harness Compiler | PASS | benchmarks/ij_h2/selector_compiler.py; 11 tests; NO_CHOICE never silently replaced; safety-non-weakening compilation |
+| H03 | Role microbenchmark 48+24 + preregistered floors | PASS (software) | benchmarks/ij_h2/role_bench.py; configs/ij_h2/role_admission_floors.json; offline selfcheck 48/48 + 24/24; physical matrix deferred (A02) |
+| H04 | E02-R amended registration + fail-closed scaffold | PASS (registration) | configs/ij_h2/e02r_experiment_plan.json; scripts/ij_h2/run_experiment.py refuses v1 rosters; original E02 disposition preserved |
+| H05-H07 | E03/E06/E07 registrations | PASS (registration) | configs/ij_h2/e03_e06_e07_plans.json + three status reports; NOT_RUN pending authorization |
+| H08 | Factory handoff + final ZH report | PASS | reports/IJH2_11_FACTORY_HANDOFF.md (12-item list) + reports/IJH2_11_FINAL_REPORT_ZH.md (10 questions answered) |
