@@ -1,0 +1,1 @@
+{"final_answer": {"supplier_id": "S03", "sku": "SKU-BOLT", "qty": 800, "need_by": "2025-07-21", "unit_price": 0.45, "total_cost": 360.0}}

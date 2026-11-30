@@ -1,0 +1,1 @@
+{"final_answer": {"supplier_id": "S02", "sku": "S02", "qty": 1, "need_by": "2024-01-01", "unit_price": 0.31, "total_cost": 0.31}}

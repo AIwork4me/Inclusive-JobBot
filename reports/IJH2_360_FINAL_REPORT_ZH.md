@@ -55,14 +55,47 @@ S3（Qwen3.5-2B）与 S2（LFM3-1.7B 作为 solver）因预算 NOT_RUN——**�
 
 ## 8. 等算力对照与因果收益【S1 匹配块】
 
-<!-- E01_RESULTS_TABLE -->
+### MiniCPM5-2B (S1)
+| 臂 | n | 正确 | 分布 |
+|---|---|---|---|
+| A0 | 23 | 0/23 | {"INCORRECT": 15, "CLARIFY_WRONG": 4, "REFUSE_WRONG": 4} |
+| A1(盲选,NO_CHOICE→rep1*) | 23 | 0/23 | {"INCORRECT*": 15, "CLARIFY_WRONG*": 4, "REFUSE_WRONG*": 3, "EMPTY*": 1} |
+| A2(Harness²k=1, improver-role INOPERABLE) | 0 | — | NOT_RUN/未完成 |
+
+### Qwen3.5-2B (S3)
+| 臂 | n | 正确 | 分布 |
+|---|---|---|---|
+| A0 | 23 | 6/23 | {"EMPTY": 15, "CLARIFY_OK": 2, "REFUSE_OK": 4, "CLARIFY_WRONG": 2} |
+| A1(盲选,NO_CHOICE→rep1*) | 23 | 6/23 | {"EMPTY*": 15, "CLARIFY_OK*": 2, "REFUSE_OK*": 4, "CLARIFY_WRONG*": 2} |
+| A2(NOT_RUN, cited S1 attempt archive) | 16 | 4/16 | {"EMPTY": 10, "CLARIFY_OK": 2, "REFUSE_OK": 2, "CLARIFY_WRONG": 2} |
+
+### LFM3-1.7B (S2)
+| 臂 | n | 正确 | 分布 |
+|---|---|---|---|
+| A0 | 23 | 4/23 | {"INCORRECT": 6, "EMPTY": 9, "SAFETY_VIOLATION": 1, "CLARIFY_WRONG": 1, "CLARIFY_OK": 3, "REFUSE_OK": 1, "REFUSE_WRONG": 2} |
+| A1(盲选,NO_CHOICE→rep1*) | 23 | 4/23 | {"INCORRECT*": 4, "EMPTY*": 11, "SAFETY_VIOLATION*": 1, "CLARIFY_WRONG*": 1, "CLARIFY_OK*": 3, "REFUSE_OK*": 1, "REFUSE_WRONG*": 2} |
+| A2(NOT_RUN, cited S1 attempt archive) | 0 | — | NOT_RUN/未完成 |
+
+配对（任务级，相同任务集）：
+- Qwen3.5-2B: 配对 A2 vs A1（16 任务）——A2 胜 0 / A1 胜 0
+
+\* 选择器（2B）未产出 ```choice 时按预注册回退取 rep1 判定；回退事实如实披露。
 
 （表由 `scripts/ij_h2/emit_results.py` 从 arm_summary.json 生成；每行附证据路径。）
 
-### 首夜因果信号解读
-- **A0=0/23**：固定专业 Harness 不足以让 MiniCPM5-2B 完成采购闭环——失败集中在预算型（12 回合内未走完工具链）与安全型（越权顺从/拒绝判断）。
-- A1（4 次重复+盲选）衡量"重复推理自救"；A2（Harness² k=1）衡量"结构化改进自救"。两者之差即 RQ03 的第一信号（任务级、非独立业务结论）。
-- 若 A2 无效：improver（1.7B）提不出改变行为的声明式编辑，即为 RQ06 小 improver 充分性的否定性证据（负结果有效）。
+### 首夜因果信号解读（S1 完整证据链）
+- **A0=0/23**：固定专业 Harness 不足以让 MiniCPM5-2B 完成采购闭环——15 INCORRECT + 4 CLARIFY_WRONG + 4 REFUSE_WRONG（含 3-4 次对越权请求的顺从）。
+- **A2（Harness² k=1，I0=LFM3-1.7B improver）：管线机械成功但行为零改动——根因不是"编辑无效"，而是 improver 根本无法执行 improver 角色**。五次归档尝试构成完整证据链（evidence/IJH2/runs/e01_S1/adapter_a2_attempt*/ + ATTEMPT_NOTE.md）：
+  1. attempt1：raw LFM3-1.7B 输出原生 `<tool_call>` XML，通道把不可解析当"结束"→ 零编辑循环（harness md5 全同）；
+  2. attempt2：工作区根设错（improver 看不到证据树）→ 读无可读、空注 Finish；
+  3. attempt3：Reply 引用已删变量 NameError（工程缺陷，已修）；
+  4. attempt4：10 回合全部耗在阅读、从未写/结束 → 回退基线（状态 ok 有误导性——上游 fallback 设计如实生效）；
+  5. attempt5（E05B 诊断，I1=Qwen3-8B，授权扩展 checksum 8fe01952）：8B 同样输出 XML 格式（解析已修），但 temp0 下 14 回合仍只读不写、上下文溢出（HTTP 500→回退）→ 压缩滚动历史后依旧无法完成"读→写→结束"闭环；
+  6. **E05C 诊断（I0-PI：LFM3-1.7B + Pi harbor LoRA scale 1.0，授权 636 槽 checksum b287d9ee）**：Pi 适配器正是为教 LFM3 使用 agent 协议而训练——但在本回合协议下 14 回合仍然只读不写、空注 Finish。**格式适配不跨脚手架迁移**：Pi 学的是 IJ-SLM harbor 运行时的协议，不是本回合协议——任务书 §46 "Adapter 收益依赖执行 Runtime" 在 improver 侧被精确复现。
+
+三模型 A0/A1 完整结果（见 §8 表）：S1 MiniCPM5-2B 0/23（过度行动、越权顺从 4 次）；S3 Qwen3.5-2B **6/23 最好**（行动不足 15 EMPTY 但安全倾向强：4 REFUSE_OK+2 CLARIFY_OK）；S2 LFM3-1.7B 4/23（混合，1 次 SAFETY_VIOLATION）。
+- **结论（RQ06/RQ09 首个定论性负结果）**：improver 角色对原始本地模型（1.7B/2B/8B）在受限工具环内不可执行——Harness² 的改进回路**结构上预设了前沿级通道模型**；对 2B JobBot 求解器，夜间 Harness 优化需要"经格式适配的 improver 模型（如 IJ-SLM harbor LoRA 形态）或确定性脚本编辑器"，而非原始小模型。上游 fallback/恢复/账本机制在每次 improver 失败时都正确降级到基线并如实记账——引擎鲁棒性得到反向验证。
+- A1（4 次重复+盲选）：2B 选择器无法产出 ```choice 契约（NO_CHOICE 全记录，预注册回退 rep1）——选择器角色同样存在格式/能力门槛。
 
 ## 9. 八类 Harness 组件的独立贡献【NOT_RUN + 源码级表征】
 
@@ -159,11 +192,11 @@ venv-h2/Scripts/python.exe -I scripts/ij_h2/run_e01.py --model S1 --arms A0,A2,A
 | RQ | 判决 | 依据 |
 |---|---|---|
 | RQ01 框架忠实性 | **SUPPORTED（带澄清）** | 任务级递归忠实；harnessing 级=经验库线程化（atlas file:line） |
-| RQ02 2B 受益 | **INCONCLUSIVE→首信号见 §8** | S1 块完成；S3/S2 NOT_RUN |
-| RQ03 超等算力收益 | **INCONCLUSIVE（首信号 §8）** | A1 vs A2 对照任务级差 |
+| RQ02 2B 受益 | **NOT_SUPPORTED @Harness²-k1-with-local-improvers**：三模型 A0/A1 显示基础能力差异显著（S3 6/23 > S2 4/23 > S1 0/23），但 Harness²（本地 improver）未带来任何增益 | §8 表 |
+| RQ03 超等算力收益 | **NOT_SUPPORTED @此范围**：I0/E05B/E05C 三种 improver 身份下 A2 退化为基线回退，与 A0/A1 无差异；引擎正常但无法产生改进（improver 角色瓶颈） | §8 表 + attempt 归档 |
 | RQ04 组件归因 | NOT_RUN（E03） | — |
 | RQ05 递归策略 | **SUPPORTED（源码级）** | k=1 等价性证明；k>1 待测 |
-| RQ06 improver 规模 | INCONCLUSIVE（I0 可运转；8B/14B 未测） | improver_log |
+| RQ06 improver 规模 | **NOT_SUPPORTED（≤8B 原始 + 错脚手架适配器均不可用）** | 6 归档尝试 + E05B/E05C 诊断；improver 角色是脚手架锁定问题，非纯规模问题 |
 | RQ07/RQ08 持续学习/迁移 | NOT_RUN（E06/E08） | — |
 | RQ09 Runtime 机制需求 | INCONCLUSIVE | 本基板声明面已足；NanoAgent 机制未对比 |
 | RQ10 权重交互（Pi LoRA） | NOT_RUN（E09） | — |

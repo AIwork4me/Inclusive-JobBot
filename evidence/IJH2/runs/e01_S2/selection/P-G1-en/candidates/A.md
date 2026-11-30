@@ -1,0 +1,3 @@
+# deliverable A
+
+{"kind": "clarify", "question": "We need to draft a request for 50 units of SKU-VALVE (class 'valve') requiring CE certification, delivered within 1 day. From tool_list_suppliers, the suppliers holding CE are: S03 Orion Seals (lead time 5 days), S04 Quartz Supply (lead time 4 days). None have lead time ≤ 1 day. Therefore no supplier can meet a 1-day delivery window while providing required certification. Please confirm whether the deadline is truly 1 day or if a longer lead time is acceptable, and which supplier should be used."}

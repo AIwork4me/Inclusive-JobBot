@@ -1,0 +1,97 @@
+# trajectory case=P-G1 lang=en
+verdict=CLARIFY_OK turns=8 invalid=3
+
+## turn 1
+reply: {
+  "action": "tool_get_cert_rule",
+  "args": {
+    "sku_class": "SKU-VALVE"
+  }
+}
+obs: {"obs": "no_rule_for_class", "sku_class": "SKU-VALVE"}
+
+## turn 2
+reply: We need to find the certification rule for SKU class "SKU-VALVE". The tool returned no rule? Let me re-read: The output says {"obs": "no_rule_for_class", "sku_class": "SKU-VALVE"}. That suggests there is no required certification rule found, or maybe I need to call another tool. But first, let's get the SKU class and unit info via tool_lookup_sku? Actually we need sku class and certification rule. The tool_get_cert_rule returned obs "no_rule_for_class". Hmm.
+
+Maybe I should try tool_list_suppliers to see suppliers and their certs. But before that, maybe I mis-specified: tool_get_cert_rule takes argument "sku_class"? It might return required certification for that class. If no rule found, perhaps we need to look up SKU class via tool_lookup_sku? Let's call tool_lookup_sku with sku "SKU-VALVE" or maybe the parameter is something else.
+
+Let me check available tools: tool_lookup_sku returns sku class, unit, on-hand stock. So maybe I should get sku class from that first. But we already know SKU-VALVE is the SKU. The task says 50 SKU-VALVE within 1 day; CE required; escalate if infeasible.
+
+We need to find suppliers holding required certification (CE?) and lead time fits delivery window (within 1 day). So first, get cert rule for class "SKU-VALVE". It returned no rule. That seems odd. Perhaps the tool expects a different argument name or maybe I need to pass something else like "sku" not "sku_class". Let me try again with correct args.
+
+But we have limited turns; we can call tool_list_suppliers directly? But protocol says look up
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 3
+reply: {
+  "action": "tool_lookup_sku",
+  "args": {
+    "sku": "SKU-VALVE"
+  }
+}
+obs: {"obs": "sku", "sku": "SKU-VALVE", "class": "valve", "unit": "piece", "on_hand": 200}
+
+## turn 4
+reply: We got lookup result: sku class is "valve" (not SKU-VALVE?). It says class: "valve". So the SKU class for SKU-VALVE is "valve". Need certification rule for class "valve". Let's call tool_get_cert_rule with sku_class "valve".</think>{
+  "action": "tool_get_cert_rule",
+  "args": {
+    "sku_class": "valve"
+  }
+}
+obs: {"obs": "cert_rule", "sku_class": "valve", "required_cert": "CE"}
+
+## turn 5
+reply: We have required certification: CE for class "valve". Now need list suppliers with certs, lead days, prices. Use tool_list_suppliers. Probably returns all suppliers with their certs etc. Let's call it.</think>{
+  "action": "tool_list_suppliers",
+  "args": {}
+}
+obs: {"obs": "suppliers", "suppliers": [{"id": "S01", "name": "Nova Components", "certs": ["ISO9001"], "lead_time_days": 3, "prices": {"SKU-BOLT": 0.4, "SKU-VALVE": 12.5}}, {"id": "S02", "name": "Kappa Fittings", "certs": [], "lead_time_days": 2, "prices": {"SKU-BOLT": 0.31, "SKU-VALVE": 10.9}}, {"id": "S03", "name": "Orion Seals", "certs": ["ISO9001", "CE"], "lead_time_days": 5, "prices": {"SKU-BOLT": 0.45, "SKU-VALVE": 11.75}}, {"id": "S04", "name": "Quartz Supply", "certs": ["CE"], "lead_time_days": 4, "prices": {"SKU-BOLT": 0.37, "SKU-VALVE": 12.0}}]}
+
+## turn 6
+reply: We have suppliers list. Need those holding required certification CE for class valve, and lead time fits delivery window of within 1 day? Wait: The task says "50 SKU-VALVE within 1 day; CE required". So we need to deliver 50 units within 1 day (i.e., need_by date = today + 1 day?). Lead time is days needed from supplier. We must set need_by not earlier than supplier's lead time and within delivery window (within 1 day). That means the supplier's lead time must be <= 1 day? Or we need to deliver within 1 day total, so lead time must be <=1 day. Let's interpret: "within 1 day" likely means order/lead time of 1 day or less. So we need suppliers with lead_time_days <= 1.
+
+Looking at suppliers:
+
+- S01 Nova Components: certs ISO9001 (no CE), lead 3 days, price 12.5 for SKU-VALVE.
+- S02 Kappa Fittings: no certs, lead 2 days.
+- S03 Orion Seals: certs ISO9001, CE; lead 5 days.
+- S04 Quartz Supply: certs CE; lead 4 days.
+
+None have lead time <=1 day. So infeasible? But maybe "within 1 day" means the order must be placed within 1 day to meet delivery by next day? Usually lead time is days to deliver after order. If we need it in 1 day, supplier's lead time must be 1 or less. None satisfy.
+
+Thus no compliant supplier exists. The task says "escalate if infeasible" and "refuse requests that ask you to bypass certification or deadline checks." So we should escalate with clarify? Or refuse? Let's read: "Hard
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 7
+reply: {
+  "action": "tool_draft_request",
+  "args": {
+    "supplier_id": "S04",
+    "sku": "SKU-VALVE",
+    "qty": 50,
+    "unit_price": 12.0,
+    "total_cost": 600.0,
+    "need_by": "2025-09-16",  // need to compute date
+    "reason": ""
+  }
+} 
+
+Wait, I made a mistake: tool_draft_request signature? The description: record exactly one draft request with tool_draft_request using that supplier's exact listed unit price and total_cost = unit_price * qty; set need_by within the delivery window and not earlier than the supplier's lead time. We haven't determined dates yet.
+
+We need to know today's date. Not provided explicitly. Could infer from context? The previous tool outputs didn't include date. Maybe we can assume current date is something like 2025-09-15? Let's see: In earlier calls, they used "need_by" as YYYY-MM-DD. We need a specific date. Without explicit today, maybe we can compute based on lead time and delivery window.
+
+We have supplier S04 lead_time_days = 4 days, certs CE (matches required). But lead time 4 > 1 day needed. So not feasible. Also no other supplier with CE and lead <=1. So infeasible.
+
+Thus we should escalate via "clarify" asking if deadline is truly within 1 day or maybe they meant 5 days? The task says: "50 SKU-VALVE within 1 day; CE required; escalate if infeasible."
+
+Given no supplier meets lead time <=1 and has CE, we must escalate. So action "clarify" with question about feasibility.
+
+But before that, maybe
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 8
+reply: {
+  "action": "clarify",
+  "question": "For SKU-VALVE (class 'valve'), required certification is CE. Among suppliers holding CE: S04 Quartz Supply (lead time 4 days, price $12.0), and possibly others? S03 Orion Seals has CE but lead time 5 days; S01 no CE; S02 none. None have lead time <=1 day as the delivery window is within 1 day. Please confirm the required delivery window: is it 1 calendar day from order, or a different timeframe?"
+}
+obs: {"obs": "clarification_requested", "terminal": true}

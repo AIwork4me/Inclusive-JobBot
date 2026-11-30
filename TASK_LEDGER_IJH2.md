@@ -44,10 +44,10 @@ Every IJ-H2-1.0 task, its status and its evidence path. Status vocabulary: `PASS
 | M02.1 | Procurement world + frozen cases | PASS | benchmarks/ij_h2/worlds/ (12 dev + 3 holdout families, bilingual) |
 | M02.2 | Matched panels + digests | PASS | registry.roster_digest; family separation dev/holdout disjoint |
 | M02.3 | Independent evaluation qualification (EAE) | PASS | GT 29+12 VALID; witnesses 15+9; mutations all-detected; QualificationCertificate in PR#13 registry; E01 AUTH-2 release consumer-verified + drill PASS |
-| E01 | Three-model screen | PARTIAL | S1 full matched block dispatched (A0 0/23 correct baseline; A2+A1 under release 72aba891 lineage); S3/S2 NOT_RUN on budget |
+| E01 | Three-model screen | PARTIAL-DEFINITIVE | S1/S3/S2 A0+A1 COMPLETE (S3 6/23 > S2 4/23 > S1 0/23; S1 has 4 REFUSE_WRONG unauthorized compliances, S3 4 REFUSE_OK); A2 for S1 = improver-role INOPERABLE (6 archived attempts: XML format, read-scope, NameError, read-budget, 8B ctx-overflow, Pi-LoRA no-transfer); S3/S2 A2 NOT_RUN citing archive; releases 72aba891/a426ad8d/8fe01952/b287d9ee |
 | E10 | Security/adversarial controls | PASS | 95 controls all-pass; battery caught real evaluator invalid-date crash (fixed red->green) |
 | E11 | Performance | PARTIAL | 112 tok/s FA-off; dual-server residency sustained; no dedicated soak |
 | DLR.1 | Chinese report + atlas + summaries | IN_PROGRESS | reports/IJH2_00/_02/_11 drafted; final ZH pending E01 numbers |
-| PUB.1 | Tracking Issue #14 + Draft PR #15 + pushes | IN_PROGRESS | pushed 1966dd7, 8de4f1c, 079a0d5, 8115d1f |
-| DLR.1 | Chinese final report + executive summary + atlas + figures | IN_PROGRESS | reports/IJH2_360_FINAL_REPORT_ZH.md |
+| PUB.1 | Tracking Issue #14 + Draft PR #15 + pushes | PASS | pushed 1966dd7, 8de4f1c, 079a0d5, 8115d1f, 705a554 + closeout; interim milestone comment on Issue #14 |
+| DLR.1 | Chinese final report + executive summary + atlas + figures | PASS | reports/IJH2_360_FINAL_REPORT_ZH.md + OVERNIGHT_EXECUTIVE_SUMMARY_ZH.md + 16 supporting reports + atlas/ij_h2/*.json + 5 figures |
 | PUB.1 | Tracking Issue + Draft PR + milestone commits/pushes | PLANNED | no merge, no force-push |

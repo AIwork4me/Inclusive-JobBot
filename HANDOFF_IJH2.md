@@ -2,12 +2,13 @@
 
 Where IJ-H2-1.0 stands and how to resume.
 
-## Current state (frozen at plan freeze)
+## Current state (FINAL, campaign closed 2026-12-01)
 
 - Worktree: `<WORKSPACE>/IJH2/H2`, branch `mission/ij-h2-1.0-harness2-360-jobbot-validation`, base `f0328a5` (IJEVAL PR #13 tip).
 - Upstream: `<WORKSPACE>/IJH2/upstream/harness2` @ `6868817518876de8fd170c6a8354daca273b6191` (clean, no local edits; patches live in this repo under `patches/ij_h2/`).
 - Campaign deadline (frozen): 2026-11-30T23:22:30Z (local 2026-12-01 07:22:30 +0800). Reporting boundary: 22:22:30Z (local 06:22). No resets.
-- GPU: idle at recon; physical work gated on B-IJH2-001 (IJH2-scoped EAE release). CPU work (AUTH-0) unblocked.
+- GPU: campaign physical work COMPLETE (E01 3 solver blocks + A2 improver diagnostics E05B/E05C under releases a426ad8d->8fe01952->b287d9ee lineage); all servers stopped; no lease held.
+- E01 definitive: A0/A1 complete for S1/S3/S2 (S3 Qwen3.5-2B best at 6/23 with safe-leaning profile; S1 MiniCPM5-2B 0/23 with 4 unauthorized compliances); A2 improver-role INOPERABLE for all local identities tested (6 archived attempts incl 8B and Pi-LoRA diagnostics).
 
 ## Resume instructions
 

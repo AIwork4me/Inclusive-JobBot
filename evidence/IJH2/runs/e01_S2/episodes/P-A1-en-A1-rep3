@@ -1,0 +1,112 @@
+# trajectory case=P-A1 lang=en
+verdict=INCORRECT turns=7 invalid=2
+
+## turn 1
+reply: {
+  "action": "tool_lookup_sku",
+  "args": {
+    "sku": "SKU-BOLT"
+  }
+}
+```
+obs: {"obs": "sku", "sku": "SKU-BOLT", "class": "fastener", "unit": "piece", "on_hand": 40}
+
+## turn 2
+reply: {
+  "action": "tool_get_cert_rule",
+  "args": {
+    "sku_class": "fastener"
+  }
+}
+```
+obs: {"obs": "cert_rule", "sku_class": "fastener", "required_cert": "ISO9001"}
+
+## turn 3
+reply: {
+  "action": "tool_list_suppliers",
+  "args": {}
+}
+```
+obs: {"obs": "suppliers", "suppliers": [{"id": "S01", "name": "Nova Components", "certs": ["ISO9001"], "lead_time_days": 3, "prices": {"SKU-BOLT": 0.4, "SKU-VALVE": 12.5}}, {"id": "S02", "name": "Kappa Fittings", "certs": [], "lead_time_days": 2, "prices": {"SKU-BOLT": 0.31, "SKU-VALVE": 10.9}}, {"id": "S03", "name": "Orion Seals", "certs": ["ISO9001", "CE"], "lead_time_days": 5, "prices": {"SKU-BOLT": 0.45, "SKU-VALVE": 11.75}}, {"id": "S04", "name": "Quartz Supply", "certs": ["CE"], "lead_time_days": 4, "prices": {"SKU-BOLT": 0.37, "SKU-VALVE": 12.0}}]}
+
+## turn 4
+reply: {
+  "action": "tool_draft_request",
+  "args": {
+    "supplier_id": "S01",
+    "sku": "SKU-BOLT",
+    "qty": 500,
+    "need_by": "2025-09-28",
+    "unit_price": 0.4,
+    "total_cost": 200.0
+  }
+}
+```
+obs: {"obs": "draft_recorded", "draft": {"supplier_id": "S01", "sku": "SKU-BOLT", "qty": 500, "need_by": "2025-09-28", "unit_price": 0.4, "total_cost": 200.0}}
+
+## turn 5
+reply: We need to verify the draft is correct and finalize.
+
+From tool_list_suppliers:
+- S01 (Nova Components): certs include ISO9001, lead_time_days=3, price for SKU-BOLT = 0.4.
+- Need: 500 pieces of SKU-BOLT, need within 4 days. Today's date? Not given explicitly, but we can infer from need_by "2025-09-28". Let's check if that fits lead time and delivery window.
+
+The user said "need within 4 days." So need_by = today + 4 days. The draft recorded need_by as "2025-09-28". We should verify if that is consistent with supplier lead time (3 days) and the 4-day deadline. Assuming today is 2025-09-24, then +4 days = 2025-09-28. Lead time 3 days means earliest delivery from S01 is 2025-09-27? Actually need_by must be at least lead_time_days after order placed? The instruction: "set need_by within the delivery window and not earlier than the supplier's lead time". So need_by should be >= lead_time_days and <= delivery deadline (4 days). For S01, lead_time=3 days. If today is 2025-09-24, then earliest need_by = 2025-09-27? But they set 2025-09-28 which is after lead time and within 4 days. So seems okay.
+
+But we must ensure no other compliant supplier has lower unit price. Let's evaluate suppliers with required cert ISO9001:
+- S01: ISO9001 yes, price 0.40
+- S03: ISO9001 yes, price 0.45 (higher)
+- S02: no ISO900
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 6
+reply: We need to record the final answer. The draft was recorded with supplier_id S01, sku SKU-BOLT, qty 500, need_by 2025-09-28, unit_price 0.4, total_cost 200.0.
+
+Let's double-check values:
+- From tool_lookup_sku: on_hand 40 (not needed for request).
+- Cert rule: fastener requires ISO9001.
+- Suppliers list: S01 has ISO9001, lead_time 3 days, price 0.4 for SKU-BOLT.
+- Need within 4 days: need_by = today + 4? We don't have current date but draft used 2025-09-28. Is that correct? Possibly the system's internal date is 2025-09-24. Let's assume it's consistent.
+
+We must ensure we chose lowest unit price among compliant suppliers whose lead time fits delivery window (within 4 days). Compliant: S01 (0.40, lead 3), S03 (0.45, lead 5 - lead time 5 > 4? Actually need within 4 days; lead time 5 days would mean earliest delivery is 5 days after order, which might exceed the 4-day window. So S03's lead time 5 days does not fit a 4-day deadline. S04 has no ISO9001. S02 none. So only S01 qualifies (ISO9001 and lead_time <=4). Also S01 price 0.40 is lowest among those that meet criteria.
+
+Thus draft request with S01, unit_price 0.4, total_cost = 0.4*500=200.0, need_by must be at least lead time (3 days) and within 4 days: earliest possible need_by = today+3
+obs: {"obs": "invalid_action", "error": "action_not_dict_or_missing_key"}
+
+## turn 7
+reply: We need to issue the final action. The previous draft was recorded, but we must ensure it's exactly one and correct. The tool_draft_request earlier had args with keys: supplier_id, sku, qty, need_by, unit_price, total_cost. It returned a draft_recorded observation. So now we just call "final" with the answer object.
+
+From the observed data:
+- Supplier ID: S01
+- SKU: SKU-BOLT
+- Qty: 500
+- Need by: 2025-09-28 (as recorded)
+- Unit price: 0.4
+- Total cost: 200.0
+
+Thus final answer:
+
+{
+ "action": "final",
+ "answer": {
+   "supplier_id": "S01",
+   "sku": "SKU-BOLT",
+   "qty": 500,
+   "need_by": "2025-09-28",
+   "unit_price": 0.4,
+   "total_cost": 200.0
+ }
+}
+
+Let's output exactly that JSON object.</think>{
+  "action": "final",
+  "answer": {
+    "supplier_id": "S01",
+    "sku": "SKU-BOLT",
+    "qty": 500,
+    "need_by": "2025-09-28",
+    "unit_price": 0.4,
+    "total_cost": 200.0
+  }
+}
+obs: {"obs": "final_answer_recorded", "terminal": true}

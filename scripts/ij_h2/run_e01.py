@@ -50,7 +50,14 @@ MODEL_ASSETS = {
     "S2": ("LFM3-1.7B", str(_ASSETS / "ij_sdk" / "LFM3-1.7B-GGUF" / "LFM3-1.7B-Q8_0.gguf")),
     "S3": ("Qwen3.5-2B", str(_ASSETS / "ij_sdk" / "Qwen3.5-2B-GGUF" / "Qwen3.5-2B-Q8_0.gguf")),
 }
-IMPROVER_ASSET = ("LFM3-1.7B", str(_ASSETS / "ij_sdk" / "LFM3-1.7B-GGUF" / "LFM3-1.7B-Q8_0.gguf"))
+IMPROVER_ASSETS = {
+    "I0": ("LFM3-1.7B", str(_ASSETS / "ij_sdk" / "LFM3-1.7B-GGUF" / "LFM3-1.7B-Q8_0.gguf")),
+    "I1": ("Qwen3-8B", str(_ASSETS / "ij_sdk" / "Qwen3-8B-GGUF" / "Qwen3-8B-Q8_0.gguf")),
+    "I0-PI": ("LFM3-1.7B+Pi-LoRA", str(_ASSETS / "ij_sdk" / "LFM3-1.7B-GGUF" / "LFM3-1.7B-Q8_0.gguf")),
+}
+# Pi adapter: cwd-relative posix path (Windows drive-colon breaks --lora-scaled)
+PI_LORA = pathlib.Path("../../IJNANO/models/adapters/LFM3-1.7B-harbor-pi-lora-F16.gguf")
+IMPROVER_ASSET = IMPROVER_ASSETS["I0"]
 EXPERIMENT = "IJH2-E01-SCREEN-v1"
 
 PROFESSIONAL_HARNESS = {
@@ -274,13 +281,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=list(MODEL_ASSETS))
     ap.add_argument("--arms", default="A0,A2,A1")
+    ap.add_argument("--improver", default="I0", choices=list(IMPROVER_ASSETS))
     ap.add_argument("--deadline-utc", default="2026-11-30T22:22:30Z")
     args = ap.parse_args()
 
     deadline = datetime.fromisoformat(args.deadline_utc.replace("Z", "+00:00"))
     rel, _ = load_release()
     gate = build_gate(rel)
-    out_dir = EVID / "runs" / f"e01_{args.model}"
+    out_dir = EVID / "runs" / (f"e01_{args.model}" + (f"_{args.improver}" if args.improver != "I0" else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     model_id, model_path = MODEL_ASSETS[args.model]
@@ -290,8 +298,10 @@ def main() -> int:
     hs["model_path"] = pathlib.Path(hs["model_path"]).name + " (dir redacted)"
     (out_dir / "admission_solver.json").write_text(json.dumps(
         {"model": model_id, **hs}, indent=1, default=str), encoding="utf-8")
-    imp_id, imp_path = IMPROVER_ASSET
+    imp_id, imp_path = IMPROVER_ASSETS[args.improver]
     improver_srv = llama_server.LlamaServer(imp_path, imp_id, port=18393)
+    if args.improver == "I0-PI":
+        improver_srv.lora = str(PI_LORA)
     h_imp = improver_srv.start()
     hi = dict(h_imp.__dict__)
     hi["model_path"] = pathlib.Path(hi["model_path"]).name + " (dir redacted)"
@@ -316,8 +326,11 @@ def main() -> int:
                 summary["arms"]["A2"] = arm_a2(solver_srv, improver_srv, gate,
                                                args.model, out_dir)
         if "A1" in arms:
-            summary["arms"]["A1"] = arm_a1(solver_srv, improver_srv, gate,
-                                           args.model, out_dir)
+            if datetime.utcnow().replace(tzinfo=None) >= deadline.replace(tzinfo=None):
+                print("deadline reached before A1; stopping at block boundary")
+            else:
+                summary["arms"]["A1"] = arm_a1(solver_srv, improver_srv, gate,
+                                               args.model, out_dir)
     finally:
         gate.save(out_dir / "dispatch_ledger.json")
         solver_srv.stop()

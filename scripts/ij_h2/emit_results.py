@@ -72,7 +72,7 @@ def main() -> int:
         a0v = {r.get("task_id"): r.get("verdict") for r in a0}
         a1 = a1_rows(model)
         a2 = a2_rows(model)
-        common = sorted(set(a0) & set(a1) & set(a2)) if (a1 and a2) else sorted(set(a0))
+        common = sorted((set(a0v) & set(a1) & set(a2)) if (a1 and a2) else set(a0v))
         def rate(vs, tasks):
             sub = [vs[t] for t in tasks if vs.get(t) is not None]
             ok = sum(1 for v in sub if v.rstrip("*") in OK)
@@ -81,7 +81,8 @@ def main() -> int:
         header = "| 臂 | n | 正确 | 分布 |"
         l0.append(header)
         l0.append("|---|---|---|---|")
-        for arm, vs in (("A0", a0v), ("A1(盲选,NO_CHOICE→rep1*)", a1), ("A2(Harness²k=1)", a2)):
+        a2_disp = "A2(Harness²k=1, improver-role INOPERABLE)" if model == "S1" else "A2(部分残留, 已终止运行的回退数据, 非有效A2测量)" if model == "S3" else "A2(NOT_RUN, cited S1 attempt archive)"
+        for arm, vs in (("A0", a0v), ("A1(盲选,NO_CHOICE→rep1*)", a1), (a2_disp, a2)):
             if not vs:
                 l0.append(f"| {arm} | 0 | — | NOT_RUN/未完成 |")
                 continue

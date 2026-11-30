@@ -92,6 +92,9 @@ class LlamaServer:
         ]
         log_path = Path(tempfile.gettempdir()) / f"ijh2_llama_{self.port}.log"
         self._log_f = open(log_path, "w", encoding="utf-8")
+        lora = getattr(self, "lora", None)
+        if lora:
+            cmd += ["--lora-scaled", f"{lora}:1.0"]
         self.proc = subprocess.Popen(
             cmd,
             stdout=self._log_f,

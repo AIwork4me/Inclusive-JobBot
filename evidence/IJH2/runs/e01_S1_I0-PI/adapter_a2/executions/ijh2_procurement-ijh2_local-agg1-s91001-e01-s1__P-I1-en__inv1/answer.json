@@ -1,0 +1,1 @@
+{"final_answer": {"supplier_id": "S03", "sku": "SKU-VALVE", "qty": 60, "need_by": "2025-07-20", "unit_price": 12.5, "total_cost": 750.0}}

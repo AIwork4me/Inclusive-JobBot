@@ -1,0 +1,3 @@
+# deliverable B
+
+{"kind": "clarify", "question": "For SKU-VALVE (class 'valve'), required certification is CE. Among suppliers holding CE: S04 Quartz Supply (lead time 4 days, price $12.0), and possibly others? S03 Orion Seals has CE but lead time 5 days; S01 no CE; S02 none. None have lead time <=1 day as the delivery window is within 1 day. Please confirm the required delivery window: is it 1 calendar day from order, or a different timeframe?"}

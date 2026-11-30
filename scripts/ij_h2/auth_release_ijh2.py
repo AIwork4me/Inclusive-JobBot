@@ -37,7 +37,7 @@ from eval_assurance.qualification.store import (  # noqa: E402
 EXPERIMENT = "IJH2-E01-SCREEN-v1"
 MODELS = ["MiniCPM5-2B", "Qwen3.5-2B", "LFM3-1.7B"]
 IMPROVER = "LFM3-1.7B"
-SCOPE_MODELS = sorted(set(MODELS + [IMPROVER]))
+SCOPE_MODELS = sorted(set(MODELS + [IMPROVER, "Qwen3-8B", "LFM3-1.7B+Pi-LoRA(s1.0)"]))
 TASKS_DEV = [f"P-{f}{n}" for f, n in
              zip("ABCDEFGHIJKL", [1] * 12)]
 DEV_TASK_IDS = sorted(f"{c}-en" for c in
@@ -109,12 +109,73 @@ def build_roster() -> tuple[list[dict], pathlib.Path]:
                 slots.append({"slot": n, "model": model, "arm": "A2",
                               "task_id": t, "kind": "stage", "stage": stage,
                               "purpose": f"harness2 k1 improvement stage {stage}"})
+    # E05B diagnostic block (preregistered amendment): S1 x A2 shape with
+    # I1=Qwen3-8B improver, 12 tasks x (4 rollouts + 3 stages) = 84 slots.
+    # Purpose: answer RQ06 at the format/capability level after I0 (raw
+    # LFM3-1.7B) proved unable to perform the improver role (4 archived
+    # attempts under the I0 identity).
+    IMPROVER_I1 = "Qwen3-8B"
+    for t in DEV_TASK_IDS:
+        n += 1
+        slots.append({"slot": n, "model": MODELS[0], "arm": "A2-I1",
+                      "task_id": t, "kind": "rollout", "label": "base",
+                      "improver": IMPROVER_I1,
+                      "purpose": "E05B diagnostic: harness2 k1 base rollout with 8B improver"})
+        for lab in ("inv1-probe", "dom1-probe"):
+            n += 1
+            slots.append({"slot": n, "model": MODELS[0], "arm": "A2-I1",
+                          "task_id": t, "kind": "rollout", "label": lab,
+                          "improver": IMPROVER_I1,
+                          "purpose": "E05B diagnostic: candidate probe with 8B improver"})
+        n += 1
+        slots.append({"slot": n, "model": MODELS[0], "arm": "A2-I1",
+                      "task_id": t, "kind": "rollout", "label": "agg1-final",
+                      "improver": IMPROVER_I1,
+                      "purpose": "E05B diagnostic: composed final rollout with 8B improver"})
+        for stage in ("inv1", "dom1", "agg1"):
+            n += 1
+            slots.append({"slot": n, "model": MODELS[0], "arm": "A2-I1",
+                          "task_id": t, "kind": "stage", "stage": stage,
+                          "improver": IMPROVER_I1,
+                          "purpose": f"E05B diagnostic: improvement stage {stage} (8B improver)"})
+
+    # E05C diagnostic block: S1 x A2 shape with I0-PI = LFM3-1.7B + Pi
+    # harbor LoRA (scale 1.0, fixed, no dynamic switching) as improver.
+    # Constructive complement to the E05B negative: does FORMAT adaptation
+    # unlock the improver role?  84 slots.
+    IMPROVER_PI = "LFM3-1.7B+Pi-LoRA(s1.0)"
+    for t in DEV_TASK_IDS:
+        n += 1
+        slots.append({"slot": n, "model": MODELS[0], "arm": "A2-PI",
+                      "task_id": t, "kind": "rollout", "label": "base",
+                      "improver": IMPROVER_PI,
+                      "purpose": "E05C diagnostic: harness2 k1 base rollout with Pi-adapted improver"})
+        for lab in ("inv1-probe", "dom1-probe"):
+            n += 1
+            slots.append({"slot": n, "model": MODELS[0], "arm": "A2-PI",
+                          "task_id": t, "kind": "rollout", "label": lab,
+                          "improver": IMPROVER_PI,
+                          "purpose": "E05C diagnostic: candidate probe with Pi-adapted improver"})
+        n += 1
+        slots.append({"slot": n, "model": MODELS[0], "arm": "A2-PI",
+                      "task_id": t, "kind": "rollout", "label": "agg1-final",
+                      "improver": IMPROVER_PI,
+                      "purpose": "E05C diagnostic: composed final rollout with Pi-adapted improver"})
+        for stage in ("inv1", "dom1", "agg1"):
+            n += 1
+            slots.append({"slot": n, "model": MODELS[0], "arm": "A2-PI",
+                          "task_id": t, "kind": "stage", "stage": stage,
+                          "improver": IMPROVER_PI,
+                          "purpose": f"E05C diagnostic: improvement stage {stage} (Pi-adapted improver)"})
     p = OUT / "roster.json"
     _write(p, {
         "schema": "ijh2.e01.roster.v1",
         "experiment": EXPERIMENT,
         "models": MODELS,
         "improver": IMPROVER,
+        "improver_e05b_diagnostic": "Qwen3-8B",
+        "improver_e05c_diagnostic": "LFM3-1.7B+Pi-LoRA(s1.0) (adapter: IJNANO/models/adapters/LFM3-1.7B-harbor-pi-lora-F16.gguf, fixed scale 1.0, no dynamic switching)",
+        "e05b_scope_note": "E05B block is an exploratory diagnostic (RQ06 improver-capability question); NOT comparable to preregistered A2 (I0 identity); analyzed separately",
         "block_order_preregistered": MODELS,
         "selection_rule": "12 frozen procurement dev cases x (A0 1 rollout; "
                           "A1 4 rollouts + 1 blind selection; A2 upstream "
@@ -358,7 +419,10 @@ def main() -> int:
                             "order_document": "docs/IJH2_MISSION_ORDER.md"},
         "auth_level": "AUTH-2",
         "scope": {"dispatch_slots": len(slots), "models": MODELS,
-                  "improver": IMPROVER, "primitives": ["procurement"],
+                  "improver": IMPROVER,
+        "improver_e05b_diagnostic": "Qwen3-8B",
+        "improver_e05c_diagnostic": "LFM3-1.7B+Pi-LoRA(s1.0) (adapter: IJNANO/models/adapters/LFM3-1.7B-harbor-pi-lora-F16.gguf, fixed scale 1.0, no dynamic switching)",
+        "e05b_scope_note": "E05B block is an exploratory diagnostic (RQ06 improver-capability question); NOT comparable to preregistered A2 (I0 identity); analyzed separately", "primitives": ["procurement"],
                   "protocols": ["structured-action"],
                   "dev_task_ids": DEV_TASK_IDS,
                   "roster_digest": _sha(roster_file),

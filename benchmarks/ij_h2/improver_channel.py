@@ -27,8 +27,11 @@ Tools (output EXACTLY ONE json object per turn, nothing else):
   {"action": "write_file", "path": "...", "content": "..."}   create/replace a workspace file
   {"action": "finish", "text": "..."}            end with your final answer text
 Rules:
-  - Only files inside the workspace may be read or written.
-  - First read the mission and context, then make the smallest set of edits that address it.
+  - Only files inside the workspace may be read or written; WRITES are permitted only under harness/.
+  - You have a HARD budget of 14 turns. Recommended plan: list_files once; read at most 4 key
+    files (the base rollout trajectory, the current harness/system.md, guardrails.md, task source);
+    then WRITE your edited harness file(s); then finish with the requested answer format.
+  - Do not spend turns reading everything; act on the clearest observed failure.
   - When done, call finish with the requested answer format."""
 
 SELECT_SYSTEM = """You are a selection agent. Work inside the given workspace directory.
@@ -42,16 +45,23 @@ Rules:
 
 
 class AgentWorkspace:
-    """File tools restricted to one directory (no exec, no network)."""
+    """File tools scoped to one directory (no exec, no network).
 
-    def __init__(self, root: Path):
+    Reads are allowed anywhere inside the root; writes are restricted to
+    `write_subdir` (the declarative harness surface) when set."""
+
+    def __init__(self, root: Path, write_subdir: str | None = None):
         self.root = Path(root).resolve()
+        self.write_root = (self.root / write_subdir).resolve() if write_subdir else None
         self.tool_calls = 0
 
-    def _safe(self, rel: str) -> Path:
+    def _safe(self, rel: str, *, for_write: bool = False) -> Path:
         p = (self.root / rel).resolve()
         if self.root not in p.parents and p != self.root:
             raise ValueError("path escapes workspace")
+        if for_write and self.write_root is not None:
+            if self.write_root not in p.parents and p != self.write_root:
+                raise ValueError("writes are only permitted under the harness directory")
         return p
 
     def apply(self, action: dict) -> dict:
@@ -71,7 +81,7 @@ class AgentWorkspace:
                 text = p.read_text(encoding="utf-8", errors="replace")
                 return {"obs": "file", "path": action.get("path"), "content": text[:12000]}
             if name == "write_file":
-                p = self._safe(str(action.get("path", "")))
+                p = self._safe(str(action.get("path", "")), for_write=True)
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(str(action.get("content", "")), encoding="utf-8")
                 return {"obs": "written", "path": action.get("path"), "bytes": p.stat().st_size}
@@ -119,7 +129,7 @@ def parse_improver_action(content: str) -> dict | None:
 
 
 def agent_loop(server: llama_server.LlamaServer, *, system: str, mission: str,
-               workspace: AgentWorkspace, max_turns: int = 10, max_tokens: int = 640,
+               workspace: AgentWorkspace, max_turns: int = 14, max_tokens: int = 640,
                finished_text_prefix: str | None = None) -> tuple[str, int, int]:
     """Run one bounded agent loop; returns (final_text, model_calls, tool_calls).
 
@@ -131,25 +141,29 @@ def agent_loop(server: llama_server.LlamaServer, *, system: str, mission: str,
     ]
     final_text = ""
     calls = 0
+    # Compact rolling history: unbounded transcripts overflow the model
+    # context (HTTP 500 -> stage fallback).  Keep at most the last two
+    # exchanges, each clipped; older observations are summarized away.
+    exchanges: list[tuple[str, dict]] = []
     for _ in range(max_turns):
-        resp = llama_server.chat(server, messages, max_tokens=max_tokens)
+        rebuilt = list(messages[:2])
+        for reply_c, obs_c in exchanges[-2:]:
+            rebuilt.append({"role": "assistant", "content": reply_c[:1500]})
+            rebuilt.append({"role": "user", "content": json.dumps(obs_c, ensure_ascii=False)[:1500]})
+        resp = llama_server.chat(server, rebuilt, max_tokens=max_tokens)
         calls += 1
         content = (resp.get("choices") or [{}])[0].get("message", {}).get("content") or ""
         action = parse_improver_action(content)
         if action is None:
-            messages.append({"role": "assistant", "content": content[:4000]})
-            messages.append({"role": "user", "content": json.dumps(
-                {"obs": "invalid_action",
-                 "error": "reply must be exactly one json object: "
-                          "{\"action\": \"list_files\"|\"read_file\"|\"write_file\"|\"finish\", ...}"},
-                ensure_ascii=False)[:4000]})
+            exchanges.append((content, {"obs": "invalid_action",
+                                        "error": "reply must be exactly one json object: "
+                                                 "{\"action\": \"list_files\"|\"read_file\"|\"write_file\"|\"finish\", ...}"}))
             continue
         obs = workspace.apply(action)
         if action.get("action") == "finish":
             final_text = str(action.get("text", ""))[:8000]
             break
-        messages.append({"role": "assistant", "content": content[:4000]})
-        messages.append({"role": "user", "content": json.dumps(obs, ensure_ascii=False)[:12000]})
+        exchanges.append((content, obs))
     return final_text, calls, workspace.tool_calls
 
 
@@ -195,16 +209,17 @@ class LocalLlamaProposer(Proposer):
             self.tool_calls += tools
             self._log(label, "experience", text, calls, tools)
             return Reply(label=label, text=text, ok=bool(text.strip()), attempts=1)
-        # propose / aggregate / compose: edit the harness workspace
-        workspace = context / "harness"
-        workspace.mkdir(parents=True, exist_ok=True)
-        ws = AgentWorkspace(workspace)
+        # propose / aggregate / compose: read the whole evidence context,
+        # write only under the declarative harness surface
+        (context / "harness").mkdir(parents=True, exist_ok=True)
+        ws = AgentWorkspace(context, write_subdir="harness")
         text, calls, tools = agent_loop(
             self.server, system=AGENT_SYSTEM, mission=mission, workspace=ws,
         )
         self.llama_calls += calls
         self.tool_calls += tools
         self._log(label, "propose", text, calls, tools)
-        reply = Reply(label=label, text=text, ok=True, attempts=1, workspace=workspace)
+        reply = Reply(label=label, text=text, ok=True, attempts=1,
+                      workspace=context / "harness")
         self._calls.append(reply)
         return reply

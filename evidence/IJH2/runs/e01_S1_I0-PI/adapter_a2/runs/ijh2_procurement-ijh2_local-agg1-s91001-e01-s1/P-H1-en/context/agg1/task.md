@@ -1,0 +1,1 @@
+We need 250 pieces of SKU-BOLT within 5 days; fasteners require ISO9001. The cheapest supplier overall is NOT compliant — verify certifications before recording. Record the draft at the compliant supplier's exact unit price with total cost.

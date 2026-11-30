@@ -3,7 +3,7 @@
   "domain": "procurement",
   "k": 1,
   "seed": 91001,
-  "status": "ok",
+  "status": "partial",
   "inputs": "b2ed2f785f4516c5",
   "base": [
     {
@@ -14,87 +14,9 @@
   ],
   "modes": {
     "agg": {
-      "mode": "agg",
-      "task_id": "P-E1-zh",
-      "k": 1,
-      "finals": [
-        "agg1"
-      ],
-      "ok": true,
-      "fell_back": [],
-      "kept_base": [
-        "inv1",
-        "dom1",
-        "agg1"
-      ],
-      "stages": [
-        {
-          "label": "inv1",
-          "dim": "INV",
-          "fell_back": false,
-          "kept_base": true,
-          "execution_failed": false,
-          "attempts": 1,
-          "usd": 0.0,
-          "cached": false,
-          "notes": "<tool_call>\n<function=tool_list_files>\n<parameter=path>\n/workspace\n</parameter>\n</function>\n</tool_call>",
-          "error": ""
-        },
-        {
-          "label": "dom1",
-          "dim": "DOM",
-          "fell_back": false,
-          "kept_base": true,
-          "execution_failed": false,
-          "attempts": 1,
-          "usd": 0.0,
-          "cached": false,
-          "notes": "<tool_call>\n<function=tool_list_files>\n<parameter=path>\ncontext\n</parameter>\n</function>\n</tool_call>",
-          "error": ""
-        },
-        {
-          "label": "agg1",
-          "dim": "AGG",
-          "fell_back": false,
-          "kept_base": true,
-          "execution_failed": false,
-          "attempts": 1,
-          "usd": 0.0,
-          "cached": false,
-          "notes": "<tool_call>\n<function=tool_list_files>\n<parameter=path>\n/workspace\n</parameter>\n</function>\n</tool_call>",
-          "error": ""
-        }
-      ],
-      "similarity": {
-        "n": 1,
-        "n_distinct": 1,
-        "mean_line_jaccard": 1.0
-      },
-      "ledger": {
-        "mode": "agg",
-        "task_id": "P-E1-zh",
-        "k": 1,
-        "R": 4,
-        "expected_R": 4,
-        "P": 3,
-        "session_attempts": 3,
-        "expected_P": 3,
-        "usd": 0.0,
-        "rollout_usd": 0.0,
-        "session_usd": 0.0,
-        "rollouts": [
-          "base1",
-          "inv1",
-          "dom1",
-          "agg1"
-        ],
-        "sessions": [
-          "inv1",
-          "dom1",
-          "agg1"
-        ]
-      },
-      "errors": []
+      "ok": false,
+      "error": "NameError: name 'workspace' is not defined",
+      "traceback": "_result_or_cancel\n    return fut.result(timeout)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"<WORKSPACE>\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\_base.py\", line 456, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"<WORKSPACE>\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"<WORKSPACE>\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\concurrent\\futures\\thread.py\", line 59, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<WORKSPACE>\\Desktop\\Job\\IJH2\\harness2-win\\harness2\\core\\recursion.py\", line 383, in <lambda>\n    lambda s: _run_stage(\n              ^^^^^^^^^^^\n  File \"<WORKSPACE>\\Desktop\\Job\\IJH2\\harness2-win\\harness2\\core\\recursion.py\", line 189, in _run_stage\n    reply = prop.call(\n            ^^^^^^^^^^\n  File \"<WORKSPACE>\\Desktop\\Job\\IJH2\\H2\\scripts\\ij_h2\\run_e01.py\", line 247, in call\n    return super().call(mission, context_dir, label, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<WORKSPACE>\\Desktop\\Job\\IJH2\\H2\\benchmarks\\ij_h2\\improver_channel.py\", line 215, in call\n    reply = Reply(label=label, text=text, ok=True, attempts=1, workspace=workspace)\n                                                                         ^^^^^^^^^\nNameError: name 'workspace' is not defined\n"
     }
   },
   "selections": {
@@ -102,28 +24,24 @@
       "task_id": "P-E1-zh",
       "mode": "agg",
       "k": 1,
-      "chosen_id": "A",
-      "chosen_label": "agg1",
-      "chosen_run_id": "ijh2_procurement-ijh2_local-agg1-s91001-e01-s3/P-E1-zh/agg1",
+      "chosen_id": "",
+      "chosen_label": "",
+      "chosen_run_id": "",
       "chosen_is_base": false,
-      "why": "trivial pool: single final at k=1; delivered without a selector session",
-      "id_map": {
-        "A": "agg1"
-      },
+      "why": "",
+      "id_map": {},
       "dropped": [],
-      "n_candidates": 1,
-      "ok": true,
+      "n_candidates": 0,
+      "ok": false,
       "fallback": false,
-      "error": "",
+      "error": "NameError: name 'workspace' is not defined",
       "usd": 0.0,
       "experience": {},
-      "trivial": true,
-      "evidence": "deliverable",
-      "selected_at": "2026-11-30T14:48:01.529293+00:00",
-      "chosen_run_dir": "<WORKSPACE>\\Desktop\\Job\\IJH2\\H2\\evidence\\IJH2\\runs\\e01_S3\\adapter_a2\\executions\\ijh2_procurement-ijh2_local-agg1-s91001-e01-s3__P-E1-zh__agg1",
-      "chosen_tree_is_base": true,
-      "harness_fingerprint": "8fee0173084fbdf8"
+      "trivial": false,
+      "evidence": "deliverable"
     }
   },
-  "errors": []
+  "errors": [
+    "agg: NameError: name 'workspace' is not defined"
+  ]
 }
