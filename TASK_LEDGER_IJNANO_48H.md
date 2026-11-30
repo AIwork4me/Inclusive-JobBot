@@ -63,3 +63,9 @@ where independently executable. Rows are added when each scope activates.
 |---|---|---|---|---|
 | P2 | Official Pi/OpenCode/Hermes F16 GGUF LoRAs acquired + digest-verified (sha256 == upstream LFS == ModelScope mirrors); rank/alpha/targets/license/training-data pinned; acquisition-endpoint deviation (hf-mirror; HF unreachable) documented | done | PASS | `evaluation/ij_nano/n03h/adapter_assets.json`, weights at `models/adapters/` (gitignored) |
 | P2 | E3 official-sources study frozen (published deltas, task-set identities, verifier methodology, fidelity classification, Qwen super-adapter method) | done | PASS | `docs/IJNANO_48H_E3_OFFICIAL_SOURCES_STUDY.md` |
+
+## Post-closure handoff (H+44.5)
+
+| Phase | Task | Progress | Status | Evidence |
+|---|---|---|---|---|
+| HANDOFF | Post-closure EAE release N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1 observed (AUTH-1, 48 slots, reasoning-policy wire verification); campaign already finalized per order section 13.5 so NOT dispatched; turnkey handoff prepared instead: pin 1bff10d (204 files), scope AUTH-1-R0 wired, released checksum 452cf6b3 reproduced exactly in a clean process | done | PASS (prepared, not executed) | `runtime/eae_pin/1bff10d/`, `benchmarks/ij_nano/n03h/eae.py` |

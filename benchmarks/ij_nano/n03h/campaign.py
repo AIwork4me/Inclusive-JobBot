@@ -693,7 +693,8 @@ def main() -> int:
                              "analyze", "seal", "verify", "pause"])
     ap.add_argument("--scope", default="AUTH-1",
                     choices=["AUTH-1", "AUTH-2", "AUTH-2B", "AUTH-2C",
-                             "AUTH-2D", "AUTH-2A-RQ", "AUTH-2W"])
+                             "AUTH-2D", "AUTH-2A-RQ", "AUTH-2W",
+                             "AUTH-1-R0"])
     ap.add_argument("--workdir", default=None)
     ap.add_argument("--weights-root", default=None)
     ap.add_argument("--max-blocks", type=int, default=None)

@@ -30,6 +30,7 @@ PIN_REVS = {
     "a50c3c5": "EAE @ a50c3c5ceb8d1ca4979d00a8e8faa310ea24842e (AUTH-2C Batch C release 2094238)",
     "18afcae": "EAE @ 18afcae (AUTH-2A-RQ requalification + AUTH-2W adapter scope)",
     "9b0ba89": "EAE @ 9b0ba89 (AUTH-2D Batch D release commit)",
+    "1bff10d": "EAE @ 1bff10d (post-closure N14A-R0 wire-diagnostic release, prepared but NOT dispatched within IJ-NANO-48H - handed to IJ-NANO-1.4A)",
 }
 #: default pin for module-level constants (Batch A pinned data exists
 #: at every revision; SCOPES carry their own pin_rev)
@@ -171,6 +172,23 @@ SCOPES = {
         "ea13_scope_name": "EA13D/primitive_qualification_batch_d.json",
         "ea18_scope_name": "EA18/independent_acceptance.json",
     },
+    "AUTH-1-R0": {
+        "pin_rev": "1bff10d",
+        "experiment_id": "N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1",
+        "auth_level": "AUTH-1",
+        "primitives": ["C02", "C04"],
+        "roster_name": "N14A_R0/diagnostic_roster.json",
+        "dataset": "pinned",
+        "acceptance_name": "N14A_R0/acceptance.json",
+        "canary_name": "N14A_R0/canary_integration.json",
+        "breaker_name": "N14A_R0/breaker_drill.json",
+        "state_name": "N14A_R0/authoritative_state.json",
+        "witness_name": "EA03_N03/dualpath_witnesses.json",
+        "mutation_name": "EA03_N03/production_mutation_campaign.json",
+        "legs": "a",
+        "ea13_scope_name": None,
+        "ea18_scope_name": None,
+    },
     "AUTH-2W": {
         "pin_rev": "18afcae",
         "experiment_id": "N03-AUTH2-ADAPTER-ATLAS-v1",
@@ -208,6 +226,7 @@ EXPECTED_CHECKSUMS = {
     "AUTH-2D": "b71ab0d0ee3d307b8fdb0c71d6bdd55d45e82a946170040a0d957675c3f9926d",
     "AUTH-2A-RQ": "cf627b26a5f47706639d5df77c20cd7913d7081f59ff05338d2e03e2f6e4d2c7",
     "AUTH-2W": "a6b17c34cbe8eb9fef57811b0b648e609c77eadd7090b3b4a13df798d5b14725",
+    "AUTH-1-R0": "452cf6b3eb207bc234db507e91b82a10c94f4905421eeb89c27cf6e1e1d5aaa4",
 }
 
 
