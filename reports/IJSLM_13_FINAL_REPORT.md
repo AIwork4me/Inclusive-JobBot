@@ -7,9 +7,9 @@ The isolated Vulkan operator reproduced the historical layer-2 short and warm di
 | Archived numerical atlas | PASS | [1,920 pairs, exact Off failure joins](IJSLM_13_RESIDUAL_NUMERICAL_ATLAS.md) |
 | Vulkan internal root cause | INCONCLUSIVE | [Masked K/V cause at operator boundary](IJSLM_13_VULKAN_ATTENTION_ROOT_CAUSE.md) |
 | Off residual mechanism | INCONCLUSIVE | [History-dependent Vulkan witness, 96 recovered arrays, first observed layer-2 CONT](IJSLM_13_OFF_MODE_RESIDUAL_ANALYSIS.md) |
-| Routing qualification | PASS | [Historical R1-strict 46/46](IJSLM_ADAPTER_ROUTING_RADEON_VALIDATION.md) |
-| Full numerical regression | FAIL | [Frozen 1e-5 criterion](IJSLM_13_RUNTIME_REGRESSION.md) |
-| Token repeatability | PASS scoped to Off, FAIL for each Auto panel | Off 480/480 per runtime. Auto 476/480 per runtime. |
+| Routing qualification | PASS | [Historical and scalar R1-strict 46/46](IJSLM_ADAPTER_ROUTING_RADEON_VALIDATION.md) |
+| Full numerical regression | PASS, R1-strict Off scalar only | [480/480 at frozen 1e-5. Ordinary Off remains FAIL.](IJSLM_13_RUNTIME_REGRESSION.md) |
+| Token repeatability | PASS scoped to Off, FAIL for each Auto panel | Both historical Off runtimes and the scalar candidate repeated 480/480 token pairs. Historical Auto repeated 476/480 per runtime. |
 | Semantic reliability | BLOCKED | [Frozen SDK panel and qualified dispatch gate](IJSLM_13_NUMERICAL_TO_SEMANTIC_RELIABILITY.md) |
 | Pi benefit | INCONCLUSIVE | [No new evaluated episodes](IJSLM_13_PI_ADAPTER_REVALIDATION.md) |
 | Representative resource efficiency | NOT_RUN | [Matched resource bands](IJSLM_13_RESOURCE_AND_LATENCY_PROFILE.md) |

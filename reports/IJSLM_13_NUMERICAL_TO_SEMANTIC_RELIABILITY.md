@@ -10,3 +10,5 @@ Require independent grading of tool selection, typed arguments, observation-admi
 - [Prior three-task study](IJSLM_ADAPTER_RUNTIME_RELIABILITY.md)
 
 Roster schema 2 retains the original 30 public development cases byte for byte. It corrects the language rotation in the unexecuted schema 1 roster and preserves its earlier commit identity.
+
+The [separate scalar extension](../evidence/IJSLM/13/scalar-semantic-extension.json) registers C4 Original and C5 Pi with R1-strict Off and cooperative matrices disabled. The original four arms remain frozen. Both new arms require independent admission. No additional episodes have run.

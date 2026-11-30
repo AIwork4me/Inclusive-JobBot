@@ -31,3 +31,5 @@ The expanded roster covered the 12 failing weight/prompt groups, with their prec
 | Hermes | 12 | 0.00001335 to 0.06686211 | 8 |
 
 Each column agrees across R0 and R1-strict. The generated token sequence and top-1 ID remain unchanged for all historical Off failures. Individual decision margins and same-token score distributions are in the [expanded physical results](../evidence/IJSLM/13/off-expanded-results.json). The substrate for the Off failures remains INCONCLUSIVE.
+
+The scalar process control removed all 48 failed contrasts under R1-strict and passed all 480 pairs in the complete four-weight run. This establishes a repeatability mitigation for the registered runtime. The precise underlying Off graph instruction remains INCONCLUSIVE. [Scalar regression](IJSLM_13_RUNTIME_REGRESSION.md)

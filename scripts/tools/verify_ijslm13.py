@@ -60,6 +60,18 @@ def verify():
     for key, row in replay["backends"]["Vulkan0"].items():
         if key.startswith("captured-") and not row["isolated_output_matches_graph_fnv64"]:
             raise ValueError("Isolated replay no longer matches the physical graph fingerprint")
+    candidate = read("coopmat-candidate-results.json")
+    stages = candidate["stages"]
+    full = stages["full"]
+    if (set(stages) != {"targeted", "backend", "routing", "full"}
+            or any(stage["status"] != "PASS" for stage in stages.values())
+            or stages["routing"]["summary"]["routing"] != {"PASS": 46}
+            or set(full["summary"]) != set(weights)
+            or any(arm["numeric"] != {"PASS": 120} or arm["token"] != {"PASS": 120}
+                   or arm["max_abs_logprob_delta"] != 0 for arm in full["summary"].values())
+            or full["report"]["runtime_env"] != {"GGML_VK_DISABLE_COOPMAT": "1"}
+            or full["report"]["flash_attention"] != "off"):
+        raise ValueError("Scalar candidate's registered full regression differs")
     semantic = read("semantic-panel.json")
     if (len(semantic["tasks"]) != 120 or len(semantic["task_family_counts"]) != 12
             or len(semantic["stability_task_ids"]) != 30 or semantic["independent_holdout_use"] != 0):

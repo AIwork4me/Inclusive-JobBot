@@ -1826,7 +1826,7 @@
     "scope": "Windows Radeon 8060S diagnostic results and public synthetic development design",
     "factory_candidate": "BLOCKED",
     "numerical_tolerance": 1e-05,
-    "full_numerical_regression": "FAIL",
+    "full_numerical_regression": "PASS",
     "evidence_manifest": "evidence/IJSLM/13/manifest.json",
     "new_observer": {
       "id": "R1-strict-attention-input-observer",
@@ -1839,6 +1839,35 @@
     "semantic_qualification": "BLOCKED",
     "resource_profile": "NOT_RUN",
     "soak": "BLOCKED",
-    "w7900_physical": "NOT_RUN"
+    "w7900_physical": "NOT_RUN",
+    "full_numerical_regression_scope": "R1-strict-off-scalar",
+    "historical_ordinary_off_regression": "FAIL",
+    "scalar_process_candidate": {
+      "id": "R1-strict-off-scalar",
+      "disposition": "DIAGNOSTIC_ONLY",
+      "startup_policy": {
+        "attention": "off",
+        "environment": {
+          "GGML_VK_DISABLE_COOPMAT": "1"
+        },
+        "runtime": "R1-strict",
+        "cache_policy": {
+          "cache_ram": 0,
+          "ctx_checkpoints": 0,
+          "request_cache": false
+        },
+        "context_tokens": 8192,
+        "model_policy": "single fixed weight per server process and one SDK session per episode"
+      },
+      "source_manifest": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-manifest.json",
+      "regression": "evidence/IJSLM/13/coopmat-candidate-results.json",
+      "numeric_tolerance": 1e-05,
+      "numeric_pairs_pass": 480,
+      "numeric_pairs_total": 480,
+      "routing_controls_pass": 46,
+      "semantic_scope": "BLOCKED",
+      "engineering_soak": "BLOCKED",
+      "representative_resource_measurement": "NOT_RUN"
+    }
   }
 }
