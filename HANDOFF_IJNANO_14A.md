@@ -57,6 +57,20 @@ completed physical evidence.
   sealed 48H evidence untouched. Tests:
   `tests/ij_nano/test_n03h_reasoning_capture.py` 10/10; n03h 25/25;
   n03_runner 24/24.
+- R-0 EXECUTION PHASE OPENED (2026-11-30, order
+  `docs/IJNANO_14A_R0_MISSION_ORDER.md` sha256 `ae7d0431…` committed
+  verbatim): EAE released
+  `N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1` (AUTH-1, checksum
+  `452cf6b3…`, roster digest `0ad89739…`, 48 slots, pin `1bff10d`,
+  registry gen 6, cert `512efb617a9cb4c8` stays revoked). Lanes
+  reconciled at IJNANO `87c3057` = remote, IJEVAL `f0328a5` = remote.
+  Source audit at this HEAD: R0-D01..D06 CONFIRMED (roster collapse to
+  6 rows, campaign-global policy, 3-component trial key, field-state
+  collapse, 3:1 physical-attempt undercount, no dispatch-ledger
+  states), D07 PARTIAL (consumer recheck skips durable authoritative
+  revocation; admission verifies wrong pin rev). S0 red-to-green
+  repairs IN_PROGRESS — physical dispatch refused until
+  `IJNANO_14A_R0_RUNNER_INTEGRITY_GO`.
 
 ## How to resume
 

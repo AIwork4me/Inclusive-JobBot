@@ -4,7 +4,20 @@
   "mission_title": "Protocol Recovery, Adaptive Cognitive Budgeting & Factory Runtime Foundation",
   "mission_order": "docs/IJNANO_14A_MISSION_ORDER.md",
   "order_sha256": "c916f87fb33f4204ce04e8256fceb4b3ef12213e05f43216cdc4402dcf911c1e",
-  "updated_utc": "2026-11-30T10:50:00Z",
+  "r0_execution_order": {
+    "document": "docs/IJNANO_14A_R0_MISSION_ORDER.md",
+    "order_sha256": "ae7d04315f409dfe379c1d3870fcb36c740ad91331b7ae73be15010d1394e250",
+    "title": "R-0 Runner Integrity Closure & Progressive Physical Execution",
+    "committed_verbatim_utc": "2026-11-30T13:05:00Z",
+    "phases": {
+      "S0": "Runner integrity closure (R0-D01..D07, CPU red-to-green, gate IJNANO_14A_R0_RUNNER_INTEGRITY_GO)",
+      "S1": "R-0 physical wire verification (48-slot roster, AUTH-1)",
+      "S2": "Progressive qualification handoff (freeze/publish R-1/R-2/R-3 rosters)",
+      "S3": "Offline attribution correction (parser-classification replay naming, 690 B-class diagnostic interpretation, C22 addendum)",
+      "S4_plus": "R-1..R-7 formal experiments after independent qualification"
+    }
+  },
+  "updated_utc": "2026-11-30T13:05:00Z",
   "tracking_issue": 10,
   "draft_pr": 11,
   "research_branch": "mission/ij-nano-1.0-slm-native-agentic-runtime",
@@ -20,6 +33,62 @@
     "order_cited_ij_slm_pr9_head": "068e35a9bfba2bb80ff0f91a459322bfeb00a9b0",
     "eae_compat_contract": "v1.1.1",
     "note": "All order-cited identities verified against local clones before freeze. IJSDK and IJEVAL treated read-only by this lane."
+  },
+  "r0_reconciliation": {
+    "verified_utc": "2026-11-30T13:05:00Z",
+    "ij_nano_local_head": "87c3057dc3649889d6e2db1459534d8253d4c122",
+    "ij_nano_remote_head": "87c3057dc3649889d6e2db1459534d8253d4c122",
+    "ijeval_local_head": "f0328a54470ae5cd7879f72de60880e6fcd859c3",
+    "ijeval_remote_head": "f0328a54470ae5cd7879f72de60880e6fcd859c3",
+    "r0_release_revision": "1bff10d (IJ-NANO eae_pin pin_rev; IJEVAL release commit)",
+    "r0_experiment": "N14A-R0-REASONING-WIRE-DIAGNOSTIC-v1",
+    "note": "R-0 execution-order recon: both lanes in sync with remote at the order-cited audited HEADs; consumer-provider commit 007c432 verified as ancestor of IJNANO HEAD."
+  },
+  "r0_authorization": {
+    "state": "EAE-SIDE-RELEASED (AUTH-1 diagnostic execution by the IJ-NANO owner under the host GPU lease)",
+    "released_utc": "2026-11-30T12:33:04Z",
+    "authorization_checksum": "452cf6b3eb207bc234db507e91b82a10c94f4905421eeb89c27cf6e1e1d5aaa4",
+    "roster_digest": "0ad89739cba4c018a2cb75f7abd53170989c0d3c4cb51e88adcf88906b01d0fa",
+    "dataset_digest": "045cf42fdfe1a03f688dae939511912cdeb8c6756bc060d4303456e16687c7f4",
+    "eae_pin_rev": "1bff10d",
+    "auth_level": "AUTH-1 (diagnostic execution ONLY; not R-1+, not business tasks)",
+    "dispatch_limit": {"max_trials": 48},
+    "certificates": ["bd41edfb6fd7c004", "fb019eacee3f35d4", "62faca682a25d6f0", "84cbfa3c9f2f0fc2"],
+    "registry_generation": 6,
+    "registry_digest": "bc9bcf407e4c393ca4b34aada1092aca02b27849b2cc0c89993cb4120bcf6ab3",
+    "revoked_and_stays_revoked": [{"certificate_id": "512efb617a9cb4c8", "reason": "drill"}],
+    "source_artifacts": "evidence/IJEVAL/N14A_R0/{release,diagnostic_roster,execution_authorization,acceptance,canary_integration,breaker_drill,revocation_drill,consumer_verification,authoritative_state}.json (IJEVAL @ f0328a5, consumed read-only via runtime/eae_pin/1bff10d)",
+    "roster_shape": {"models": 3, "policies": 6, "probe_tasks": 2, "primary_slots": 36, "registered_repeat_slots": 12, "total": 48, "slots_per_model": 16},
+    "disposition_ladder": {
+      "A_authorized_to_execute": "YES (checksum 452cf6b3 released)",
+      "B_actual_runtime_behavior_observed": "NO (physical execution pending)",
+      "C_diagnostic_behavior_independently_accepted": "NO (IJEVAL acceptance pending)",
+      "D_formal_benchmark_scope_qualified": "NO",
+      "E_formal_benchmark_executed": "NO"
+    }
+  },
+  "runner_integrity_audit": {
+    "audited_revision": "87c3057dc3649889d6e2db1459534d8253d4c122",
+    "defects": {
+      "R0-D01_roster_preservation": "CONFIRMED in source (execution_plan collapses 48 slots to 6 rows) - repair pending CPU red-to-green",
+      "R0-D02_policy_binding": "CONFIRMED in source (campaign-global reasoning_policy, transports keyed by model only) - repair pending",
+      "R0-D03_trial_identity": "CONFIRMED in source (case|model|protocol key collapses repeats/policies) - repair pending",
+      "R0-D04_wire_evidence": "CONFIRMED in source (field-state collapse `or \"\"`; raw response discarded) - repair pending",
+      "R0-D05_dispatch_accounting": "CONFIRMED in source (retries undercounted 3:1; no dispatch intent) - repair pending",
+      "R0-D06_resume_states": "CONFIRMED in source (no dispatch ledger state machine) - repair pending",
+      "R0-D07_eae_integration": "PARTIAL (real pin+checksum gate present; consumer recheck skips durable authoritative revocation; admission verifies wrong pin rev) - repair pending"
+    },
+    "rule": "Every defect must be reproduced by a CPU-only red test before repair; red-to-green evidence preserved; historical single-policy compatibility retained."
+  },
+  "pending_eae_releases": {
+    "R-1_reasoning_budget": "requested; blocked on R-0 behavior acceptance",
+    "R-2_generation_budget": "requested; roster handoff prepared this phase",
+    "R-3_output_protocol": "requested; roster handoff prepared this phase",
+    "contract_clarity_factorial": "requested; roster handoff prepared this phase",
+    "R-5_adaptive": "requested; blocked on R-1/R-2 evidence",
+    "R-4_larger_model": "requested; blocked on memory admission evidence",
+    "R-6_learnability": "requested; blocked on protocol recovery",
+    "R-7_runtime_mechanisms": "requested; blocked on N06B/C implementation"
   },
   "preserved_evidence": {
     "rule": "Do not overwrite sealed historical evidence; do not change historical trial records to improve later conclusions.",
@@ -96,6 +165,10 @@
   "gates": {
     "IJNANO_14A_RESEARCH_PLAN_FROZEN": "GRANTED",
     "IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY": "GRANTED (PASS, 2026-11-30; replay 3,840/3,840 agreement)",
+    "IJNANO_14A_R0_RUNNER_INTEGRITY_GO": "PENDING (S0 red-to-green closure; never from mocked transport success alone)",
+    "IJNANO_14A_R0_DIAGNOSTIC_EXECUTION_COMPLETE": "PENDING (S1; separate from integrity gate)",
+    "IJNANO_14A_R0_BEHAVIOR_ACCEPTANCE": "PENDING (IJEVAL independent judgment; never self-signed)",
+    "IJNANO_14A_R1_FORMAL_AUTHORIZATION": "PENDING (IJEVAL release; distinct gate)",
     "IJNANO_REASONING_BUDGET_CHARACTERIZED": "PENDING",
     "IJNANO_GENERATION_BUDGET_CAUSAL_EFFECT_CHARACTERIZED": "PENDING",
     "IJNANO_OUTPUT_PROTOCOLS_QUALIFIED_AND_CHARACTERIZED": "PENDING",

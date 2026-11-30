@@ -24,6 +24,14 @@ EAE authorization.
 | 2.2 | Trusted final-answer parser implementation + witness tests | §16 | DONE 2026-11-30 (AUTH-0) | `benchmarks/ij_nano/n14a/final_answer_parser.py` + 16 witnesses |
 | 3.0 | Adaptive cognitive budget controller module | §20–22 | DONE 2026-11-30 (AUTH-0) | `src/nanoagent/core/cognitive_budget.py` + `tests/ij_nano/test_14a_adaptive_budget.py` 10/10; input contract structurally enforced (slots), freeze-before-transfer encoded; table UNTRAINED — tuning on P3/P4 dev evidence |
 | 2.1 | Physical platform verification (GPU, driver, Vulkan, binary identity, GPU lease) | §7 | PLANNED | `evidence/IJNANO/14A/platform_verification.json` |
+| 4.0 | R-0 execution order committed verbatim; mission state/ledgers reconciled at 87c3057/f0328a5 | R0-order §1 | DONE 2026-11-30 | `docs/IJNANO_14A_R0_MISSION_ORDER.md` sha256 ae7d0431…; MISSION_STATE `r0_reconciliation` |
+| 4.1 | Consume actual R-0 release (checksum 452cf6b3, roster digest 0ad89739, pin 1bff10d, registry gen 6) | R0-order §1 | DONE 2026-11-30 | MISSION_STATE `r0_authorization`; disposition ladder recorded (A=yes, B..E=no) |
+| 4.2 | Source-level audit: reproduce or refute R0-D01..D07 at 87c3057 | R0-order §3 | DONE 2026-11-30 | MISSION_STATE `runner_integrity_audit` (D01-D06 CONFIRMED, D07 PARTIAL); CPU red tests next |
+| 4.3 | CPU red-to-green repairs D01..D07 + negative controls | R0-order §4–10 | IN_PROGRESS | `tests/ij_nano/test_n14a_r0_runner_integrity.py` |
+| 4.4 | Runner integrity acceptance gate + report | R0-order §11 | PLANNED | `reports/IJNANO_14A_R0_RUNNER_INTEGRITY_CLOSURE.md`, `evidence/IJNANO/14A/R0_RUNNER_INTEGRITY/`, gate `IJNANO_14A_R0_RUNNER_INTEGRITY_GO` |
+| 4.5 | Freeze + publish R-1/R-2/R-3 + factorial rosters (independent parts) | R0-order §19–20 | PLANNED | deterministic generation + digests; IJEVAL can qualify without waiting |
+| 4.6 | Physical preflight + GPU lease + exact 48-slot R-0 execution | R0-order §12–13 | PLANNED (BLOCKED on 4.4) | dispatch ledger ≤48 physical attempts |
+| 4.7 | R-0 evidence package + independent behavior acceptance request | R0-order §17–18 | PLANNED | passports, manifest, dispatch ledger; PR #13 + Issue #10 notice | |
 | 2.2 | EAE qualification request for 14A scopes (thinking/budget/schema/grammar/compact-action/reference/adaptive/repeat/Runtime) | §8 | PLANNED | `docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md` + PR #13 comment |
 | 3.x | P3 reasoning-budget ladder: policy enforcement verification, roster, execution, Pareto | §9–11 | PLANNED (BLOCKED on EAE scope) | `IJNANO_REASONING_BUDGET_CHARACTERIZED` |
 | 4.x | P4 generation-budget ladder: difficult-task panel, execution, outcome-transition matrices | §12–14 | PLANNED (BLOCKED on EAE scope) | `IJNANO_GENERATION_BUDGET_CAUSAL_EFFECT_CHARACTERIZED` |
