@@ -83,8 +83,8 @@ def inspect_pair(initial, repeat, payload, controlled):
                     if not math.isfinite(struct.unpack("<e", value)[0]):
                         nonfinite[f"{name}_{bucket}"] += 1
                 if key in fully_masked:
-                    for key in ("kv", role):
-                        variant = controlled[key]
+                    for variant_key in ("kv", role):
+                        variant = controlled[variant_key]
                         variant[aa:aa + 2] = variant[bb:bb + 2] = b"\0\0"
             if row_changed:
                 differing_rows.append(key)
