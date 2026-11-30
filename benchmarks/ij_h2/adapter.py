@@ -164,6 +164,8 @@ class ProcAdapter:
             json.dumps({"final_answer": res.final_answer}, ensure_ascii=False, default=str),
             encoding="utf-8",
         )
+        # public, score-blind trajectory (H2-D02): no evaluator verdict in
+        # any file the context compiler may copy into improver evidence
         (run_dir / "trajectory.md").write_text(
             solver.transcript_markdown(world, res), encoding="utf-8"
         )
@@ -171,9 +173,13 @@ class ProcAdapter:
             json.dumps(solver.metrics_dict(res), ensure_ascii=False, default=str),
             encoding="utf-8",
         )
+        # private evaluation evidence stays in the private store only
         (self._verdicts / f"{run_id.replace('/', '__')}.json").write_text(
             json.dumps({"verdict": res.verdict, "checks": res.checks}, ensure_ascii=False),
             encoding="utf-8",
+        )
+        (self._verdicts / f"{run_id.replace('/', '__')}.trajectory_private.md").write_text(
+            solver.private_transcript_markdown(world, res), encoding="utf-8"
         )
         return run_dir
 

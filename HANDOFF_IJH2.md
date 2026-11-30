@@ -25,3 +25,7 @@ Where IJ-H2-1.0 stands and how to resume.
 - Never reuse IJ-NANO R-0 authorization for Harness².
 - Never let shell pipelines mask nonzero failures (no `|` masking on gates).
 - Never count soak repeats as independent business observations; never treat rollouts as independent tasks.
+
+## IJ-H2-1.1 H00 closure (2026-12-01)
+
+All five evidence-integrity defects H2-D01..D05 CONFIRMED, repaired red-to-green, and reconciled in `reports/IJH2_11_EVIDENCE_INTEGRITY_RECONCILIATION.md` (machine-readable: `evidence/IJH2/11/`). Gate `IJH2_11_EXECUTION_INTEGRITY_GO` granted conditionally: software/CPU work may proceed; any NEW formal physical scope needs the independent IJEVAL disposition of the quarantined out-of-scope zh evidence (BLOCKER-IJH2-1.1-A01) and an independently reviewed release (BLOCKER-IJH2-1.1-A02) — the E01-1.0 authorization is not reusable for E02+. New enforcement surfaces: `benchmarks/ij_h2/roster_enforcement.py` (released-roster slot binding + durable cross-process journal), rewritten `benchmarks/ij_h2/improver_channel.py` (read-only selector/experience, ok-semantics, ambiguity rejection, raw telemetry), score-blind `solver.transcript_markdown` default, runner consuming released slots only with in-run canary/breaker. Tests: `tests/ij_h2/test_execution_integrity.py` (28) + `test_worlds.py` (12). The historical final report is preserved; corrections are versioned (H2-D05 §6).

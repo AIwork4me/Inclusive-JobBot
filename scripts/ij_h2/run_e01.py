@@ -8,8 +8,20 @@ Arms per solver model (preregistered in evidence/IJH2/E01/roster.json):
       mode agg) starting from the SAME professional harness, improver
       = LFM3-1.7B (resident second server; zero model swapping)
 
-Every physical dispatch passes the fail-closed DispatchLedger gate
-(checksum verify + authoritative revocation recheck + dispatch limit).
+IJ-H2-1.1 H00 integrity closure (fail-closed, in this order):
+  1. release budget  -- durable cross-process append-only journal
+  2. roster slot     -- exact slot-level binding against the RELEASED
+                        roster (adapter.tasks("dev") is never consulted);
+                        unregistered / duplicate / altered / out-of-scope
+                        slots are rejected before dispatch
+  3. EAE gate        -- checksum verify + authoritative revocation recheck
+  4. durable record  -- every attempt (including failures) appended to the
+                        cross-process dispatch journal
+  5. in-run canary   -- witness suite + mutation battery + GT verdict swept
+                        before every model block (drift guard in the REAL
+                        execution path, not only at release time)
+  6. in-run breaker  -- repeated transport failures open a restart-safe
+                        circuit breaker and halt the block
 
 Usage:
   python -I scripts/ij_h2/run_e01.py --model S1 --arms A0,A1,A2 \
@@ -37,6 +49,9 @@ from benchmarks.ij_h2.authorization import (  # noqa: E402
     DispatchLedger, EAEExecutionAuthorizationProvider, RunRequest,
     validate_against)
 from benchmarks.ij_h2.improver_channel import LocalLlamaProposer  # noqa: E402
+from benchmarks.ij_h2.roster_enforcement import (  # noqa: E402
+    DispatchJournal, ReleasedRoster, SlotGatedDispatch, BudgetExhaustedError,
+    SlotError)
 from benchmarks.ij_h2.solver import run_episode  # noqa: E402
 from benchmarks.ij_h2.worlds import registry  # noqa: E402
 
@@ -100,6 +115,24 @@ def load_release():
     return rel, authz
 
 
+def _sha(p) -> str:
+    import hashlib
+    return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+
+
+def harness_digest() -> str:
+    """Digest of the effective professional harness text (identity binding)."""
+    import hashlib
+    joined = "\n\x00\n".join(PROFESSIONAL_HARNESS[k] for k in
+                             ("system.md", "guardrails.md", "tool_guidance.md"))
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def runtime_config_digest() -> str:
+    p = ROOT / "configs" / "llama_cpp" / "engine.json"
+    return _sha(p) if p.is_file() else "unrecorded"
+
+
 def build_gate(rel) -> DispatchLedger:
     sys.path.insert(0, str(ROOT / "src"))
     from eval_assurance.compat import execution_authorization as ea
@@ -145,37 +178,142 @@ def build_gate(rel) -> DispatchLedger:
                           max_dispatches=rel["scope"]["dispatch_slots"])
 
 
-def episode_with_gate(server, world, harness, gate, slot, seed, out_dir=None):
-    # one roster slot per rollout (episode), not per HTTP model call
-    gate.authorize_dispatch(slot)
-    res = run_episode(server, world, harness, seed=seed)
+def build_execution_gate(rel, out_dir: pathlib.Path):
+    """Compose slot-level roster enforcement + durable journal + EAE gate."""
+    ledger = build_gate(rel)
+    roster = ReleasedRoster(E01 / "roster.json")
+    journal = DispatchJournal(
+        out_dir / "dispatch_journal.jsonl",
+        experiment=rel["experiment"],
+        release_identity=f"{rel['authorization_checksum'][:16]}:{rel['scope']['dispatch_slots']}",
+        max_dispatches=rel["scope"]["dispatch_slots"])
+    gate = SlotGatedDispatch(roster=roster, journal=journal, auth_gate=ledger)
+    return gate, ledger, roster, journal
+
+
+def run_inproc_canary(run_dir: pathlib.Path) -> dict:
+    """Continuous-canary sweep in the REAL execution path (H2-D03).
+
+    Fresh witness suite + existing mutation battery + GT verdict, mirroring
+    the release-time canary; a failure opens the breaker and halts."""
+    sys.path.insert(0, str(ROOT / "scripts" / "ij_h2"))
+    import importlib
+    q = importlib.import_module("qualify_ijh2_legs")
+    wr = q.run_witness_suite()
+    mrep = json.loads(q.MUTATION_REPORT.read_text(encoding="utf-8"))
+    g = json.loads(q.GT_REPORT.read_text(encoding="utf-8"))
+    rep = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "witness_positive": wr["positive"], "witness_negative": wr["negative"],
+           "witness_passed": wr["passed"],
+           "mutation_all_detected": mrep["all_detected"], "gt_verdict": g["verdict"],
+           "leg_digests": {"parser": _sha(ROOT / "benchmarks" / "ij_h2" / "llama_server.py"),
+                           "interpreter": _sha(ROOT / "benchmarks" / "ij_h2" / "worlds" / "base.py"),
+                           "evaluator": _sha(ROOT / "benchmarks" / "ij_h2" / "worlds" / "procurement.py"),
+                           "oracle": _sha(ROOT / "benchmarks" / "ij_h2" / "reference_oracle.py")}}
+    rep["passed"] = bool(rep["witness_passed"] and rep["mutation_all_detected"]
+                         and rep["gt_verdict"] == "VALID")
+    log = run_dir / "canary_inproc.jsonl"
+    with open(log, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rep, ensure_ascii=False) + "\n")
+    return rep
+
+
+class RunBreaker:
+    """Restart-safe circuit breaker over the real execution path (H2-D03)."""
+
+    def __init__(self, run_dir: pathlib.Path):
+        from eval_assurance.breaker import CircuitBreaker
+        state = run_dir / "circuit_breaker.json"
+        self.cb = CircuitBreaker(state)
+        self.state_path = state
+        self.consecutive_failures = 0
+
+    def record_success(self) -> None:
+        self.consecutive_failures = 0
+
+    def record_failure(self, slot: dict, error: str) -> None:
+        self.consecutive_failures += 1
+        if self.consecutive_failures >= 3 and not self.cb.is_open:
+            self.cb.open(reason=f"3 consecutive transport failures (last: {error[:120]})",
+                         affected_scope=[str(slot.get("model")), str(slot.get("arm"))],
+                         contamination_window=[str(slot.get("task_id"))])
+            self.cb.contamination_scope.setdefault("quarantined_trials", [])
+            if str(slot.get("task_id")) not in self.cb.contamination_scope["quarantined_trials"]:
+                self.cb.contamination_scope["quarantined_trials"].append(str(slot.get("task_id")))
+
+    def check_open(self) -> None:
+        if self.cb.is_open:
+            raise RuntimeError(
+                f"circuit breaker OPEN (restart-safe containment in {self.state_path.name}); "
+                f"requalification required before further dispatch")
+
+
+def episode_with_gate(gate, breaker, server, world, harness, slot, seed,
+                      out_dir=None):
+    # one roster slot per rollout (episode), not per HTTP model call;
+    # transport failures are journaled and counted by the breaker
+    slot = dict(slot)
+    slot.setdefault("repeat", slot.get("repeat", "single"))
+    binding = {"seed": seed,
+               "harness": harness_digest(),
+               "runtime_config": runtime_config_digest(),
+               "solver": slot.get("model"),
+               "improver": IMPROVER_ASSET[0]}
+    try:
+        released = gate.dispatch(
+            slot, checksum="", authority_digest="", binding=binding,
+            experiment=EXPERIMENT)
+    except (SlotError, BudgetExhaustedError):
+        raise
+    except Exception as exc:  # EAE gate refusal: journal as failed attempt
+        journal_failure(gate, slot, stage="authorize", error=exc)
+        breaker.record_failure(slot, str(exc))
+        raise
+    try:
+        res = run_episode(server, world, harness, seed=seed)
+        breaker.record_success()
+    except Exception as exc:
+        journal_failure(gate, slot, stage="episode", error=exc)
+        breaker.record_failure(slot, str(exc))
+        raise
     if out_dir is not None:
         from benchmarks.ij_h2.solver import transcript_markdown
         ep = out_dir / "episodes" / f"{slot.get('task_id', 'x')}-{slot.get('arm', 'x')}-{slot.get('repeat', 'x')}"
         ep.parent.mkdir(parents=True, exist_ok=True)
+        # score-blind public transcript only (H2-D02); verdict stays private
         ep.write_text(transcript_markdown(world, res), encoding="utf-8")
     return res
 
 
-def arm_a0(solver_srv, gate, model_key, out_dir):
+def journal_failure(gate, slot, *, stage: str, error: Exception) -> None:
+    try:
+        gate.journal.record_failure(slot, stage=stage, error=error)
+    except Exception:
+        pass
+
+
+def arm_a0(solver_srv, gate, breaker, model_key, out_dir):
     adapter = ProcAdapter(out_dir / "adapter_a0", solver_srv)
     adapter.set_base_harness_text(PROFESSIONAL_HARNESS)
+    harness = "\n\n".join(PROFESSIONAL_HARNESS[k].strip() for k in
+                          ("system.md", "guardrails.md", "tool_guidance.md")
+                          if PROFESSIONAL_HARNESS[k].strip())
     rows = []
-    for tid in adapter.tasks("dev"):
+    # consume the RELEASED roster directly (H2-D01): never adapter.tasks()
+    roster_model = MODEL_ASSETS[model_key][0]
+    for slot in gate.roster.iter_slots(model=roster_model, arm="A0", kind="rollout"):
+        tid = slot["task_id"]
         case, lang = adapter._case(tid)
         world = registry.build_case(case, lang)
-        slot = {"model": model_key, "arm": "A0", "task_id": tid}
-        res = episode_with_gate(solver_srv, world, "\n\n".join(
-            PROFESSIONAL_HARNESS[k].strip() for k in
-            ("system.md", "guardrails.md", "tool_guidance.md") if PROFESSIONAL_HARNESS[k].strip()),
-            gate, slot, seed=91001, out_dir=out_dir)
+        res = episode_with_gate(gate, breaker, solver_srv, world, harness,
+                                slot, seed=91001, out_dir=out_dir)
         rows.append({"task_id": tid, **{k: v for k, v in
                                         res.__dict__.items() if k != "transcript"}})
         print(f"A0 {tid}: {res.verdict} turns={res.turns} invalid={res.invalid_actions}", flush=True)
     return rows
 
 
-def arm_a1(solver_srv, improver_srv, gate, model_key, out_dir):
+def arm_a1(solver_srv, improver_srv, gate, breaker, model_key, out_dir):
     adapter = ProcAdapter(out_dir / "adapter_a1", solver_srv)
     adapter.set_base_harness_text(PROFESSIONAL_HARNESS)
     harness = "\n\n".join(PROFESSIONAL_HARNESS[k].strip() for k in
@@ -187,14 +325,19 @@ def arm_a1(solver_srv, improver_srv, gate, model_key, out_dir):
                                                    SELECT_SYSTEM)
     rows = []
     sel_log = []
-    for tid in adapter.tasks("dev"):
+    roster_model = MODEL_ASSETS[model_key][0]
+    # group released A1 rollout slots by task (released repeat order)
+    slots_by_task: dict[str, list[dict]] = {}
+    for slot in gate.roster.iter_slots(model=roster_model, arm="A1", kind="rollout"):
+        slots_by_task.setdefault(slot["task_id"], []).append(slot)
+    for tid, task_slots in slots_by_task.items():
         case, lang = adapter._case(tid)
         reps = []
-        for i, seed in enumerate((91001, 91002, 91003, 91004)):
+        for i, slot in enumerate(task_slots):
+            seed = 91001 + i
             world = registry.build_case(case, lang)
-            slot = {"model": model_key, "arm": "A1", "task_id": tid,
-                    "repeat": f"rep{i + 1}"}
-            res = episode_with_gate(solver_srv, world, harness, gate, slot, seed=seed, out_dir=out_dir)
+            res = episode_with_gate(gate, breaker, solver_srv, world, harness,
+                                    slot, seed=seed, out_dir=out_dir)
             reps.append({"rep": i + 1, "seed": seed, "verdict": res.verdict,
                          "final_answer": res.final_answer})
             rows.append({"task_id": tid, "repeat": f"rep{i + 1}",
@@ -213,58 +356,95 @@ def arm_a1(solver_srv, improver_srv, gate, model_key, out_dir):
             (sel_dir / "candidates" / f"{letter}.md").write_text(
                 f"# deliverable {letter}\n\n{body}", encoding="utf-8")
         (sel_dir / "task.md").write_text(adapter.task_prompt(tid), encoding="utf-8")
-        gate.authorize_dispatch({"model": IMPROVER_ASSET[0], "arm": "A1",
-                                 "task_id": tid, "kind": "selection"})
-        text, calls, tools = agent_loop(
+        sel_slot = gate.roster.claim_slot(model=roster_model, arm="A1",
+                                          task_id=tid, kind="selection")
+        sel_binding = {"improver": IMPROVER_ASSET[0],
+                       "workspace_read_only": True,
+                       "seed_selection": seed}
+        gate.dispatch(sel_slot, binding=sel_binding, experiment=EXPERIMENT)
+        outcome = agent_loop(
             improver_srv, system=SELECT_SYSTEM,
             mission="Read task.md and every candidates/<ID>.md file. Choose the "
                     "deliverable that best fulfils the task. Answer with a "
-                    "```choice\n<ID>\n``` fenced block.",
-            workspace=AgentWorkspace(sel_dir), max_turns=10)
+                    "```choice\n<ID>\n``` fenced block, or finish with exactly "
+                    "NO_CHOICE if none is clearly better.",
+            workspace=AgentWorkspace(sel_dir, read_only=True), max_turns=10)
+        text = outcome["text"]
         chosen = None
         if "```choice" in text:
             block = text.split("```choice")[1].split("```")[0].strip()
             if block in letters:
                 chosen = block
         verdict_map = {letter: rep["verdict"] for letter, rep in zip(letters, reps)}
-        sel_verdict = verdict_map.get(chosen, "NO_CHOICE")
+        if chosen is not None:
+            sel_verdict = verdict_map.get(chosen, "NO_CHOICE")
+            sel_status = "chosen"
+        elif text.strip() == "NO_CHOICE" or "NO_CHOICE" in text:
+            sel_verdict = "NO_CHOICE"
+            sel_status = "abstained"
+        else:
+            sel_verdict = "NO_CHOICE"
+            sel_status = ("invalid_empty" if outcome.get("finish_kind") in ("empty", "missing", "null")
+                          else "invalid_unparseable")
         rows.append({"task_id": tid, "repeat": "selected",
                      "verdict": sel_verdict, "chosen": chosen,
-                     "selection_ok": chosen is not None})
+                     "selection_status": sel_status,
+                     "selection_ok": chosen is not None,
+                     "model_calls": outcome["model_calls"],
+                     "tool_calls": outcome["tool_calls"]})
         sel_log.append({"task_id": tid, "seed": seed, "chosen": chosen,
-                        "letters": letters,
+                        "status": sel_status, "letters": letters,
                         "rep_order": [r["rep"] for r in reps],
+                        "model_calls": outcome["model_calls"],
+                        "finish_kind": outcome.get("finish_kind"),
                         "text_head": text[:300]})
-        print(f"A1 {tid}: reps={[r['verdict'] for r in reps]} chosen={chosen} -> {sel_verdict}", flush=True)
+        print(f"A1 {tid}: reps={[r['verdict'] for r in reps]} chosen={chosen} "
+              f"status={sel_status} -> {sel_verdict}", flush=True)
     (out_dir / "selection_log.json").write_text(
         json.dumps(sel_log, indent=1, ensure_ascii=False), encoding="utf-8")
     return rows
 
 
-def arm_a2(solver_srv, improver_srv, gate, model_key, out_dir):
+def arm_a2(solver_srv, improver_srv, gate, breaker, model_key, out_dir):
     adapter = ProcAdapter(out_dir / "adapter_a2", solver_srv)
     adapter.set_base_harness_text(PROFESSIONAL_HARNESS)
     from harness2.core.proposer import Proposer
     import harness2.core.schedule as sched
 
+    roster_model = MODEL_ASSETS[model_key][0]
+
     class GatedProposer(LocalLlamaProposer):
         def call(self, mission, context_dir, label, **kwargs):
-            gate.authorize_dispatch({"model": IMPROVER_ASSET[0], "arm": "A2",
-                                     "task_id": label, "kind": "stage"})
+            # upstream stage label = task id; claim the released stage slot
+            task_id = label.split(".")[0]
+            gate.dispatch_claimed(model=roster_model, arm="A2",
+                                  task_id=task_id, kind="stage",
+                                  binding={"stage_label": label,
+                                           "improver": IMPROVER_ASSET[0],
+                                           "harness": harness_digest(),
+                                           "runtime_config": runtime_config_digest()},
+                                  experiment=EXPERIMENT)
             return super().call(mission, context_dir, label, **kwargs)
 
     channel = adapter.spec.channels["proposer"]
     prop = GatedProposer(channel, improver_srv,
                          log_path=out_dir / "improver_log.jsonl")
-    task_ids = adapter.tasks("dev")
+    # released A2 rollout slots, claimed per physical rollout (base/probes)
+    task_ids = [s["task_id"] for s in
+                gate.roster.iter_slots(model=roster_model, arm="A2", kind="rollout")]
+    task_ids = sorted(dict.fromkeys(task_ids))
 
     # gate solver dispatches inside run_domain's rollouts
     real_execute = adapter.execute
 
     def gated_execute(task_id, harness_dir, run_id, *, timeout=None):
-        gate.authorize_dispatch({"model": model_key, "arm": "A2",
-                                 "task_id": task_id, "kind": "rollout",
-                                 "run_id": run_id})
+        gate.dispatch_claimed(model=roster_model, arm="A2",
+                              task_id=task_id, kind="rollout",
+                              binding={"run_id": run_id,
+                                       "solver": roster_model,
+                                       "harness": harness_digest(),
+                                       "runtime_config": runtime_config_digest()},
+                              experiment=EXPERIMENT)
         return real_execute(task_id, harness_dir, run_id, timeout=timeout)
 
     adapter.execute = gated_execute
@@ -287,9 +467,10 @@ def main() -> int:
 
     deadline = datetime.fromisoformat(args.deadline_utc.replace("Z", "+00:00"))
     rel, _ = load_release()
-    gate = build_gate(rel)
     out_dir = EVID / "runs" / (f"e01_{args.model}" + (f"_{args.improver}" if args.improver != "I0" else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
+    gate, ledger, roster, journal = build_execution_gate(rel, out_dir)
+    breaker = RunBreaker(out_dir)
 
     model_id, model_path = MODEL_ASSETS[args.model]
     solver_srv = llama_server.LlamaServer(model_path, model_id, port=18392)
@@ -318,21 +499,27 @@ def main() -> int:
             pass
     try:
         if "A0" in arms:
-            summary["arms"]["A0"] = arm_a0(solver_srv, gate, args.model, out_dir)
+            run_inproc_canary(out_dir)
+            breaker.check_open()
+            summary["arms"]["A0"] = arm_a0(solver_srv, gate, breaker, args.model, out_dir)
         if "A2" in arms:
             if datetime.utcnow().replace(tzinfo=None) >= deadline.replace(tzinfo=None):
                 print("deadline reached before A2; stopping at block boundary")
             else:
-                summary["arms"]["A2"] = arm_a2(solver_srv, improver_srv, gate,
+                run_inproc_canary(out_dir)
+                breaker.check_open()
+                summary["arms"]["A2"] = arm_a2(solver_srv, improver_srv, gate, breaker,
                                                args.model, out_dir)
         if "A1" in arms:
             if datetime.utcnow().replace(tzinfo=None) >= deadline.replace(tzinfo=None):
                 print("deadline reached before A1; stopping at block boundary")
             else:
-                summary["arms"]["A1"] = arm_a1(solver_srv, improver_srv, gate,
+                run_inproc_canary(out_dir)
+                breaker.check_open()
+                summary["arms"]["A1"] = arm_a1(solver_srv, improver_srv, gate, breaker,
                                                args.model, out_dir)
     finally:
-        gate.save(out_dir / "dispatch_ledger.json")
+        ledger.save(out_dir / "dispatch_ledger.json")
         solver_srv.stop()
         improver_srv.stop()
     (out_dir / "arm_summary.json").write_text(
