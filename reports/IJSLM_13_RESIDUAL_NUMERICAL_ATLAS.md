@@ -19,3 +19,5 @@ The archived atlas is ready. Full quantitative detail for historical failures re
 
 - [All pair rows](../evidence/IJSLM/13/atlas-pairs.jsonl)
 - [Counts, exact R0/R1-strict joins and run pins](../evidence/IJSLM/13/atlas-summary.json)
+
+The subsequent targeted replay recovered 16 historical arrays by exact digest. See the [Off-mode analysis](IJSLM_13_OFF_MODE_RESIDUAL_ANALYSIS.md) for their individual deltas and remaining coverage.

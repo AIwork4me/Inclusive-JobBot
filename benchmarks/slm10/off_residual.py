@@ -63,7 +63,7 @@ def main():
         args.r1_engine = args.assets / ".scratch/ijslm-12-routing-strict-engine"
         args.r1_manifest = closure.ROOT / "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-manifest.json"
     closure.run(args, diagnostic={
-        "weights": spec["weights"], "capture": lambda client: capture(client, roster, historical),
+        "weights": spec["weights"], "capture": lambda client, _folder, _trace: capture(client, roster, historical),
         "proof_limit": spec["telemetry_probe_limit_per_gpu_process"], "roster_sha256": closure.digest(ROSTER_FILE), "capture_runner_sha256": closure.digest(Path(__file__)),
         "mission_order_sha256": closure.digest(ORDER),
     })

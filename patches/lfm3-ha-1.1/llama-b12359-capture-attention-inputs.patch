@@ -1,0 +1,79 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -45,6 +45,63 @@
+ #endif
+
+ constexpr int HTTP_POLLING_SECONDS = 1;
++
++
++static bool ijslm13_attention_inputs(const ggml_tensor * node, const char * trace) {
++    const std::string prefix(trace);
++    std::ofstream bytes(prefix + ".inputs.bin", std::ios::binary | std::ios::app | std::ios::ate);
++    std::ofstream index(prefix + ".inputs.jsonl", std::ios::app);
++    if (!bytes || !index) {
++        return false;
++    }
++
++    json sources = json::array();
++    for (size_t arg = 0; arg < 5; ++arg) {
++        const ggml_tensor * input = node->src[arg];
++        if (input == nullptr) {
++            sources.push_back(nullptr);
++            continue;
++        }
++        const ggml_tensor * owner = input->view_src != nullptr ? input->view_src : input;
++        const size_t size = ggml_nbytes(input);
++        if (size == 0 || size > 64 * 1024 * 1024 || owner->buffer == nullptr) {
++            return false;
++        }
++        const auto offset = static_cast<int64_t>(bytes.tellp());
++        if (offset < 0) {
++            return false;
++        }
++        std::vector<char> data(size);
++        ggml_backend_tensor_get(input, data.data(), 0, data.size());
++        bytes.write(data.data(), static_cast<std::streamsize>(data.size()));
++
++        sources.push_back({
++            {"tensor", input->name}, {"operation", ggml_op_name(input->op)},
++            {"dtype", ggml_type_name(input->type)}, {"buffer_class", ggml_backend_buffer_name(owner->buffer)},
++            {"shape", std::vector<int64_t>{input->ne[0], input->ne[1], input->ne[2], input->ne[3]}},
++            {"byte_strides", std::vector<size_t>{input->nb[0], input->nb[1], input->nb[2], input->nb[3]}},
++            {"view_offset", input->view_offs}, {"owner_tensor", owner->name},
++            {"owner_shape", std::vector<int64_t>{owner->ne[0], owner->ne[1], owner->ne[2], owner->ne[3]}},
++            {"owner_byte_strides", std::vector<size_t>{owner->nb[0], owner->nb[1], owner->nb[2], owner->nb[3]}},
++            {"capture_offset", offset}, {"byte_count", size},
++        });
++    }
++    bytes.flush();
++    if (!bytes) {
++        return false;
++    }
++    json parameters = json::array();
++    for (int32_t value : node->op_params) {
++        parameters.push_back(value);
++    }
++    index << json({
++        {"tensor", node->name}, {"shape", std::vector<int64_t>{node->ne[0], node->ne[1], node->ne[2], node->ne[3]}},
++        {"read_boundary", "scheduler-post-sync"}, {"operator_parameter_words", parameters},
++        {"sources", sources},
++    }).dump_safe() << '\n';
++    index.flush();
++    return static_cast<bool>(index);
++}
+
+ static bool ijslm_shortconv_eval(ggml_tensor * tensor, bool ask, void * user_data) {
+     const std::string_view name(tensor->name);
+@@ -60,6 +117,12 @@
+         tensor->type == GGML_TYPE_F32 && ggml_nbytes(tensor) > 0;
+     if (ask) {
+         return selected;
++    }
++
++    if (tensor->op == GGML_OP_FLASH_ATTN_EXT && name == "node_104" &&
++        (tensor->ne[2] == 13 || tensor->ne[2] == 333) && getenv("IJSLM13_CAPTURE_ATTENTION_INPUTS") != nullptr &&
++        !ijslm13_attention_inputs(tensor, static_cast<const char *>(user_data))) {
++        return false;
+     }
+
+     std::vector<uint8_t> data(ggml_nbytes(tensor));

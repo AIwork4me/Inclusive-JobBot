@@ -445,3 +445,7 @@ fixed are listed in `DECISIONS.md` D-009.
 | M8 | DX-M2 migration readiness | not started | NOT_RUN | - |
 | M9 | Open-source engineering and GitHub publication | not started | NOT_RUN | - |
 | M10 | Optional model optimisation research | not started | NOT_RUN | - |
+
+## IJ-SLM-1.3 runtime research
+
+See the [mission ledger](TASK_LEDGER_IJSLM_13.md) for the archived atlas, targeted Radeon witnesses and independent admission gates.

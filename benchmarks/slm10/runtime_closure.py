@@ -304,6 +304,10 @@ def run(args, diagnostic=None):
     all_controls = set().union(*(set(value) for value in SHORTCONV_MODES.values()))
     if (all_controls | {TENSOR_TRACE}) & os.environ.keys():
         raise ValueError("unset inherited ShortConv interventions before choosing an explicit arm")
+    input_patch = diagnostic.get("attention_input_patch") if diagnostic else None
+    input_env = "IJSLM13_CAPTURE_ATTENTION_INPUTS"
+    if input_env in os.environ:
+        raise ValueError("Unset the inherited attention input observer before dispatch")
     instrumented = False
     if args.r1_manifest:
         candidate = read(args.r1_manifest)
@@ -323,9 +327,13 @@ def run(args, diagnostic=None):
         attention_patch = candidate.get("attention_observer_patch_sha256")
         if attention_patch and (not trace_patch or digest(ATTENTION_PATCH) != attention_patch):
             raise ValueError("attention observer patch digest differs")
+        if input_patch != candidate.get("attention_input_patch_sha256") or (input_patch and not attention_patch):
+            raise ValueError("Attention input observer requires its exact patch and prior observer")
         instrumented = bool(trace_patch)
         runtime_name = "R1-strict-trace" if instrumented else ("R1-strict" if strict else "R1")
         binary, joint_pin = engine / "llama-server.exe", pin | {"binary_sha256": files}
+    if input_patch and not instrumented:
+        raise ValueError("Attention input capture requires an instrumented binary")
     cohort = development_cases() if args.mode == "agent-pilot" else None
     roster = repeat_roster() if args.mode == "repeat-panel" and diagnostic is None else None
     run_id = ("ijslm-13-" if diagnostic else "ijslm-12-") + uuid4().hex
@@ -347,6 +355,8 @@ def run(args, diagnostic=None):
     if diagnostic:
         report.update({key: diagnostic[key] for key in ("capture_runner_sha256", "mission_order_sha256")})
         report["dataset_sha256"] = diagnostic["roster_sha256"]
+        if input_patch:
+            report["attention_input_patch_sha256"] = input_patch
     if args.mode == "cpu-shortconv":
         cpu_reference(args, binary, model, handoff, report, diagnostic)
         return
@@ -369,17 +379,19 @@ def run(args, diagnostic=None):
         if tensor_trace:
             tensor_trace.touch()
             child_env = runtime_overrides | {TENSOR_TRACE: str(tensor_trace.resolve())}
+            if input_patch:
+                child_env[input_env] = "1"
         if cohort:
             flags = SDK_FLAGS
-        if report["flash_attention"] == "off":
-            flags += ("--flash-attn", "off")
+        if diagnostic or report["flash_attention"] == "off":
+            flags += ("--flash-attn", report["flash_attention"])
         with (patch.dict(os.environ, child_env),
               ha.server(binary, model, lora, args.port, folder, joint_pin, run_id + "-" + name,
                         handoff, launch_flags=flags, trace_path=native_trace,
                         sampler_seconds=600 if cohort or roster else 90) as (client, launch)):
             modules = get_loaded_modules(launch["pid"], binary.parent, joint_pin["binary_sha256"])
             if diagnostic:
-                observed = diagnostic["capture"](client)
+                observed = diagnostic["capture"](client, folder, tensor_trace)
             elif args.mode == "routing":
                 observed = route_matrix(client, strict_extensions=args.extended_routing)
             elif args.mode == "shortconv":
@@ -455,7 +467,7 @@ def cpu_reference(args, binary, model, handoff, report, diagnostic=None):
                     or Path(props["model_path"]).resolve() != model
                     or not offload or int(offload[-1][0]) != 0):
                 raise ValueError("CPU reference did not prove listener identity and zero offload")
-            observed = diagnostic["capture"](client) if diagnostic else shortconv(client, args.output, None, short_only=True)
+            observed = diagnostic["capture"](client, args.output, None) if diagnostic else shortconv(client, args.output, None, short_only=True)
         report["arms"]["Original"] = {"backend": "CPU", "physical_gpu": "NOT_RUN",
                                      "layers_offloaded": 0, "lease": lease, "pid": process.pid,
                                      "server_log_sha256": digest(log), "observed": observed}
