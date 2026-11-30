@@ -12,11 +12,21 @@ S1 (C4 one-hour engineering) was additionally requested standalone on 2026-11-30
 (PR #13 comment 7280581858). All dispatches remain blocked until IJEVAL releases a scope and
 the live authority certificate verifies.
 
-While waiting for IJEVAL: finish P0.2 Runner integrity (integrated CPU negative controls,
-actual Runner path — not mocked authorization objects), finish P0.3 candidate verification
-(effective environment inheritance, recomputed predicates from retained arrays), prepare the
-C4/C5 execution assets, and continue the nonblocking Vulkan source track without unauthorized
-GPU dispatch. Historical IJ-SLM-1.3 verdicts are immutable; the ordinary Off FAIL stands; the
+While waiting for IJEVAL: P0 is complete (gate + 11 controls, candidate identity verified with
+a 480/480 independent recomputation, gate
+`IJSLM14_RUNTIME_AND_EXECUTION_INTEGRITY_GO` = PASS with stated limits). The C4 engineering
+campaign runner is built and CPU-controlled but dispatches nothing: it refuses without a
+verifying release record. When IJEVAL releases a scope: reconcile the actual released record
+format to the gate (`benchmarks/slm10/eae_gate.py`, strict `eae.release/1` contract), then run
+`python -m benchmarks.slm10.c4_engineering execute --assets ASSET_ROOT
+--engine R1_STRICT_ENGINE_DIR --release RELEASE.json --runtime-manifest RUNTIME.json
+--weights-manifest WEIGHTS.json --ledger LEDGER.jsonl --revocation REVOCATION.json
+--output PRIVATE_RUN` from the worktree with the pinned Python and `PYTHONPATH=src;.`. The
+runner meters every provider request through the gate, captures boot-log coopmat evidence,
+samples health, runs numerical probes every 10 episodes, checks the unauthorized-execution
+canary per episode, and reports PARTIAL with actual workload time if ceilings are consumed
+before 3,600 s. Continue the nonblocking Vulkan source track without unauthorized GPU
+dispatch. Historical IJ-SLM-1.3 verdicts are immutable; the ordinary Off FAIL stands; the
 R1-strict Off scalar candidate remains DIAGNOSTIC_ONLY.
 
 Replay checks: `python scripts/tools/verify_ijslm13.py`,

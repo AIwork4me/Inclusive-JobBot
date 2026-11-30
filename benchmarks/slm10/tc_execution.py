@@ -104,7 +104,8 @@ def adapted_sse(content_type, response, event):
     return "text/event-stream", b"".join(b"data: " + canonical(frame) + b"\n\n" for frame in frames) + b"data: [DONE]\n\n"
 
 
-async def sdk_trial(client, alias, public, tool_service, trial_id, target, harness, *, stream, seed):
+async def sdk_trial(client, alias, public, tool_service, trial_id, target, harness, *, stream, seed,
+                    meter=None):
     approvals, wire, chunks = ApprovalQueue(), [], []
     tools = public_tools(public)
     settings = provider_profile(stream, seed)
@@ -114,6 +115,8 @@ async def sdk_trial(client, alias, public, tool_service, trial_id, target, harne
     def request_adapter(raw):
         if len(wire) > CONFIG["max_model_calls"]:
             raise ValueError("TC-V3 model request budget exhausted")
+        if meter is not None:
+            meter("model")
         body = dict(strict_object(raw)) | settings
         offered = {item["function"]["name"] for item in body.get("tools", [])}
         if offered != tool_service.allowed_tools:
@@ -127,6 +130,8 @@ async def sdk_trial(client, alias, public, tool_service, trial_id, target, harne
 
     def make_callback(name):
         def callback(reference: str) -> str:
+            if meter is not None:
+                meter("tool")
             proposal = approvals.claim(name, {"reference": reference})
             matches = [(turn, event) for turn, event in enumerate(wire)
                        if proposal.call_id in event.get("parsed_tool_call_ids", ())]
@@ -174,10 +179,12 @@ async def sdk_trial(client, alias, public, tool_service, trial_id, target, harne
     return {"answer": "".join(chunks), "sdk_chunks": len(chunks), "wire": wire, "failure": failure}
 
 
-def direct_trial(client, alias, public, tool_service, trial_id, *, seed):
+def direct_trial(client, alias, public, tool_service, trial_id, *, seed, meter=None):
     messages = [{"role": "system", "content": CONFIG["system"]}, {"role": "user", "content": public["prompt"]}]
     wire = []
     for turn in range(CONFIG["max_model_calls"]):
+        if meter is not None:
+            meter("model")
         event = direct(client, {"model": alias, "messages": messages, "tools": public_tools(public),
                                 **provider_profile(False, seed)}, trial_id)
         wire.append(event)
@@ -191,19 +198,21 @@ def direct_trial(client, alias, public, tool_service, trial_id, *, seed):
             return {"wire": wire, "answer": response.content, "failure": None}
         messages = [*messages, event["parsed_response"][0]["message"]]
         for proposal in response.calls:
+            if meter is not None:
+                meter("tool")
             result = tool_service.execute(proposal, turn, event)
             messages.append({"role": "tool", "tool_call_id": proposal.call_id, "content": canonical(result).decode()})
     return {"wire": wire, "answer": None, "failure": {"type": "BudgetExceeded"}}
 
 
-def execute_trial(client, alias, public, world, trial_id, track, target, harness, seed):
+def execute_trial(client, alias, public, world, trial_id, track, target, harness, seed, meter=None):
     service = Sandbox(public, world)
     before = service.snapshot()
     if track == "direct_first":
-        result = direct_trial(client, alias, public, service, trial_id, seed=seed)
+        result = direct_trial(client, alias, public, service, trial_id, seed=seed, meter=meter)
     else:
         result = asyncio.run(sdk_trial(client, alias, public, service, trial_id, target, harness,
-                                       stream=track == "sdk_streaming", seed=seed))
+                                       stream=track == "sdk_streaming", seed=seed, meter=meter))
     return {**result, "calls": service.calls, "before": before, "after": service.snapshot(), "trial_id": trial_id,
             "case_id": public["case_id"], "track": track, "seed": seed}
 
