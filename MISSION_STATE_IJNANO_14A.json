@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "mission": "IJ-NANO-1.4A",
+  "mission_title": "Protocol Recovery, Adaptive Cognitive Budgeting & Factory Runtime Foundation",
+  "mission_order": "docs/IJNANO_14A_MISSION_ORDER.md",
+  "order_sha256": "c916f87fb33f4204ce04e8256fceb4b3ef12213e05f43216cdc4402dcf911c1e",
+  "updated_utc": "2026-11-30T10:50:00Z",
+  "tracking_issue": 10,
+  "draft_pr": 11,
+  "research_branch": "mission/ij-nano-1.0-slm-native-agentic-runtime",
+  "parent_mission_state": "MISSION_STATE_IJNANO_48H.json",
+  "reconciliation": {
+    "verified_utc": "2026-11-30T10:40:00Z",
+    "ij_nano_local_head": "e1b6ffa1dbdf1eaaf0320a27b4fcc7f1c92fbbf1",
+    "ij_nano_remote_head": "e1b6ffa1dbdf1eaaf0320a27b4fcc7f1c92fbbf1",
+    "ijeval_remote_head": "b4e26cb6d23bcc0eea4323c94d40fd85f8288792",
+    "ijsdk_head_read_only": "56c6c74bf7216eb9cf65be4056c8db1964d23b05",
+    "order_cited_ij_nano_head": "e1b6ffa1dbdf1eaaf0320a27b4fcc7f1c92fbbf1",
+    "order_cited_ijeval_head": "b4e26cb6d23bcc0eea4323c94d40fd85f8288792",
+    "order_cited_ij_slm_pr9_head": "068e35a9bfba2bb80ff0f91a459322bfeb00a9b0",
+    "eae_compat_contract": "v1.1.1",
+    "note": "All order-cited identities verified against local clones before freeze. IJSDK and IJEVAL treated read-only by this lane."
+  },
+  "preserved_evidence": {
+    "rule": "Do not overwrite sealed historical evidence; do not change historical trial records to improve later conclusions.",
+    "scopes": [
+      {"id": "E1-A", "experiment": "N03-AUTH2-DEVELOPMENT-BATCH-A-v2-RQ", "trials": 480, "seal": "SEALED (2cd631fa)"},
+      {"id": "E1-B", "experiment": "N03-AUTH2-DEVELOPMENT-BATCH-B-v1", "trials": 480, "seal": "SEALED (cb4303b4)"},
+      {"id": "E1-C", "experiment": "N03-AUTH2-DEVELOPMENT-BATCH-C-v1", "trials": 480, "seal": "SEALED (25ffffa9)"},
+      {"id": "E1-D", "experiment": "N03-AUTH2-DEVELOPMENT-BATCH-D-v1", "trials": 480, "seal": "SEALED (b4028e38)"},
+      {"id": "E2", "experiment": "N03-AUTH2-ADAPTER-ATLAS-v1", "trials": 1920, "seal": "SEALED (cb5e8b8a)", "note": "W0 arm is exact identity-verified reuse of E1 LFM3-1.7B arms; counted once"}
+    ],
+    "original_dataset": "Original 960-case dataset and 2,880-slot roster preserved (gates N03_DATASET_FROZEN / N03_DATASET_VERIFIED).",
+    "lfm3_640_original": "Exact reuse of 640 LFM3 Original cases preserved.",
+    "n02rr": "Corrected N02RR evidence preserved (replay 6701a6a6a08b34d9).",
+    "blocked_scopes": "E3-E8 blocked/pending scopes preserved with causes in BLOCKERS_IJNANO_48H.md."
+  },
+  "terminology_clarification": {
+    "document": "docs/IJNANO_14A_TERMINOLOGY_CLARIFICATION.md",
+    "version": 1,
+    "points": [
+      "zero transport failures != zero model-task failures",
+      "budget exhaustion = immediate cause of empty final output, not proof of latent semantic correctness",
+      "standalone cognitive adapter transfer != original HF native-harness reproduction",
+      "48H campaign != 48h uninterrupted single-configuration GPU soak"
+    ]
+  },
+  "preregistered_panels": {
+    "rule": "Every new panel is preregistered before observing its treatment outcomes. Nominal slot counts are logical; reused evidence is never summed into physical-attempt totals.",
+    "panels": [
+      {"id": "P3-reasoning-ladder", "order_sections": ["9", "10", "11"], "matrix": "3 models x 6 policies (T0/T1/T2-64/128/256/512) x 60 matched dev cases", "nominal_slots": 1080, "status": "PLANNED_NOT_DISPATCHED", "requires": "EAE scope release for reasoning-budget variants + reasoning-policy enforcement verification"},
+      {"id": "P4-generation-ladder", "order_sections": ["12", "13", "14"], "matrix": "3 models x 3 policies (G0 1024/G1 2048/G2 4096) x 60-case difficult-task panel", "nominal_slots": 540, "status": "PLANNED_NOT_DISPATCHED", "requires": "EAE scope release for total-generation-budget variants; panel preregistration before outcomes"},
+      {"id": "P5-output-protocols", "order_sections": ["15", "16", "17"], "matrix": "3 models x <=4 representations (O0/O1/O2/O3) x 60 matched dev cases", "nominal_slots": 720, "status": "PLANNED_NOT_DISPATCHED", "requires": "EAE qualification of schema/grammar/compact-action parser contracts"},
+      {"id": "P6-larger-model-reference", "order_sections": ["18", "19"], "matrix": "2 reference models (pinned 8B/14B) x 160 matched dev cases", "nominal_slots": 320, "status": "PLANNED_NOT_DISPATCHED", "requires": "asset identity + memory admission + EAE scope"},
+      {"id": "P7-adaptive-policy", "order_sections": ["20", "21", "22"], "matrix": "3 models x 4 policies (B0/B1/B2/B3) x 60 transfer-audit cases (tune on dev, freeze before transfer)", "nominal_slots": 720, "status": "PLANNED_NOT_DISPATCHED", "requires": "P3+P4 evidence for policy construction; EAE adaptive-budget scope"},
+      {"id": "P8-learnability", "order_sections": ["23", "24"], "matrix": "3 models x 60 dev cases x 8 seeded attempts", "nominal_slots": 1440, "status": "PLANNED_NOT_DISPATCHED", "requires": "protocol recovery first; EAE stochastic-learnability scope"},
+      {"id": "P9-N07-causal-pilot", "order_sections": ["25", "26", "27"], "matrix": "3 models x 10 arms (A0-A9) x 120 tasks", "nominal_slots": 3600, "status": "PLANNED_NOT_DISPATCHED", "requires": "runtime mechanisms implemented + arm definitions verified from latest registered contract; applicability exclusions before execution"},
+      {"id": "P10-E5-factorial", "order_sections": ["28", "29"], "matrix": "4 arms (S0-S3) x 120 matched dev agent tasks", "nominal_slots": 480, "status": "CONDITIONAL_FOLLOW_ON", "requires": "IJ-FACTORY coordination + business-evaluation qualification; never bypass IJN-B-002"}
+    ]
+  },
+  "fixed_nominal_budget": {
+    "reasoning_ladder": 1080,
+    "generation_ladder": 540,
+    "output_protocols": 720,
+    "larger_model_references": 320,
+    "learnability": 1440,
+    "n07_causal_pilot": 3600,
+    "total_logical_before_exclusions_and_reuse": 7700,
+    "adaptive_policy_transfer_additional": 720,
+    "e5_factorial_conditional_additional": 480,
+    "rule": "Never sum reused slots into actual physical-attempt totals."
+  },
+  "priority_order": [
+    "1. Offline root-cause audit (P0/P1)",
+    "2. Reasoning-budget qualification and execution (P3)",
+    "3. Generation-budget experiment (P4)",
+    "4. Output protocol qualification (P5)",
+    "5. Adaptive controller (P7)",
+    "6. Larger-model comparison (P6)",
+    "7. Learnability (P8)",
+    "8. NanoAgent causal pilot (P9)",
+    "9. Conditional E5 factorial (P10)"
+  ],
+  "authorization_levels": {
+    "AUTH-0": "CPU software preparation, source analysis, offline replay (active now)",
+    "AUTH-1": "diagnostic physical execution (requires EAE release)",
+    "AUTH-2": "formal development (requires EAE release)",
+    "AUTH-3": "protected confirmation (blocked by design; 960-slot population never opened for coverage)"
+  },
+  "eae_coordination": {
+    "authority": "IJEVAL PR #13 owns evaluation qualification authority; reuse EAE shared infrastructure; no second evaluator authority.",
+    "current_remote": "b4e26cb6d23bcc0eea4323c94d40fd85f8288792",
+    "scope_requests_published": "docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md",
+    "rule": "No authorization for new protocols inferred from old 1024-token chat certificates. Authoritative revocation rechecked before every affected dispatch. While pending: CPU preparation, source analysis, test development, runner integration continue."
+  },
+  "gates": {
+    "IJNANO_14A_RESEARCH_PLAN_FROZEN": "GRANTED",
+    "IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY": "PENDING",
+    "IJNANO_REASONING_BUDGET_CHARACTERIZED": "PENDING",
+    "IJNANO_GENERATION_BUDGET_CAUSAL_EFFECT_CHARACTERIZED": "PENDING",
+    "IJNANO_OUTPUT_PROTOCOLS_QUALIFIED_AND_CHARACTERIZED": "PENDING",
+    "IJNANO_RESIDUAL_CAPABILITY_GAP_CHARACTERIZED": "PENDING",
+    "IJNANO_ADAPTIVE_COGNITIVE_BUDGET_GO": "PENDING",
+    "IJNANO_MODEL_LEARNABILITY_ATLAS_READY": "PENDING",
+    "IJNANO_RUNTIME_CAUSAL_MECHANISMS_CHARACTERIZED": "PENDING",
+    "IJNANO_FACTORY_RUNTIME_FOUNDATION_READY": "PENDING",
+    "note": "Each final gate is reported independently as PASS / FAIL / INCONCLUSIVE / BLOCKED / NOT_RUN."
+  },
+  "execution_control": {
+    "runner": "Existing persistent N03/N03H Runner extended only where necessary (roster identity, authorization-aware dispatch, unique trial ids, atomic persistence, bounded retries, checkpoint verification, safe pause, exact resume, quarantine, offline replay, qualification-aware analysis, publication).",
+    "integrity_response": "Suspend -> Preserve -> Reproduce -> Root Cause -> Repair -> Requalify -> Replay -> Resume.",
+    "canaries": "Preflight; before configuration changes; every 25 trials or 5 minutes; after resume; before sealing; before publication. Canaries are never model observations.",
+    "statistics": "Matched task-level analysis; paired effect sizes with CIs; family clustering; multiple comparisons; exact reuse accounting; first-pass vs recovered correctness separated."
+  },
+  "deliverables": {
+    "reports": [
+      "reports/IJNANO_14A_EXECUTIVE_REPORT.md",
+      "reports/IJNANO_14A_FAILURE_MECHANISM_ATLAS.md",
+      "reports/IJNANO_14A_PROTOCOL_RECOVERY.md",
+      "reports/IJNANO_14A_REASONING_BUDGET_PARETO.md",
+      "reports/IJNANO_14A_GENERATION_BUDGET_ABLATION.md",
+      "reports/IJNANO_14A_OUTPUT_PROTOCOL_COMPARISON.md",
+      "reports/IJNANO_14A_LARGER_MODEL_REFERENCE.md",
+      "reports/IJNANO_14A_ADAPTIVE_COGNITIVE_BUDGET.md",
+      "reports/IJNANO_14A_MODEL_LEARNABILITY.md",
+      "reports/IJNANO_14A_RUNTIME_CAUSAL_EVALUATION.md",
+      "reports/IJNANO_14A_FACTORY_HANDOFF.md",
+      "reports/IJNANO_14A_FINAL_REPORT.md"
+    ],
+    "machine_evidence": "evidence/IJNANO/14A/",
+    "factory_assets": [
+      "docs/IJNANO_FACTORY_RUNTIME_CONTRACT.md",
+      "configs/ij_nano/factory_runtime_profiles.json",
+      "atlas/ij_nano/factory_model_capability_passports.json"
+    ]
+  },
+  "non_negotiables": [
+    "No hidden answer access; no deterministic answer substitution for benchmark optimization.",
+    "No forced positive conclusions; scientific characterization may succeed when an intervention provides no improvement.",
+    "No merge of PR #11; no force-push; no modification of PR #9, PR #13, or the IJ-FACTORY active worktree.",
+    "Do not restart IJ-NANO-48H; do not repeat completed physical evidence without a concrete reason.",
+    "Reasoning fragments containing the expected answer are never correct final responses.",
+    "Grammar-constrained output is not proof of semantic correctness.",
+    "Physical evidence is Windows + RX 7900 XTX specific; no W7900 claims without W7900 evidence; no throughput transfer across hosts."
+  ]
+}

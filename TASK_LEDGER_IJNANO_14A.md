@@ -1,0 +1,47 @@
+# TASK LEDGER — IJ-NANO-1.4A
+
+Order: `docs/IJNANO_14A_MISSION_ORDER.md` (sha256 `c916f87f…`).
+State: `MISSION_STATE_IJNANO_14A.json`. Status values: `PASS`, `FAIL`,
+`BLOCKED`, `NOT_RUN`, `PLANNED` (never merged, never upgraded without
+evidence). Offline = AUTH-0 (CPU); physical = GPU under host lease with
+EAE authorization.
+
+| # | Task | Order § | Status | Gate / Evidence |
+|---|------|---------|--------|-----------------|
+| 0.1 | Read AGENTS.md, mission state, ledgers, handoffs, 7 campaign reports | §2 | DONE 2026-11-30 | this file; MISSION_STATE reconciliation |
+| 0.2 | Verify remote identities (IJNANO `e1b6ffa` = order-cited; IJEVAL `b4e26cb` = order-cited; IJSDK read-only) | §2 | DONE 2026-11-30 | MISSION_STATE_IJNANO_14A.json `reconciliation` |
+| 0.3 | Commit mission order verbatim | §4 | DONE 2026-11-30 | `docs/IJNANO_14A_MISSION_ORDER.md` sha256 c916f87f… |
+| 0.4 | Freeze continuation plan, preserve rosters, preregister panels | §4 | DONE 2026-11-30 | `IJNANO_14A_RESEARCH_PLAN_FROZEN` GRANTED |
+| 0.5 | Versioned terminology clarification | §3 | DONE 2026-11-30 | `docs/IJNANO_14A_TERMINOLOGY_CLARIFICATION.md` v1 |
+| 1.1 | Offline audit of all 3,840 physical trials → mechanism classes A–G | §5 | IN_PROGRESS (AUTH-0) | target `evidence/IJNANO/14A/failure_mechanism_atlas.json` |
+| 1.2 | Source-level audit of low-performing families C02, C04, C17–C24, C30 | §6 | IN_PROGRESS (AUTH-0) | same artifact, family section |
+| 1.3 | Gate: failure mechanism atlas | §5–6 | PLANNED | `IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY` |
+| 2.1 | Physical platform verification (GPU, driver, Vulkan, binary identity, GPU lease) | §7 | PLANNED | `evidence/IJNANO/14A/platform_verification.json` |
+| 2.2 | EAE qualification request for 14A scopes (thinking/budget/schema/grammar/compact-action/reference/adaptive/repeat/Runtime) | §8 | PLANNED | `docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md` + PR #13 comment |
+| 3.x | P3 reasoning-budget ladder: policy enforcement verification, roster, execution, Pareto | §9–11 | PLANNED (BLOCKED on EAE scope) | `IJNANO_REASONING_BUDGET_CHARACTERIZED` |
+| 4.x | P4 generation-budget ladder: difficult-task panel, execution, outcome-transition matrices | §12–14 | PLANNED (BLOCKED on EAE scope) | `IJNANO_GENERATION_BUDGET_CAUSAL_EFFECT_CHARACTERIZED` |
+| 5.x | P5 output protocols O0–O3 + strict final-answer parser + interpretation | §15–17 | PLANNED (BLOCKED on EAE scope) | `IJNANO_OUTPUT_PROTOCOLS_QUALIFIED_AND_CHARACTERIZED` |
+| 6.x | P6 larger-model reference 8B/14B × 160 | §18–19 | PLANNED (BLOCKED on EAE scope + memory admission) | `IJNANO_RESIDUAL_CAPABILITY_GAP_CHARACTERIZED` |
+| 7.x | P7 adaptive controller: modules, policy input contract, B0–B3 evaluation | §20–22 | PLANNED (AUTH-0 prep now allowed) | `IJNANO_ADAPTIVE_COGNITIVE_BUDGET_GO` |
+| 8.x | P8 learnability 8-seed stochastic panel | §23–24 | PLANNED (after protocol recovery) | `IJNANO_MODEL_LEARNABILITY_ATLAS_READY` |
+| 9.x | P9 N07 causal pilot A0–A9 + mechanism attribution | §25–27 | PLANNED | `IJNANO_RUNTIME_CAUSAL_MECHANISMS_CHARACTERIZED` |
+| 10.x | P10 IJ-SLM/FACTORY coordination + conditional E5 factorial | §28–29 | PLANNED (conditional) | S3−S2−S1+S0 with paired evidence |
+| 11.x | P11 Factory Runtime contract + portability vs qualification | §30–31 | PLANNED | `IJNANO_FACTORY_RUNTIME_FOUNDATION_READY` |
+| 12.x | Final reports, atlas outputs, gates accounting, RQ answers | §36–38 | PLANNED | `reports/IJNANO_14A_FINAL_REPORT.md` |
+
+## Physical-attempt accounting
+
+Never sums reused slots into physical totals. Executed physical attempts
+are appended here per sealed scope as they complete.
+
+| Scope | Planned | Executed | Seal | Notes |
+|---|---:|---:|------|-------|
+| (48H preserved) E1 A-RQ/B/C/D | 1,920 | 1,920 | SEALED | reused, never re-executed without cause |
+| (48H preserved) E2 W1/W2/W3 | 1,920 | 1,920 | SEALED | W0 = exact reuse of E1 LFM3 arms |
+| 14A P3 reasoning ladder | 1,080 | 0 | — | BLOCKED pending EAE release |
+| 14A P4 generation ladder | 540 | 0 | — | BLOCKED pending EAE release |
+| 14A P5 output protocols | 720 | 0 | — | BLOCKED pending EAE release |
+| 14A P6 larger-model | 320 | 0 | — | BLOCKED pending EAE release |
+| 14A P7 adaptive transfer | 720 | 0 | — | BLOCKED pending EAE release |
+| 14A P8 learnability | 1,440 | 0 | — | BLOCKED pending EAE release |
+| 14A P9 N07 pilot | 3,600 | 0 | — | BLOCKED pending implementation + EAE |
