@@ -73,3 +73,10 @@ arguments or per-process environment variables.
 
 Large model weights and engine binaries stay out of git; `models/model_manifest.json`
 and `runtime/llama-cpp/README.md` describe how scripts obtain them.
+
+## Research-to-engineering separation
+
+Follow `docs/consolidation/ENGINEERING_GOVERNANCE.md` for research vs. stable
+engineering lanes, promotion gates, PR scope and immutable evidence. This
+supplements the existing mission, safety and physical qualification rules;
+it does not grant authorization or relax any existing gate.
