@@ -21,7 +21,8 @@ EAE authorization.
 | 1.6 | EAE qualification request R-0..R-7 (§8) | §8 | DONE 2026-11-30 | `docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md` + PR #13 comment (7276739311) |
 | 2.0 | Runner capture extension (P1-F1): reasoning-channel artifacts + policy flags | §9/§20 | DONE 2026-11-30 (AUTH-0) | transport/campaign + `tests/ij_nano/test_n03h_reasoning_capture.py` 10/10; n03h 25/25; n03_runner 24/24; new renderer digest = new experiment identity (guarded by test) |
 | 2.1 | Output protocol + final-answer extraction contract v1 | §15–16 | FROZEN 2026-11-30 (AUTH-0) | `docs/IJNANO_14A_OUTPUT_PROTOCOL_CONTRACT.md` (schemas derived from frozen parser contracts; 9 rejection classes) |
-| 2.2 | Trusted final-answer parser implementation + witness tests | §16 | NEXT (AUTH-0) | target `benchmarks/ij_nano/14A/` |
+| 2.2 | Trusted final-answer parser implementation + witness tests | §16 | DONE 2026-11-30 (AUTH-0) | `benchmarks/ij_nano/n14a/final_answer_parser.py` + 16 witnesses |
+| 3.0 | Adaptive cognitive budget controller module | §20–22 | DONE 2026-11-30 (AUTH-0) | `src/nanoagent/core/cognitive_budget.py` + `tests/ij_nano/test_14a_adaptive_budget.py` 10/10; input contract structurally enforced (slots), freeze-before-transfer encoded; table UNTRAINED — tuning on P3/P4 dev evidence |
 | 2.1 | Physical platform verification (GPU, driver, Vulkan, binary identity, GPU lease) | §7 | PLANNED | `evidence/IJNANO/14A/platform_verification.json` |
 | 2.2 | EAE qualification request for 14A scopes (thinking/budget/schema/grammar/compact-action/reference/adaptive/repeat/Runtime) | §8 | PLANNED | `docs/IJNANO_14A_EAE_QUALIFICATION_REQUEST.md` + PR #13 comment |
 | 3.x | P3 reasoning-budget ladder: policy enforcement verification, roster, execution, Pareto | §9–11 | PLANNED (BLOCKED on EAE scope) | `IJNANO_REASONING_BUDGET_CHARACTERIZED` |
