@@ -1,0 +1,40 @@
+name: EAE Core clean-room (CPU only)
+on:
+  push:
+    branches:
+      - 'engineering/ij-consolidation-c04-eae-core'
+  pull_request:
+    branches:
+      - 'codex/ij0-tool-calling'
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/tools/scan_sensitive.py
+      - name: Verify extraction provenance
+        shell: python
+        run: |
+          import json, subprocess
+          from pathlib import Path
+          manifest = json.loads(Path("docs/consolidation/EAE_CORE_PROVENANCE.json").read_text(encoding="utf-8"))
+          for entry in manifest["copied_blobs"]:
+              path = entry["path"]
+              for ref in ("HEAD", manifest["source_commit"]):
+                  actual = subprocess.check_output(["git", "rev-parse", f"{ref}:{path}"], text=True).strip()
+                  if actual != entry["git_blob_sha"]:
+                      raise SystemExit(f"blob identity mismatch: {ref}:{path}")
+      - name: EAE independent CPU controls (no model or GPU)
+        run: python -m unittest discover -s tests/ij_eval_assurance -p "test_*.py" -v
