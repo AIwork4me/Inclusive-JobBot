@@ -12,6 +12,6 @@
 | K3 R1-strict Off scalar four-weight regression | PASS | [480 numerical and 480 token pairs](reports/IJSLM_13_RUNTIME_REGRESSION.md). Candidate remains diagnostic. |
 | K4 semantic and Pi qualification | BLOCKED | [Frozen 120-task panel](evidence/IJSLM/13/semantic-panel.json). Independent authority and evaluation pending. |
 | K5 representative resources | NOT_RUN | [Preregistered bands](evidence/IJSLM/13/resource-panel.json) |
-| K6 independent scope and soak | BLOCKED | IJEVAL PR #13 |
+| K6 independent scope and soak | BLOCKED | [Exact C4 request](https://github.com/AIwork4me/Inclusive-JobBot/pull/13#issuecomment-7280581858). Zero authorized dispatches and zero continuous hours. |
 | K7 Factory candidate | BLOCKED | Full numerical and independent admission pending |
 | K8 evidence and status report | PASS | [Mission status](reports/IJSLM_13_FINAL_REPORT.md) |
