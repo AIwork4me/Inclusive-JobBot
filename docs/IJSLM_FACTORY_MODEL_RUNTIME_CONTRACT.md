@@ -1,4 +1,4 @@
-# IJ-SLM-1.2 Factory model runtime contract
+# IJ-SLM Factory model runtime contract
 
 Selection remains **NO_QUALIFIED_CONFIGURATION**. Factory can consume the scoped research profiles for synthetic experiments. Commercial deployment approval and independent selection remain blocked. The profile registry binds each weight, runtime and attention policy to its evidence.
 
@@ -36,3 +36,9 @@ Dynamic adapter switching, shared sessions, multi-slot operation, external clien
 5. Preserve independent role selection and license approval as separate decisions. Physical DX-M2 qualification is a separate target.
 
 The LFM Open License 1.0 and adapter-specific terms require owner review for distribution and commercial use. The archived model and adapter materials are identified by digest. [Publisher license](https://www.liquid.ai/lfm-license)
+
+## IJ-SLM-1.3 disposition
+
+The historical scope and qualification receipts above remain valid under their original IDs. The attention input observer and isolated replay are DIAGNOSTIC_ONLY. R1-strict Off still fails the complete 1e-5 numerical regression and remains DIAGNOSTIC_ONLY. Factory candidacy is BLOCKED. The frozen C0–C3 SDK panel has no new qualified physical results. The representative resource and soak measurements are pending.
+
+For the captured model-layer witness use the [IJ-SLM-1.3 mission handoff](../HANDOFF_IJSLM_13.md). For Linux target build, actual input replay commands and regression identity requirements use the [W7900 package](../portability/w7900/ijslm13/README.md). Published input metadata and binary hashes are under [mission evidence](../evidence/IJSLM/13/manifest.json).

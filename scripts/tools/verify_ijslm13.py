@@ -1,0 +1,58 @@
+"""Verify the public IJ-SLM-1.3 evidence seal without dispatching inference."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE = ROOT / "evidence/IJSLM/13"
+
+
+def read(name):
+    return json.loads((EVIDENCE / name).read_bytes())
+
+
+def verify():
+    manifest = read("manifest.json")
+    actual = {p.name for p in EVIDENCE.iterdir() if p.is_file() and p.name != "manifest.json"}
+    if actual != set(manifest["files"]):
+        raise ValueError("Mission evidence roster differs")
+    for name, expected in manifest["files"].items():
+        if sha256((EVIDENCE / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Mission evidence digest differs: {name}")
+    atlas = read("atlas-summary.json")
+    if (atlas["historical_pairs"] != 1920 or len(atlas["off_failure_match"]) != 48
+            or atlas["r0_off_only_failures"] or atlas["r1_strict_off_only_failures"]
+            or any(not p["initial_score_digest_match"] or not p["repeat_score_digest_match"]
+                   for p in atlas["off_failure_match"])):
+        raise ValueError("Off atlas no longer reconciles")
+    captures = read("off-target-results.json")
+    if len(captures["archive_array_backfill"]) != 16:
+        raise ValueError("Recovered historical array coverage differs")
+    physical_input = read("attention-input-results.json")
+    Vulkan = read("operator-replay-results.json")
+    for mode in ("short", "warm"):
+        vk, cpu = (Vulkan["comparisons"][backend] for backend in ("Vulkan0", "CPU"))
+        if (vk["captured"][mode] <= 0 or vk["masked-kv-zeroed"][mode] != 0
+                or vk["captured-restored"][mode] != vk["captured"][mode]
+                or any(result[mode] != 0 for result in cpu.values())):
+            raise ValueError("Masked-KV operator contrast differs")
+    if (not all(row["reused_process_bitwise"] for result in Vulkan["backends"].values() for row in result.values())
+            or Vulkan["executable_sha256"] != physical_input["operator_executable_sha256"]
+            or Vulkan["module_sha256"] != physical_input["operator_runtime_modules_sha256"]):
+        raise ValueError("Isolated output or module identity differs")
+    for key, row in Vulkan["backends"]["Vulkan0"].items():
+        if key.startswith("captured-") and not row["isolated_output_matches_graph_fnv64"]:
+            raise ValueError("Isolated replay no longer matches the physical graph fingerprint")
+    semantic = read("semantic-panel.json")
+    if (len(semantic["tasks"]) != 120 or len(semantic["task_family_counts"]) != 12
+            or len(semantic["stability_task_ids"]) != 30 or semantic["independent_holdout_use"] != 0):
+        raise ValueError("Semantic roster differs")
+    state = json.loads((ROOT / "MISSION_STATE_IJSLM_13.json").read_bytes())
+    if state["independent_selection"] != "NO_QUALIFIED_CONFIGURATION" or state["core_trial_attribution"] != 0:
+        raise ValueError("Independent and core-trial dispositions differ")
+    return len(actual)
+
+
+if __name__ == "__main__":
+    print(f"PASS {verify()} sealed mission evidence files")
