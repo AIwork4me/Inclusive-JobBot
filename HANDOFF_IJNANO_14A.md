@@ -64,13 +64,26 @@ completed physical evidence.
   `452cf6b3…`, roster digest `0ad89739…`, 48 slots, pin `1bff10d`,
   registry gen 6, cert `512efb617a9cb4c8` stays revoked). Lanes
   reconciled at IJNANO `87c3057` = remote, IJEVAL `f0328a5` = remote.
-  Source audit at this HEAD: R0-D01..D06 CONFIRMED (roster collapse to
-  6 rows, campaign-global policy, 3-component trial key, field-state
-  collapse, 3:1 physical-attempt undercount, no dispatch-ledger
-  states), D07 PARTIAL (consumer recheck skips durable authoritative
-  revocation; admission verifies wrong pin rev). S0 red-to-green
-  repairs IN_PROGRESS — physical dispatch refused until
-  `IJNANO_14A_R0_RUNNER_INTEGRITY_GO`.
+- S0 COMPLETE (2026-11-30, commit `732244b`): R0-D01..D07 closed
+  red-to-green. Red 27/33 at the audited HEAD → green 34/34 at
+  `732244b` (`tests/ij_nano/test_n14a_r0_runner_integrity.py`);
+  regressions: reasoning_capture 10/10, n03h_bootstrap 15/15,
+  n03_runner 24/24, full tests/ij_nano discovery 348/348.
+  `IJNANO_14A_R0_RUNNER_INTEGRITY_GO` GRANTED (S0 software-readiness
+  scope ONLY). Report:
+  `reports/IJNANO_14A_R0_RUNNER_INTEGRITY_CLOSURE.md`; evidence:
+  `evidence/IJNANO/14A/R0_RUNNER_INTEGRITY/`. New runner machinery:
+  slot-direct roster execution + `plan_integrity_report` (exact
+  equality), `runtime_identity_digest` transport keying with
+  fail-closed `_bind_transport`, v2 slot-aware trial identities +
+  `SlotAwareDualPathSession`, `wire.py` lossless field-state capture
+  (`n14a-r0-wire-capture-v1`), `dispatch.py` DispatchLedger (pre-send
+  intents, atomic 48-limit, UNCERTAIN dispositions, retry allowance
+  0), `resume_integrity_check`, durable EAE recheck + scope-pin
+  admission. S1 (physical 48-slot execution) is now UNBLOCKED but
+  still requires: fresh clean-slate workdir, host GPU lease, per-slot
+  policy servers — dispatch rules in the campaign CLI
+  (`run --scope AUTH-1-R0`).
 
 ## How to resume
 

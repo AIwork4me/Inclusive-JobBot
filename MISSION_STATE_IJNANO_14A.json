@@ -69,16 +69,20 @@
   },
   "runner_integrity_audit": {
     "audited_revision": "87c3057dc3649889d6e2db1459534d8253d4c122",
+    "repair_commit": "732244ba9e8948e99a49af7050a1732c7f05697e",
     "defects": {
-      "R0-D01_roster_preservation": "CONFIRMED in source (execution_plan collapses 48 slots to 6 rows) - repair pending CPU red-to-green",
-      "R0-D02_policy_binding": "CONFIRMED in source (campaign-global reasoning_policy, transports keyed by model only) - repair pending",
-      "R0-D03_trial_identity": "CONFIRMED in source (case|model|protocol key collapses repeats/policies) - repair pending",
-      "R0-D04_wire_evidence": "CONFIRMED in source (field-state collapse `or \"\"`; raw response discarded) - repair pending",
-      "R0-D05_dispatch_accounting": "CONFIRMED in source (retries undercounted 3:1; no dispatch intent) - repair pending",
-      "R0-D06_resume_states": "CONFIRMED in source (no dispatch ledger state machine) - repair pending",
-      "R0-D07_eae_integration": "PARTIAL (real pin+checksum gate present; consumer recheck skips durable authoritative revocation; admission verifies wrong pin rev) - repair pending"
+      "R0-D01_roster_preservation": "REPAIRED (slot-direct plan + exact-equality integrity report; legacy path preserved)",
+      "R0-D02_policy_binding": "REPAIRED (runtime_identity_digest transport keying + fail-closed pre-dispatch binding)",
+      "R0-D03_trial_identity": "REPAIRED (slot-suffixed v2 key + canonical 21-param identity digest; SlotAwareDualPathSession)",
+      "R0-D04_wire_evidence": "REPAIRED (wire.py explicit field states + lossless raw request/response artifacts + capture id)",
+      "R0-D05_dispatch_accounting": "REPAIRED (DispatchLedger: pre-send intent, atomic budget, 49th refused, UNCERTAIN retained, retry allowance 0)",
+      "R0-D06_resume_states": "REPAIRED (slot state machine + resume_integrity_check with drift refusal + reconciliation)",
+      "R0-D07_eae_integration": "REPAIRED (durable recheck_execution_authorization consulted; admission verifies scope pin 1bff10d)"
     },
-    "rule": "Every defect must be reproduced by a CPU-only red test before repair; red-to-green evidence preserved; historical single-policy compatibility retained."
+    "red_green": "27 of 33 red at audited HEAD -> 34/34 green at 732244b (3 vacuous assertRaises tightened to concrete types); regressions: reasoning_capture 10/10, n03h_bootstrap 15/15, n03_runner 24/24, tests/ij_nano discovery 348/348",
+    "evidence": "evidence/IJNANO/14A/R0_RUNNER_INTEGRITY/{plan_integrity_r0,checksum_reproduction,red_green_evidence}.json",
+    "report": "reports/IJNANO_14A_R0_RUNNER_INTEGRITY_CLOSURE.md",
+    "rule": "Every defect was reproduced by a CPU-only red test before repair; red-to-green evidence preserved; historical single-policy compatibility retained."
   },
   "pending_eae_releases": {
     "R-1_reasoning_budget": "requested; blocked on R-0 behavior acceptance",
@@ -165,7 +169,7 @@
   "gates": {
     "IJNANO_14A_RESEARCH_PLAN_FROZEN": "GRANTED",
     "IJNANO_14A_FAILURE_MECHANISM_ATLAS_READY": "GRANTED (PASS, 2026-11-30; replay 3,840/3,840 agreement)",
-    "IJNANO_14A_R0_RUNNER_INTEGRITY_GO": "PENDING (S0 red-to-green closure; never from mocked transport success alone)",
+    "IJNANO_14A_R0_RUNNER_INTEGRITY_GO": "GRANTED (S0 scope, 2026-11-30, CPU red-to-green at 732244b: 34/34 new suite, 348/348 regression discovery, checksum 452cf6b3 reproduced at pin 1bff10d, durable revocation refusal proven; software readiness ONLY - physical behavior is the separate S1 gate)",
     "IJNANO_14A_R0_DIAGNOSTIC_EXECUTION_COMPLETE": "PENDING (S1; separate from integrity gate)",
     "IJNANO_14A_R0_BEHAVIOR_ACCEPTANCE": "PENDING (IJEVAL independent judgment; never self-signed)",
     "IJNANO_14A_R1_FORMAL_AUTHORIZATION": "PENDING (IJEVAL release; distinct gate)",
