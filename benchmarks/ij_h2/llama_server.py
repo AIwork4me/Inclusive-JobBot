@@ -87,6 +87,7 @@ class LlamaServer:
             "--seed", "42",
             "--temp", "0",
             "--flash-attn", "off",
+            "--reasoning", "off",
         ]
         self.proc = subprocess.Popen(
             cmd,

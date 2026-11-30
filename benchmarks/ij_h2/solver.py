@@ -50,7 +50,7 @@ class EpisodeResult:
 
 
 def run_episode(server: llama_server.LlamaServer, world: TaskWorld,
-                harness_text: str, *, max_tokens: int = 768,
+                harness_text: str, *, max_tokens: int = 384,
                 max_model_calls: int = 16, seed: int = 42) -> EpisodeResult:
     """Run one bounded episode; returns metrics + verdict (world.evaluate)."""
     tools = ", ".join(t["name"] for t in world.tool_schemas())

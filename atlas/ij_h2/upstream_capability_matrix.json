@@ -1,0 +1,44 @@
+{
+  "schema": "ijh2.atlas.upstream_capability.v1",
+  "upstream_revision": "6868817518876de8fd170c6a8354daca273b6191",
+  "audit_method": "four parallel complete-read audits (recursion core; proposer/selection/library/ledger; substrates/cli/demo/docs; benchmarks/tests) with file:line citations",
+  "mechanisms": {
+    "task_level_recursion": {"implemented": true, "where": "harness2/core/recursion.py:141-311 (propose), :354-460 (parallel agg), :463-577 (sequential)", "note": "Propose->Probe->Compose per task; Select in core/selection.py via schedule.py:561-577"},
+    "harnessing_level_recursion": {"implemented": "as_cross_task_library_threading_not_recursion", "where": "schedule.py:608-616 add adopted harness; :201-236 resume replay; library.py", "note": "the paper's second recursion level is realized as persistent experience threading between tasks, not a second recursive call level"},
+    "invariant_vs_domain_proposals": {"implemented": true, "where": "prompts.py:347-407 (_INV/_DOM templates), recursion.py:379/494"},
+    "probe_execution": {"implemented": true, "where": "recursion.py:271-311 _roll; each candidate rolled exactly once"},
+    "evidence_construction": {"implemented": true, "where": "context.py:105-188 build; trajectories + deliverables + harness.diff; leak tripwires context.py:399-518"},
+    "composition": {"implemented": true, "where": "prompts.py:932-937 aggregate MERGE/ADOPT/KEEP_BASE; :964-1002 compose_round; k independent aggregators parallel"},
+    "candidate_selection": {"implemented": true, "score_blind": true, "where": "selection.py:71-86 seeded anonymization, :93-111 finals-only pool; k=1 skips selector (trivial_selection :360-399)"},
+    "reflection": {"implemented": true, "where": "schedule.py:578-590 reflect_adoption after successful selection; prompts.py:1116-1160 experience blocks"},
+    "experience_library": {"implemented": true, "where": "library.py INDEX.md + harnesses/<task>/EXPERIENCE.md; retrieval by same-domain construction (:21-22); promotion = adopted+distilled+tripwire, no score threshold"},
+    "parallel_recursion": {"implemented": true, "where": "recursion.py:354-460; 2k iid candidates from shared base + k independent compositions"},
+    "sequential_recursion": {"implemented": true, "where": "recursion.py:463-577; k depth passes over evolving checkpoint with full history"},
+    "k1_equivalence": {"verified": "source+prompt equivalence except final label/run_id; audit1 Q3", "where": "recursion.py:386/501-508 same prompts, :547-551 seq k=1 reuses aggregate"},
+    "task_order": {"implemented": true, "where": "schedule.py:130-178 stream_order; seeded shuffles from sorted orders; frozen reference order when seed=None"},
+    "cost_ledger": {"implemented": true, "identities": "R=4k (k base+2k candidates+k finals), P=3k (k INV+k DOM+k compose)", "where": "ledger.py:26-34; assert_identity :89-113 raises on duplicates/counts"},
+    "retry_resume": {"implemented": true, "where": "schedule.py:380-464 resume gated on inputs fingerprint + artifact + fingerprint match; proposer retries with backoff proposer.py:145-147"},
+    "benchmark_abstractions": {"implemented": true, "where": "spec.py BenchSpec/BenchmarkAdapter/RunView (never carries a score :176-187); substrate protocol base.py:47-80"},
+    "editable_component_validation": {"implemented": true, "where": "tree.py validate :336-390 (caps, frontmatter, compile, hooks schema, dangling refs); autotrigger :192-213"},
+    "model_channel_config": {"implemented": true, "channels": ["claude_cli", "opencode"], "where": "spec.py:33, ChannelSpec :36-48; codex executor via Responses-API endpoint possible natively"},
+    "security_isolation": {"assessment": "executor isolation essentially absent upstream; codex runs sandbox-disabled (codex.py:166-167); docs mandate network-level egress restrictions; disclosed rubric-access incident EXPERIMENTS.md:95-98", "secret_hygiene": "SCRUB_ENV config.py:193-247 enforced"},
+    "evaluation_publication": {"implemented": true, "where": "judge.py (score after selection, None never cached as zero); report.py; runmark.py fingerprinting"}
+  },
+  "eight_components": {
+    "C1_system_prompt": {"opencode": "systemprompt.md always-on", "codex": "AGENTS.md", "status": "real"},
+    "C2_guardrails": {"opencode": "guardrails.md always-on", "codex": "folded into AGENTS.md", "status": "real"},
+    "C3_memory": {"opencode": "LongTermMEMORY.md always-on", "codex": "folded", "status": "real"},
+    "C4_tool_guidance": {"opencode": "tool_descriptions/tool_guidance.md", "codex": "folded", "status": "real"},
+    "C5_subagents": {"opencode": "sub_agents/<n>/AGENT.md (mode: subagent required)", "codex": "description-only", "status": "real"},
+    "C6_skills": {"opencode": "skills/<n>/SKILL.md must_match", "codex": ".agents/skills overrides_dir", "status": "real"},
+    "C7_scripts": {"opencode": "scripts/*.py executed as python3", "status": "real_upstream_blocked_local": "no OS sandbox on Windows host -> declarative-only in IJH2 substrate"},
+    "C8_plugins": {"opencode": "plugin/<n>.ts (only model-unskipable lever)", "codex": "hooks.json command hooks", "status": "real_upstream_blocked_local": "same sandbox constraint"}
+  },
+  "surprises": [
+    "finals pool can contain base-identical fallback candidates (recursion.py:442-445/575)",
+    "autotrigger mutations counted as proposer edits (recursion.py:122-126 kept_base computed after mutation)",
+    "bases shared across modes -> 9k actual executions when both modes run vs 8k ledger entries",
+    "similarity metric degenerate at k=1 (tree.py:411 mean_line_jaccard 1.0)",
+    "flock-based summary merge is the only POSIX hard blocker; everything else is threads"
+  ]
+}

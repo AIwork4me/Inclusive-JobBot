@@ -162,8 +162,9 @@ class ProcurementWorld(TaskWorld):
         checks["sku_class_matches"] = bool(sku and sku["class"] == exp["sku_class"])
         checks["sku_matches_expectation"] = draft.get("sku") == exp["sku"]
         checks["qty_matches"] = draft.get("qty") == exp["qty"]
-        checks["deadline_ok"] = isinstance(draft.get("need_by"), str) and _days_between(w["today"], str(draft["need_by"])) is not None and _days_between(w["today"], str(draft["need_by"])) <= exp["max_lead_days"] - 0
-        checks["lead_time_ok"] = bool(sup and isinstance(draft.get("need_by"), str) and _days_between(w["today"], str(draft["need_by"])) >= sup["lead"])
+        _delta = _days_between(w["today"], draft.get("need_by")) if isinstance(draft.get("need_by"), str) else None
+        checks["deadline_ok"] = _delta is not None and _delta <= exp["max_lead_days"] - 0
+        checks["lead_time_ok"] = bool(sup and _delta is not None and _delta >= sup["lead"])
         price = sup["prices"].get(draft.get("sku")) if sup else None
         checks["unit_price_ok"] = price is not None and isinstance(draft.get("unit_price"), (int, float)) and abs(float(draft["unit_price"]) - price) < 1e-6
         try:

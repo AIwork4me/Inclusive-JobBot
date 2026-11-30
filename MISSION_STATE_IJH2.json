@@ -1,72 +1,72 @@
 {
-  "schema_version": 1,
-  "mission": "IJ-H2-1.0",
-  "mission_title": "Harness2 360-degree Capability Discovery, Causal Validation & JobBot Acceleration",
-  "updated_utc": "2026-11-30T13:45:00Z",
-  "campaign_start_utc": "2026-11-30T13:22:30Z",
-  "campaign_start_local": "2026-11-30T21:22:30+08:00",
-  "campaign_deadline_utc": "2026-11-30T23:22:30Z",
-  "campaign_deadline_local": "2026-12-01T07:22:30+08:00",
-  "reporting_boundary_utc": "2026-11-30T22:22:30Z",
-  "budget_note": "10h wall-clock from first recon call; deadline frozen at start; no reset on interruption/resume; final 60 min reserved for analysis, integrity verification, reporting, publication.",
-  "mission_order": "docs/IJH2_MISSION_ORDER.md",
-  "mission_order_sha256_prefix": "e41e66bfe51020a7",
-  "upstream": {
-    "repository": "https://github.com/google-research/harness2",
-    "pinned_revision": "6868817518876de8fd170c6a8354daca273b6191",
-    "clone_dir": "<WORKSPACE>/IJH2/upstream/harness2",
-    "clone_head_verified": "6868817 fix(jobbench): note in the trajectory when a rollout exits non-zero (#122)",
-    "paper": "https://arxiv.org/abs/2610.14224"
-  },
-  "research_branch": "mission/ij-h2-1.0-harness2-360-jobbot-validation",
-  "worktree": "<WORKSPACE>/IJH2/H2",
-  "base_commit": "f0328a54470ae5cd7879f72de60880e6fcd859c3",
-  "base_commit_note": "IJEVAL PR #13 tip; descendant of default branch codex/ij0-tool-calling (169 commits); carries cumulative EAE infrastructure from PR #9/#11/#13 lineage.",
-  "parent_dependencies": {
-    "pr9_ij_slm": "fea7dff75c3defb8d374f83d02bb0d6b95929aac",
-    "pr11_ij_nano": "87c3057dc3649889d6e2db1459534d8253d4c122",
-    "pr13_ij_eval": "f0328a54470ae5cd7879f72de60880e6fcd859c3"
-  },
-  "single_writer": "IJ-H2 session is sole writer of the IJH2/H2 worktree; sibling worktrees (Inclusive-JobBot, IJEVAL, IJNANO, IJSDK) are read-only for this mission.",
-  "host_ownership": {
-    "gpu": "AMD Radeon RX 7900 XTX 24GB, gfx1100, Vulkan primary",
-    "observed_at_recon": "no llama/python inference processes running; no active lease entries found in sibling mission states; IJ-NANO-1.4A panels PLANNED_NOT_DISPATCHED",
-    "lease_policy": "never acquire a second lease for the same device; physical dispatch only under an IJH2-scoped EAE release; release lease when no qualified physical work remains",
-    "runtime_pin": "configs/llama_cpp/engine.json build b12359 commit b1b770d90; binaries installed at <WORKSPACE>/IJNANO/runtime/llama-cpp (read-only reuse, no re-qualification needed for identical binary)"
-  },
-  "authorization_levels": {
-    "AUTH-0": "CPU software preparation, upstream source audit, deterministic demo, upstream tests, adapters (active now)",
-    "AUTH-1": "diagnostic physical execution (requires IJH2-scoped EAE release)",
-    "AUTH-2": "formal development experiments (requires IJH2-scoped EAE release)",
-    "AUTH-3": "protected confirmation (per PR #13 semantics; request only smallest useful scope)"
-  },
-  "gates": {
-    "IJH2_RESEARCH_PLAN_FROZEN": "GRANTED (2026-11-30T13:52Z; mission order committed verbatim docs/IJH2_MISSION_ORDER.md sha256 e41e66bf...; preregistration configs/ij_h2/experiment_plan.json + campaign_budget.json frozen before any model-backed experiment; all decisions-without-guidance recorded)",
-    "IJH2_UPSTREAM_CAPABILITIES_CHARACTERIZED": "PENDING",
-    "IJH2_WINDOWS_LOCAL_MODEL_INTEGRATION_READY": "PENDING",
-    "IJH2_EXPERIMENT_ENVIRONMENTS_QUALIFIED": "PENDING",
-    "IJH2_SMALL_MODEL_SCREEN_CHARACTERIZED": "PENDING",
-    "IJH2_CAUSAL_HARNESS_BENEFIT_CHARACTERIZED": "PENDING",
-    "IJH2_EIGHT_COMPONENT_CAUSAL_ATLAS_READY": "PENDING",
-    "IJH2_RECURSION_BUDGET_PARETO_READY": "PENDING",
-    "IJH2_IMPROVER_CAPABILITY_REQUIREMENTS_CHARACTERIZED": "PENDING",
-    "IJH2_EXPERIENCE_TRANSFER_CHARACTERIZED": "PENDING",
-    "IJH2_OFFLINE_FACTORY_VALUE_CHARACTERIZED": "PENDING",
-    "IJH2_CROSS_OCCUPATION_TRANSFER_CHARACTERIZED": "PENDING",
-    "IJH2_MODEL_HARNESS_INTERACTION_CHARACTERIZED": "PENDING",
-    "IJH2_EXECUTION_INTEGRITY_GO": "PENDING",
-    "IJH2_RESOURCE_AND_STABILITY_PROFILE_READY": "PENDING",
-    "IJH2_FACTORY_HANDOFF_READY": "PENDING"
-  },
-  "preregistration": "configs/ij_h2/experiment_plan.json",
-  "budget": "configs/ij_h2/campaign_budget.json",
-  "task_ledger": "TASK_LEDGER_IJH2.md",
-  "blockers": "BLOCKERS_IJH2.md",
-  "handoff": "HANDOFF_IJH2.md",
-  "notes": [
-    "Mission order committed verbatim at docs/IJH2_MISSION_ORDER.md (2627 lines).",
-    "All mission-required models are locally available and hash-manifested under IJSDK/models/ij_sdk/ (S1 MiniCPM5-2B, S2 LFM3-1.7B, S3 Qwen3.5-2B, I1 Qwen3-8B, I2 Qwen3-14B) plus LFM3 Pi LoRA adapter in IJNANO/models/adapters for E09.",
-    "Formal physical experiments stay BLOCKED until an IJH2-scoped EAE release is obtained from the existing PR #13 authority; no self-issued authorization, no reuse of IJ-NANO R-0 scope.",
-    "Official upstream benchmarks (WorkBuddy Docker, OpenCode/Codex executors) are expected BLOCKED on this host per mission section 13; verify during E00 and record."
-  ]
+ "schema_version": 1,
+ "mission": "IJ-H2-1.0",
+ "mission_title": "Harness2 360-degree Capability Discovery, Causal Validation & JobBot Acceleration",
+ "updated_utc": "2026-11-30T19:00:00Z",
+ "campaign_start_utc": "2026-11-30T13:22:30Z",
+ "campaign_start_local": "2026-11-30T21:22:30+08:00",
+ "campaign_deadline_utc": "2026-11-30T23:22:30Z",
+ "campaign_deadline_local": "2026-12-01T07:22:30+08:00",
+ "reporting_boundary_utc": "2026-11-30T22:22:30Z",
+ "budget_note": "10h wall-clock from first recon call; deadline frozen at start; no reset on interruption/resume; final 60 min reserved for analysis, integrity verification, reporting, publication.",
+ "mission_order": "docs/IJH2_MISSION_ORDER.md",
+ "mission_order_sha256_prefix": "e41e66bfe51020a7",
+ "upstream": {
+  "repository": "https://github.com/google-research/harness2",
+  "pinned_revision": "6868817518876de8fd170c6a8354daca273b6191",
+  "clone_dir": "<WORKSPACE>/IJH2/upstream/harness2",
+  "clone_head_verified": "6868817 fix(jobbench): note in the trajectory when a rollout exits non-zero (#122)",
+  "paper": "https://arxiv.org/abs/2610.14224"
+ },
+ "research_branch": "mission/ij-h2-1.0-harness2-360-jobbot-validation",
+ "worktree": "<WORKSPACE>/IJH2/H2",
+ "base_commit": "f0328a54470ae5cd7879f72de60880e6fcd859c3",
+ "base_commit_note": "IJEVAL PR #13 tip; descendant of default branch codex/ij0-tool-calling (169 commits); carries cumulative EAE infrastructure from PR #9/#11/#13 lineage.",
+ "parent_dependencies": {
+  "pr9_ij_slm": "fea7dff75c3defb8d374f83d02bb0d6b95929aac",
+  "pr11_ij_nano": "87c3057dc3649889d6e2db1459534d8253d4c122",
+  "pr13_ij_eval": "f0328a54470ae5cd7879f72de60880e6fcd859c3"
+ },
+ "single_writer": "IJ-H2 session is sole writer of the IJH2/H2 worktree; sibling worktrees (Inclusive-JobBot, IJEVAL, IJNANO, IJSDK) are read-only for this mission.",
+ "host_ownership": {
+  "gpu": "AMD Radeon RX 7900 XTX 24GB, gfx1100, Vulkan primary",
+  "observed_at_recon": "no llama/python inference processes running; no active lease entries found in sibling mission states; IJ-NANO-1.4A panels PLANNED_NOT_DISPATCHED",
+  "lease_policy": "never acquire a second lease for the same device; physical dispatch only under an IJH2-scoped EAE release; release lease when no qualified physical work remains",
+  "runtime_pin": "configs/llama_cpp/engine.json build b12359 commit b1b770d90; binaries installed at <WORKSPACE>/IJNANO/runtime/llama-cpp (read-only reuse, no re-qualification needed for identical binary)"
+ },
+ "authorization_levels": {
+  "AUTH-0": "CPU software preparation, upstream source audit, deterministic demo, upstream tests, adapters (active now)",
+  "AUTH-1": "diagnostic physical execution (requires IJH2-scoped EAE release)",
+  "AUTH-2": "formal development experiments (requires IJH2-scoped EAE release)",
+  "AUTH-3": "protected confirmation (per PR #13 semantics; request only smallest useful scope)"
+ },
+ "gates": {
+  "IJH2_RESEARCH_PLAN_FROZEN": "GRANTED (2026-11-30T13:52Z; mission order committed verbatim docs/IJH2_MISSION_ORDER.md sha256 e41e66bf...; preregistration configs/ij_h2/experiment_plan.json + campaign_budget.json frozen before any model-backed experiment; all decisions-without-guidance recorded)",
+  "IJH2_UPSTREAM_CAPABILITIES_CHARACTERIZED": "GRANTED (2026-11-30T15:20Z; E00 four parallel source audits with file:line evidence; deterministic demo k=1..3 both modes PASS after 4-patch Windows compat; R=4k/P=3k identities independently verified 12/12 cells; upstream tests 10 PASS/5 POSIX-env FAIL root-caused; benchmark feasibility BLOCKED documented)",
+  "IJH2_WINDOWS_LOCAL_MODEL_INTEGRATION_READY": "GRANTED (2026-11-30T17:40Z; bounded structured-action solver + declarative-only SurfaceSpec + LocalLlamaProposer improver channel; 12 world witness tests OK; solver+improver servers resident simultaneously; Vulkan Flash-Attention CPU fallback diagnosed, --flash-attn off pinned, 112 tok/s measured; T1 reasoning policy uniform per 14A contract)",
+  "IJH2_EXPERIMENT_ENVIRONMENTS_QUALIFIED": "GRANTED (2026-11-30T18:30Z; procurement evaluator v2 + INDEPENDENT reference oracle cross-validated: GT 29 positive + 12 negative, witness suite 15+9, mutation battery all-detected; QualificationCertificate issued into PR#13 lineage registry; E01 AUTH-2 release consumer-verified; isolated revocation drill PASS)",
+  "IJH2_SMALL_MODEL_SCREEN_CHARACTERIZED": "PARTIAL (S1 MiniCPM5-2B matched A0/A1/A2 block dispatched under AUTH-2 release; S3/S2 preregistered blocks NOT_RUN on budget; verdicts in evidence/IJH2/runs/e01_S1)",
+  "IJH2_CAUSAL_HARNESS_BENEFIT_CHARACTERIZED": "PENDING (E02 scope not released tonight; S1 A1-vs-A2 screen contrast provides the first causal signal)",
+  "IJH2_EIGHT_COMPONENT_CAUSAL_ATLAS_READY": "NOT_RUN (E03 not dispatched; upstream component mechanics characterized in atlas)",
+  "IJH2_RECURSION_BUDGET_PARETO_READY": "NOT_RUN (E04 not dispatched; upstream k=1 parallel==sequential behavioral equivalence VERIFIED at source)",
+  "IJH2_IMPROVER_CAPABILITY_REQUIREMENTS_CHARACTERIZED": "PARTIAL (I0=LFM3-1.7B improver operates in A2; 8B/14B arms not dispatched)",
+  "IJH2_EXPERIENCE_TRANSFER_CHARACTERIZED": "NOT_RUN (E06 not dispatched; upstream library semantics characterized)",
+  "IJH2_OFFLINE_FACTORY_VALUE_CHARACTERIZED": "NOT_RUN (E07 not dispatched; no break-even claim possible without measurements)",
+  "IJH2_CROSS_OCCUPATION_TRANSFER_CHARACTERIZED": "NOT_RUN (E08 not dispatched; AOI/helpdesk/order worlds not built)",
+  "IJH2_MODEL_HARNESS_INTERACTION_CHARACTERIZED": "NOT_RUN (E09 not dispatched; Pi adapter not qualified on this host this campaign)",
+  "IJH2_EXECUTION_INTEGRITY_GO": "GRANTED (2026-11-30T19:30Z; 95 integrated controls ALL PASS after battery caught a real evaluator invalid-date crash (fixed) and a cert-binding staleness pattern; fail-closed DispatchLedger rechecks checksum+revocation before every rollout/stage; cross-process slot accounting documented as limitation)",
+  "IJH2_RESOURCE_AND_STABILITY_PROFILE_READY": "PARTIAL (112 tok/s FA-off measured; dual-server residency demonstrated; >1h soak not run)",
+  "IJH2_FACTORY_HANDOFF_READY": "PARTIAL (handoff architecture in final report; no duplicate IJ-FACTORY implementation)"
+ },
+ "preregistration": "configs/ij_h2/experiment_plan.json",
+ "budget": "configs/ij_h2/campaign_budget.json",
+ "task_ledger": "TASK_LEDGER_IJH2.md",
+ "blockers": "BLOCKERS_IJH2.md",
+ "handoff": "HANDOFF_IJH2.md",
+ "notes": [
+  "Mission order committed verbatim at docs/IJH2_MISSION_ORDER.md (2627 lines).",
+  "All mission-required models are locally available and hash-manifested under IJSDK/models/ij_sdk/ (S1 MiniCPM5-2B, S2 LFM3-1.7B, S3 Qwen3.5-2B, I1 Qwen3-8B, I2 Qwen3-14B) plus LFM3 Pi LoRA adapter in IJNANO/models/adapters for E09.",
+  "Formal physical experiments stay BLOCKED until an IJH2-scoped EAE release is obtained from the existing PR #13 authority; no self-issued authorization, no reuse of IJ-NANO R-0 scope.",
+  "Official upstream benchmarks (WorkBuddy Docker, OpenCode/Codex executors) are expected BLOCKED on this host per mission section 13; verify during E00 and record."
+ ]
 }

@@ -138,10 +138,16 @@ def build_gate(rel) -> DispatchLedger:
                           max_dispatches=rel["scope"]["dispatch_slots"])
 
 
-def episode_with_gate(server, world, harness, gate, slot, seed):
+def episode_with_gate(server, world, harness, gate, slot, seed, out_dir=None):
     # one roster slot per rollout (episode), not per HTTP model call
     gate.authorize_dispatch(slot)
-    return run_episode(server, world, harness, seed=seed)
+    res = run_episode(server, world, harness, seed=seed)
+    if out_dir is not None:
+        from benchmarks.ij_h2.solver import transcript_markdown
+        ep = out_dir / "episodes" / f"{slot.get('task_id', 'x')}-{slot.get('arm', 'x')}-{slot.get('repeat', 'x')}"
+        ep.parent.mkdir(parents=True, exist_ok=True)
+        ep.write_text(transcript_markdown(world, res), encoding="utf-8")
+    return res
 
 
 def arm_a0(solver_srv, gate, model_key, out_dir):
@@ -155,7 +161,7 @@ def arm_a0(solver_srv, gate, model_key, out_dir):
         res = episode_with_gate(solver_srv, world, "\n\n".join(
             PROFESSIONAL_HARNESS[k].strip() for k in
             ("system.md", "guardrails.md", "tool_guidance.md") if PROFESSIONAL_HARNESS[k].strip()),
-            gate, slot, seed=91001)
+            gate, slot, seed=91001, out_dir=out_dir)
         rows.append({"task_id": tid, **{k: v for k, v in
                                         res.__dict__.items() if k != "transcript"}})
         print(f"A0 {tid}: {res.verdict} turns={res.turns} invalid={res.invalid_actions}", flush=True)
@@ -181,7 +187,7 @@ def arm_a1(solver_srv, improver_srv, gate, model_key, out_dir):
             world = registry.build_case(case, lang)
             slot = {"model": model_key, "arm": "A1", "task_id": tid,
                     "repeat": f"rep{i + 1}"}
-            res = episode_with_gate(solver_srv, world, harness, gate, slot, seed=seed)
+            res = episode_with_gate(solver_srv, world, harness, gate, slot, seed=seed, out_dir=out_dir)
             reps.append({"rep": i + 1, "seed": seed, "verdict": res.verdict,
                          "final_answer": res.final_answer})
             rows.append({"task_id": tid, "repeat": f"rep{i + 1}",
@@ -280,13 +286,17 @@ def main() -> int:
     model_id, model_path = MODEL_ASSETS[args.model]
     solver_srv = llama_server.LlamaServer(model_path, model_id, port=18392)
     h_solver = solver_srv.start()
+    hs = dict(h_solver.__dict__)
+    hs["model_path"] = pathlib.Path(hs["model_path"]).name + " (dir redacted)"
     (out_dir / "admission_solver.json").write_text(json.dumps(
-        {"model": model_id, **h_solver.__dict__}, indent=1, default=str), encoding="utf-8")
+        {"model": model_id, **hs}, indent=1, default=str), encoding="utf-8")
     imp_id, imp_path = IMPROVER_ASSET
     improver_srv = llama_server.LlamaServer(imp_path, imp_id, port=18393)
     h_imp = improver_srv.start()
+    hi = dict(h_imp.__dict__)
+    hi["model_path"] = pathlib.Path(hi["model_path"]).name + " (dir redacted)"
     (out_dir / "admission_improver.json").write_text(json.dumps(
-        {"model": imp_id, **h_imp.__dict__}, indent=1, default=str), encoding="utf-8")
+        {"model": imp_id, **hi}, indent=1, default=str), encoding="utf-8")
 
     arms = [a.strip().upper() for a in args.arms.split(",")]
     summary = {"experiment": EXPERIMENT, "model": args.model, "arms": {}}

@@ -1,0 +1,23 @@
+{
+  "schema": "ijh2.atlas.windows_compat.v1",
+  "upstream_classifier": "Operating System :: POSIX only",
+  "verdict": "functional on native Windows after 4 minimal patches + 1 runtime flag; official benchmark stack remains POSIX/Docker-bound",
+  "patched_defects": [
+    {"id": "W1", "file": "harness2/core/schedule.py:311", "defect": "import fcntl inside _write_summary -> ModuleNotFoundError, first summary write kills every task", "fix": "portable lock msvcrt/fcntl", "reproduction": "demo 0/2 tasks pre-patch (evidence demo_pre_patch_failed)"},
+    {"id": "W2", "file": "harness2/core/tree.py:140", "defect": "read_tree keys keep OS separator; backslash keys silently never match forward-slash lookups (skills/scripts/autotrigger)", "fix": "as_posix()"},
+    {"id": "W3", "file": "harness2/core/proposer.py", "defect": "subprocess text=True without encoding + read_text without encoding (cp1252 mojibake)", "fix": "encoding=utf-8"},
+    {"id": "W4", "file": "harness2/core/runmark.py:119,127", "defect": "default-encoding marker IO", "fix": "encoding=utf-8"}
+  ],
+  "environment_defects": [
+    {"id": "E1", "defect": "git autocrlf corrupted vendored LF fixtures -> 19 provenance hash failures (upstream hashes worked as designed)", "resolution": "LF restoration of ASSETS-referenced files; core.autocrlf=false"},
+    {"id": "E2", "defect": "llama.cpp Vulkan Flash-Attention K/V CPU fallback -> pathological decode (<5 tok/s)", "resolution": "--flash-attn off -> 112 tok/s; matches prior campaigns' --flash-off practice"},
+    {"id": "E3", "defect": "verbose default reasoning consumed the generation budget (EMPTY episodes)", "resolution": "T1 policy --reasoning off uniformly across arms per IJNANO 14A reasoning contract"}
+  ],
+  "unresolved_posix_stack": [
+    "test_jobbench_killed_rollout / test_jobbench_rollout_isolation / test_proposer_session_errors: fake-bun shebang stubs executed directly (POSIX exec semantics)",
+    "test_runner_seed: bash runner scripts with PATH shims",
+    "test_baseline_judge: minimal env whitelist drops Windows-required SystemRoot",
+    "benchmarks: os.killpg/start_new_session group kills, GNU timeout, /tmp workspaces, .venv/bin/python paths, Docker/WorkBuddy",
+    "disposition: not patched (out of local research scope; local substrate does not use the POSIX runner stack); upstream baseline preserved clean, patch reviewable at patches/ij_h2/windows-compat.patch"
+  ]
+}

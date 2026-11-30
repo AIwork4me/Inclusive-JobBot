@@ -83,7 +83,7 @@ class AgentWorkspace:
 
 
 def agent_loop(server: llama_server.LlamaServer, *, system: str, mission: str,
-               workspace: AgentWorkspace, max_turns: int = 24, max_tokens: int = 1024,
+               workspace: AgentWorkspace, max_turns: int = 10, max_tokens: int = 640,
                finished_text_prefix: str | None = None) -> tuple[str, int, int]:
     """Run one bounded agent loop; returns (final_text, model_calls, tool_calls)."""
     messages = [

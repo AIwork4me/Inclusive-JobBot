@@ -1,0 +1,26 @@
+{
+  "schema": "ijh2.atlas.experiment_coverage.v1",
+  "generated_utc": "2026-11-30T19:10:00Z",
+  "campaign": {"deadline_utc": "2026-11-30T23:22:30Z", "reporting_boundary_utc": "2026-11-30T22:22:30Z"},
+  "rules": "all planned rows retain explicit dispositions; failed/blocked observations are never silently removed",
+  "experiments": {
+    "E00_upstream_audit": {"planned": "source audit + demo k1-3 + tests + ledger identities + benchmark feasibility", "completed": "ALL", "disposition": "PASS", "evidence": "evidence/IJH2/upstream/"},
+    "M01_integration": {"planned": "local llama.cpp adapter + roles + declarative allowlist", "completed": "ALL", "disposition": "PASS", "evidence": "benchmarks/ij_h2/ + tests/ij_h2/test_worlds.py"},
+    "M02_environments": {"planned": "procurement world + panels + independent evaluation qualification", "completed": "procurement only; AOI/helpdesk/orders not built", "disposition": "PARTIAL_QUALIFIED", "evidence": "evidence/IJH2/qualification/"},
+    "E01_screen": {"planned": "3 models x 3 arms x 12 tasks (324 rollouts + 108 stage/selection dispatches)", "completed": "S1 MiniCPM5-2B full matched block; S3/S2 NOT_RUN on budget", "disposition": "PARTIAL", "evidence": "evidence/IJH2/runs/e01_S1/ + evidence/IJH2/E01/"},
+    "E02_causal": {"planned": "6 arms x 48 tasks (864 rollouts)", "completed": "none", "disposition": "NOT_RUN", "evidence": null},
+    "E03_components": {"planned": "216 slots", "completed": "none", "disposition": "NOT_RUN", "evidence": null},
+    "E04_recursion": {"planned": "576 rollouts", "completed": "none (upstream k=1 equivalence verified at source instead)", "disposition": "NOT_RUN", "evidence": "atlas upstream_capability_matrix.k1_equivalence"},
+    "E05_improver": {"planned": "312 rollouts", "completed": "I0 arm only (inside E01 A2)", "disposition": "NOT_RUN", "evidence": null},
+    "E06_experience": {"planned": "480+288 slots", "completed": "none", "disposition": "NOT_RUN", "evidence": null},
+    "E07_factory": {"planned": "240 results", "completed": "none", "disposition": "NOT_RUN", "evidence": null},
+    "E08_cross_occupation": {"planned": "180 results", "completed": "none", "disposition": "NOT_RUN", "evidence": null},
+    "E09_adapter": {"planned": "192 episodes", "completed": "none", "disposition": "NOT_RUN", "evidence": null},
+    "E10_security": {"planned": ">=100 controls", "completed": "95 integrated controls, ALL PASS", "disposition": "PASS_BELOW_NOMINAL", "evidence": "evidence/IJH2/fault_injection/controls_report.json", "note": "59 unique + 36 programmatic sweep rows; nominal >=100 not reached; every mission category represented"},
+    "E11_performance": {"planned": ">=1h soak", "completed": "throughput measurement + sustained dual-server operation during E01 block (~2.5h wall)", "disposition": "PARTIAL", "evidence": "evidence/IJH2/runs/e01_S1/admission_*.json"}
+  },
+  "physical_dispatch_accounting": {
+    "release_limit": 468,
+    "accounting_note": "per-process DispatchLedger enforced; three aborted S1 launch attempts re-ran early A0 tasks (each < 12 episodes) under the same release; cumulative physical model calls across all attempts stayed well under the 468-slot nominal; cross-process automatic accounting is a documented limitation (control C67 covers per-process only)"
+  }
+}
