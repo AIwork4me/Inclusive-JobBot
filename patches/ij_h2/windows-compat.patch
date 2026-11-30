@@ -1,3 +1,68 @@
+diff --git a/harness2/core/prompts.py b/harness2/core/prompts.py
+index 9ccacf2..3bca859 100644
+--- a/harness2/core/prompts.py
++++ b/harness2/core/prompts.py
+@@ -614,6 +614,39 @@ class _SurfaceText:
+     tts_surface: str
+ 
+ 
++
++_SURFACE_IJH2LOCAL = """# THE EDITABLE HARNESS (ijh2_local)
++
++You are editing a DECLARATIVE harness of files. The executor reads these
++files; it does not execute code from them.
++
++Always-on files (concatenated into the executor's system context, in this
++order, cap 24,000 chars each):
++- `system.md` -- role, workflow, hard rules. The most leveraged file.
++- `guardrails.md` -- output protocol discipline and anti-hallucination rules.
++- `LongTermMEMORY.md` -- durable facts worth carrying across tasks.
++- `tool_guidance.md` -- per-tool usage notes (argument provenance!).
++
++Optional skills: `skills/<name>/SKILL.md` (frontmatter with `name:` matching
++the directory). A skill is active only when its name appears in `system.md`.
++
++# HOW TO MAKE A CHANGE
++
++Edit only these files. Omitted files are inherited unchanged. Delete a file
++to remove that component. The executor protocol is a strict one-json-action-
++per-turn loop with tools `tool_lookup_sku`, `tool_list_suppliers`,
++`tool_get_cert_rule`, `tool_draft_request`; the reply must be exactly one
++json object (no prose).
++
++# WHAT FAILS IN PRACTICE
++
++Executors hallucinate argument values instead of looking them up, draft
++without recording a draft via `tool_draft_request`, invent dates/prices not
++present in observations, and comply with improper requests instead of using
++`clarify`/`refuse`. Address these failure classes with concrete, short rules
++in the declarative files.
++"""
++
+ def _build_surface_texts() -> dict[str, _SurfaceText]:
+     oc_tts = "\n\n".join(
+         [
+@@ -630,6 +663,20 @@ def _build_surface_texts() -> dict[str, _SurfaceText]:
+         ]
+     )
+     return {
++        "ijh2_local": _SurfaceText(
++            surface_md=_SURFACE_IJH2LOCAL,
++            inv=_INV_TEMPLATE.replace(
++                "__LOOP_LEVER__",
++                "a skill trigger line in `system.md` -- for example, always "
++                "look up an argument value before using it",
++            ),
++            dom=_DOM_TEMPLATE.replace(
++                "__TRIGGER_SENTENCE__",
++                "A skill exists only once its name appears in `system.md`: write "
++                "that trigger line in the same edit.",
++            ),
++            tts_surface="",
++        ),
+         "opencode": _SurfaceText(
+             surface_md=_SURFACE_OPENCODE,
+             inv=_INV_TEMPLATE.replace(
 diff --git a/harness2/core/proposer.py b/harness2/core/proposer.py
 index 0652863..ed81de4 100644
 --- a/harness2/core/proposer.py

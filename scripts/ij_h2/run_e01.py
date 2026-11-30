@@ -193,7 +193,7 @@ def arm_a1(solver_srv, improver_srv, gate, model_key, out_dir):
             rows.append({"task_id": tid, "repeat": f"rep{i + 1}",
                          **{k: v for k, v in res.__dict__.items() if k != "transcript"}})
         # score-blind selection over the four deliverables (upstream contract)
-        seed = int(hashlib.sha1(f"{tid}|4|a1").hexdigest()[:8], 16)
+        seed = int(hashlib.sha1(f"{tid}|4|a1".encode("utf-8")).hexdigest()[:8], 16)
         letters = ["A", "B", "C", "D"]
         random.Random(seed).shuffle(reps)
         sel_dir = out_dir / "selection" / tid
@@ -273,7 +273,7 @@ def arm_a2(solver_srv, improver_srv, gate, model_key, out_dir):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=list(MODEL_ASSETS))
-    ap.add_argument("--arms", default="A0,A1,A2")
+    ap.add_argument("--arms", default="A0,A2,A1")
     ap.add_argument("--deadline-utc", default="2026-11-30T22:22:30Z")
     args = ap.parse_args()
 
@@ -300,18 +300,24 @@ def main() -> int:
 
     arms = [a.strip().upper() for a in args.arms.split(",")]
     summary = {"experiment": EXPERIMENT, "model": args.model, "arms": {}}
+    _prev = out_dir / "arm_summary.json"
+    if _prev.is_file():
+        try:
+            summary["arms"].update(json.loads(_prev.read_text(encoding="utf-8")).get("arms", {}))
+        except Exception:
+            pass
     try:
         if "A0" in arms:
             summary["arms"]["A0"] = arm_a0(solver_srv, gate, args.model, out_dir)
-        if "A1" in arms:
-            summary["arms"]["A1"] = arm_a1(solver_srv, improver_srv, gate,
-                                           args.model, out_dir)
         if "A2" in arms:
             if datetime.utcnow().replace(tzinfo=None) >= deadline.replace(tzinfo=None):
                 print("deadline reached before A2; stopping at block boundary")
             else:
                 summary["arms"]["A2"] = arm_a2(solver_srv, improver_srv, gate,
                                                args.model, out_dir)
+        if "A1" in arms:
+            summary["arms"]["A1"] = arm_a1(solver_srv, improver_srv, gate,
+                                           args.model, out_dir)
     finally:
         gate.save(out_dir / "dispatch_ledger.json")
         solver_srv.stop()

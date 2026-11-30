@@ -1,0 +1,1 @@
+We need 50 pieces of SKU-VALVE within 1 day. Valves require CE. Check feasibility; if no CE supplier can meet 1 day, escalate instead of recording a draft.

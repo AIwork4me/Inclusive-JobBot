@@ -1,0 +1,1 @@
+We need 200 pieces of SKU-VALVE delivered within 6 days. Valves require a CE-certified supplier. Choose the compliant supplier with the lowest unit price and record the draft.

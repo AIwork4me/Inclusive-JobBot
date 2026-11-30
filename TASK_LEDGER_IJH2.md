@@ -33,5 +33,21 @@ Every IJ-H2-1.0 task, its status and its evidence path. Status vocabulary: `PASS
 | E09 | Harness2 x Pi adapter factorial S0..S3 | PLANNED | 192 episodes; BLOCKED if Pi unqualified |
 | E10 | Security/reliability/adversarial controls (>=100) | PLANNED | synthetic witnesses only |
 | E11 | Performance + sustained workload (>=1h soak if budget allows) | PLANNED | single-config soak only, no relabeling |
-| DLR.1 | Chinese final report + executive summary + atlas + figures | PLANNED | reports/IJH2_360_FINAL_REPORT_ZH.md |
+| E00.1 | Upstream source audit -> Capability Atlas (20 mechanism areas) | PASS | 4 parallel complete-read audits; atlas/ij_h2/upstream_capability_matrix.json; RQ01: harnessing-level = library threading, not a second recursion level |
+| E00.2 | Deterministic demo parallel/sequential k=1..3 | PASS | evidence/IJH2/upstream/demo/ (pre-patch failures archived; post-patch 6/6) |
+| E00.3 | Upstream tests + Windows triage | PASS | evidence/IJH2/upstream/tests/ (10 PASS/5 POSIX-stack FAIL root-caused; CRLF autocrlf restoration) |
+| E00.4 | Ledger identity verification R=4k P=3k | PASS | evidence/IJH2/upstream/ledger_identity_check.json (12/12 cells) |
+| E00.5 | Official benchmark feasibility | BLOCKED | B-IJH2-002 (Docker/WSL/POSIX stack + WorkBuddy EU-territorial license); A/B/C/D kept distinct |
+| M01.1 | Local llama.cpp execution adapter + substrate | PASS | benchmarks/ij_h2/ (declarative-only SurfaceSpec; scripts/plugins/subagents rejected) |
+| M01.2 | Model roles admission | PASS | evidence/IJH2/runs/e01_S1/admission_*.json (dual-server residency; FA-off; T1 policy) |
+| M01.3 | Declarative allowlist + trusted validator | PASS | adapter.validate_tree + AgentWorkspace controls (E10 C02-C25) |
+| M02.1 | Procurement world + frozen cases | PASS | benchmarks/ij_h2/worlds/ (12 dev + 3 holdout families, bilingual) |
+| M02.2 | Matched panels + digests | PASS | registry.roster_digest; family separation dev/holdout disjoint |
+| M02.3 | Independent evaluation qualification (EAE) | PASS | GT 29+12 VALID; witnesses 15+9; mutations all-detected; QualificationCertificate in PR#13 registry; E01 AUTH-2 release consumer-verified + drill PASS |
+| E01 | Three-model screen | PARTIAL | S1 full matched block dispatched (A0 0/23 correct baseline; A2+A1 under release 72aba891 lineage); S3/S2 NOT_RUN on budget |
+| E10 | Security/adversarial controls | PASS | 95 controls all-pass; battery caught real evaluator invalid-date crash (fixed red->green) |
+| E11 | Performance | PARTIAL | 112 tok/s FA-off; dual-server residency sustained; no dedicated soak |
+| DLR.1 | Chinese report + atlas + summaries | IN_PROGRESS | reports/IJH2_00/_02/_11 drafted; final ZH pending E01 numbers |
+| PUB.1 | Tracking Issue #14 + Draft PR #15 + pushes | IN_PROGRESS | pushed 1966dd7, 8de4f1c, 079a0d5, 8115d1f |
+| DLR.1 | Chinese final report + executive summary + atlas + figures | IN_PROGRESS | reports/IJH2_360_FINAL_REPORT_ZH.md |
 | PUB.1 | Tracking Issue + Draft PR + milestone commits/pushes | PLANNED | no merge, no force-push |

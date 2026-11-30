@@ -16,6 +16,7 @@ import hashlib
 import json
 import socket
 import subprocess
+import tempfile
 import sys
 import time
 import urllib.error
@@ -89,9 +90,11 @@ class LlamaServer:
             "--flash-attn", "off",
             "--reasoning", "off",
         ]
+        log_path = Path(tempfile.gettempdir()) / f"ijh2_llama_{self.port}.log"
+        self._log_f = open(log_path, "w", encoding="utf-8")
         self.proc = subprocess.Popen(
             cmd,
-            stdout=subprocess.PIPE,
+            stdout=self._log_f,
             stderr=subprocess.STDOUT,
             text=True,
             encoding="utf-8",
@@ -138,6 +141,10 @@ class LlamaServer:
                 pass
         self.proc = None
         self.handle = None
+        try:
+            self._log_f.close()
+        except Exception:
+            pass
 
 
 def chat(server: LlamaServer, messages: list[dict], *, max_tokens: int = 1024,
