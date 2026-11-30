@@ -1,0 +1,1825 @@
+{
+  "ag11": "BLOCKED",
+  "cache_policy": {
+    "cache_ram": 0,
+    "ctx_checkpoints": 0,
+    "request_cache": false
+  },
+  "commercial_deployment": "BLOCKED",
+  "dx_m2_physical": "NOT_RUN",
+  "hardware_scope": {
+    "architecture": "gfx1151",
+    "driver": "32.0.22018.5",
+    "gpu_physical_sha256": "3d040bf5c8db2aab70bde885424691185233cb7fbfbc93d8d492375854c93046",
+    "host_sha256": "8c12b292451116a4a0094a06f98d1288ddb8904cb9037a668686e4abecf0c90e",
+    "memory_sources": "Win32_PhysicalMemory Capacity summed, Win32_ComputerSystem TotalPhysicalMemory and native Vulkan device budget.",
+    "memory_topology": "unified",
+    "os": "Windows 11 Pro 10.0.26200",
+    "physical_installed_bytes": 137438953472,
+    "physical_reference": "r0-shortconv-reference.json",
+    "processor": "AMD Ryzen AI MAX+ PRO 395",
+    "radeon": "AMD Radeon 8060S",
+    "reported_installed_memory_field_note": "Per-run installed_memory_bytes is the Win32_ComputerSystem OS-visible total.",
+    "socket_owner": "Each live process PID equaled the loopback listener PID.",
+    "vulkan_budget_mib": 111227,
+    "vulkan_device": "Vulkan0",
+    "vulkan_free_mib_at_launch": 105666,
+    "windows_visible_bytes": 102838439936
+  },
+  "independent_selection": "NO_QUALIFIED_CONFIGURATION",
+  "isolation": {
+    "allow_dynamic_adapter_overrides": false,
+    "fresh_process_for_independent_numerical_baselines": true,
+    "parallel_slots": 1,
+    "sdk_session_per_trajectory": true,
+    "server_process_per_weight": true
+  },
+  "license": {
+    "id": "lfm1.0",
+    "owner_review_required": true,
+    "url": "https://www.liquid.ai/lfm-license"
+  },
+  "mission": "IJ-SLM-1.2",
+  "model": {
+    "expected_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "filename": "LFM3-1.7B-Q8_0.gguf",
+    "metadata": {
+      "architecture": "lfm3",
+      "base_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+      "embedded_template_sha256": "f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818",
+      "tensor_count": 287,
+      "tokenizer_fields": [
+        "tokenizer.ggml.add_bos_token",
+        "tokenizer.ggml.add_eos_token",
+        "tokenizer.ggml.bos_token_id",
+        "tokenizer.ggml.eos_token_id",
+        "tokenizer.ggml.merges",
+        "tokenizer.ggml.model",
+        "tokenizer.ggml.padding_token_id",
+        "tokenizer.ggml.pre",
+        "tokenizer.ggml.token_type",
+        "tokenizer.ggml.tokens"
+      ],
+      "tokenizer_metadata_sha256": "37a4ca852cd2aaeb5e9e7ff073447a81235bf268649329122e9a91b65cc5b1db",
+      "tokenizer_model": "gpt2",
+      "vocabulary_size": 128000
+    },
+    "observed_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+    "quantization": "Q8_0",
+    "repo": "LiquidAI/LFM3-1.7B-GGUF",
+    "revision": "1cea5e3e72a50bd4aed8525478d95ed970219d12",
+    "size": 1846238496,
+    "status": "PASS"
+  },
+  "profiles": [
+    {
+      "adapter": null,
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-c0907b4c66284521b34ccf2e246840ab",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "RESEARCH_QUALIFIED",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r0-Original",
+      "known_defects": [
+        "native route can incorrectly accept invalid adapter selections",
+        "automatic attention repeatability failure"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 86.606,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2427940864,
+        "request_p50_ms": 61.747,
+        "request_p95_ms": 67.424,
+        "request_p99_ms": 70.576,
+        "run_id": "ijslm-12-89ead6acf30d4e70b2db4109cd52c8be",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-repeat-panel.json",
+      "qualification_scope": "historical fixed guarded one-token and synthetic read-only admission",
+      "weight": "Original"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "5bd0ad64448be4eb52b8bd328955af5ae000903a39284f36927d9a6fc89ab517",
+        "file_size": 65897760,
+        "harness": "opencode",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-c0907b4c66284521b34ccf2e246840ab",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "RESEARCH_QUALIFIED",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r0-HA-O",
+      "known_defects": [
+        "native route can incorrectly accept invalid adapter selections",
+        "automatic attention repeatability failure"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.917,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2516103168,
+        "request_p50_ms": 73.101,
+        "request_p95_ms": 78.988,
+        "request_p99_ms": 81.632,
+        "run_id": "ijslm-12-89ead6acf30d4e70b2db4109cd52c8be",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-repeat-panel.json",
+      "qualification_scope": "historical fixed guarded one-token and synthetic read-only admission",
+      "weight": "OpenCode"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "d6b6229d3a4ad59a34a4e54b631a030fa82bb3f79290793522f6690f4aa61593",
+        "file_size": 65897728,
+        "harness": "pi",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 7
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 19
+        },
+        "requests": 19,
+        "rows": 9,
+        "run_id": "ijslm-12-c0907b4c66284521b34ccf2e246840ab",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "RESEARCH_QUALIFIED",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r0-HA-P",
+      "known_defects": [
+        "native route can incorrectly accept invalid adapter selections",
+        "automatic attention repeatability failure"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.484,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2516103168,
+        "request_p50_ms": 73.3,
+        "request_p95_ms": 78.808,
+        "request_p99_ms": 81.874,
+        "run_id": "ijslm-12-89ead6acf30d4e70b2db4109cd52c8be",
+        "token_pass": 116
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-repeat-panel.json",
+      "qualification_scope": "historical fixed guarded one-token and synthetic read-only admission",
+      "weight": "Pi"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "66f03073ac573cb0e2660ccd49e29bd883a54d1657564d172ecc814334708794",
+        "file_size": 65897536,
+        "harness": "hermes",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-c0907b4c66284521b34ccf2e246840ab",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "RESEARCH_QUALIFIED",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r0-HA-H",
+      "known_defects": [
+        "native route can incorrectly accept invalid adapter selections",
+        "automatic attention repeatability failure"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.813,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2516103168,
+        "request_p50_ms": 72.861,
+        "request_p95_ms": 78.109,
+        "request_p99_ms": 82.129,
+        "run_id": "ijslm-12-89ead6acf30d4e70b2db4109cd52c8be",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-repeat-panel.json",
+      "qualification_scope": "historical fixed guarded one-token and synthetic read-only admission",
+      "weight": "Hermes"
+    },
+    {
+      "adapter": null,
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 6
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 18
+        },
+        "requests": 18,
+        "rows": 9,
+        "run_id": "ijslm-12-65078b42dd344d9f93ef79a103c15cd3",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r0-off-Original",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 86.798,
+        "numeric_pass": 116,
+        "peak_gpu_commitment_bytes": 2696425472,
+        "request_p50_ms": 62.443,
+        "request_p95_ms": 68.109,
+        "request_p99_ms": 70.911,
+        "run_id": "ijslm-12-ee01bb0bb9f748289d73b950c79a2b35",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Original"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "5bd0ad64448be4eb52b8bd328955af5ae000903a39284f36927d9a6fc89ab517",
+        "file_size": 65897760,
+        "harness": "opencode",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-65078b42dd344d9f93ef79a103c15cd3",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r0-off-HA-O",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 77.334,
+        "numeric_pass": 100,
+        "peak_gpu_commitment_bytes": 2769850368,
+        "request_p50_ms": 73.572,
+        "request_p95_ms": 79.556,
+        "request_p99_ms": 83.86,
+        "run_id": "ijslm-12-ee01bb0bb9f748289d73b950c79a2b35",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "OpenCode"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "d6b6229d3a4ad59a34a4e54b631a030fa82bb3f79290793522f6690f4aa61593",
+        "file_size": 65897728,
+        "harness": "pi",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 7
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 19
+        },
+        "requests": 19,
+        "rows": 9,
+        "run_id": "ijslm-12-65078b42dd344d9f93ef79a103c15cd3",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r0-off-HA-P",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.314,
+        "numeric_pass": 108,
+        "peak_gpu_commitment_bytes": 2769850368,
+        "request_p50_ms": 74.159,
+        "request_p95_ms": 81.625,
+        "request_p99_ms": 84.149,
+        "run_id": "ijslm-12-ee01bb0bb9f748289d73b950c79a2b35",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Pi"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "66f03073ac573cb0e2660ccd49e29bd883a54d1657564d172ecc814334708794",
+        "file_size": 65897536,
+        "harness": "hermes",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-positive-retest.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-65078b42dd344d9f93ef79a103c15cd3",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "4696947cdbdae100ba54c7a5aec2ab379a26cc50ab844c65fa1f1b693352cf51",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r0-off-HA-H",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.682,
+        "numeric_pass": 108,
+        "peak_gpu_commitment_bytes": 2769850368,
+        "request_p50_ms": 73.452,
+        "request_p95_ms": 80.671,
+        "request_p99_ms": 86.812,
+        "run_id": "ijslm-12-ee01bb0bb9f748289d73b950c79a2b35",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r0-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Hermes"
+    },
+    {
+      "adapter": null,
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 9
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 21
+        },
+        "requests": 21,
+        "rows": 9,
+        "run_id": "ijslm-12-e99e8ebcc81c4c0fb58ec3fd25b93a90",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r1-strict-Original",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 86.918,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2427940864,
+        "request_p50_ms": 61.807,
+        "request_p95_ms": 66.676,
+        "request_p99_ms": 68.223,
+        "run_id": "ijslm-12-926453855c2e4e08ac58e9dcb34c99a1",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Original"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "5bd0ad64448be4eb52b8bd328955af5ae000903a39284f36927d9a6fc89ab517",
+        "file_size": 65897760,
+        "harness": "opencode",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 7
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 19
+        },
+        "requests": 19,
+        "rows": 9,
+        "run_id": "ijslm-12-e99e8ebcc81c4c0fb58ec3fd25b93a90",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r1-strict-HA-O",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.267,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2516103168,
+        "request_p50_ms": 73.483,
+        "request_p95_ms": 78.528,
+        "request_p99_ms": 80.246,
+        "run_id": "ijslm-12-926453855c2e4e08ac58e9dcb34c99a1",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "OpenCode"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "d6b6229d3a4ad59a34a4e54b631a030fa82bb3f79290793522f6690f4aa61593",
+        "file_size": 65897728,
+        "harness": "pi",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 6
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 18
+        },
+        "requests": 18,
+        "rows": 9,
+        "run_id": "ijslm-12-e99e8ebcc81c4c0fb58ec3fd25b93a90",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r1-strict-HA-P",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 77.121,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2516103168,
+        "request_p50_ms": 72.724,
+        "request_p95_ms": 79.173,
+        "request_p99_ms": 82.452,
+        "run_id": "ijslm-12-926453855c2e4e08ac58e9dcb34c99a1",
+        "token_pass": 116
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Pi"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "66f03073ac573cb0e2660ccd49e29bd883a54d1657564d172ecc814334708794",
+        "file_size": 65897536,
+        "harness": "hermes",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-e99e8ebcc81c4c0fb58ec3fd25b93a90",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "auto",
+      "id": "r1-strict-HA-H",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.589,
+        "numeric_pass": 0,
+        "peak_gpu_commitment_bytes": 2516103168,
+        "request_p50_ms": 72.898,
+        "request_p95_ms": 80.075,
+        "request_p99_ms": 83.677,
+        "run_id": "ijslm-12-926453855c2e4e08ac58e9dcb34c99a1",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Hermes"
+    },
+    {
+      "adapter": null,
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 6
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 18
+        },
+        "requests": 18,
+        "rows": 9,
+        "run_id": "ijslm-12-8ccedbf694914a0ca20209158b381714",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r1-strict-off-Original",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 87.025,
+        "numeric_pass": 116,
+        "peak_gpu_commitment_bytes": 2696425472,
+        "request_p50_ms": 62.442,
+        "request_p95_ms": 68.364,
+        "request_p99_ms": 71.165,
+        "run_id": "ijslm-12-3a1548f534ae4580a90d99e6da01fa65",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Original"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "5bd0ad64448be4eb52b8bd328955af5ae000903a39284f36927d9a6fc89ab517",
+        "file_size": 65897760,
+        "harness": "opencode",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 9
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 21
+        },
+        "requests": 21,
+        "rows": 9,
+        "run_id": "ijslm-12-8ccedbf694914a0ca20209158b381714",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r1-strict-off-HA-O",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.651,
+        "numeric_pass": 100,
+        "peak_gpu_commitment_bytes": 2769850368,
+        "request_p50_ms": 73.307,
+        "request_p95_ms": 80.563,
+        "request_p99_ms": 82.229,
+        "run_id": "ijslm-12-3a1548f534ae4580a90d99e6da01fa65",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "OpenCode"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "d6b6229d3a4ad59a34a4e54b631a030fa82bb3f79290793522f6690f4aa61593",
+        "file_size": 65897728,
+        "harness": "pi",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 6
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 18
+        },
+        "requests": 18,
+        "rows": 9,
+        "run_id": "ijslm-12-8ccedbf694914a0ca20209158b381714",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r1-strict-off-HA-P",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 76.786,
+        "numeric_pass": 108,
+        "peak_gpu_commitment_bytes": 2769850368,
+        "request_p50_ms": 73.334,
+        "request_p95_ms": 79.111,
+        "request_p99_ms": 83.335,
+        "run_id": "ijslm-12-3a1548f534ae4580a90d99e6da01fa65",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Pi"
+    },
+    {
+      "adapter": {
+        "alpha": 64,
+        "file_sha256": "66f03073ac573cb0e2660ccd49e29bd883a54d1657564d172ecc814334708794",
+        "file_size": 65897536,
+        "harness": "hermes",
+        "license": "lfm1.0",
+        "loaded_tensor_count": 306,
+        "rank": 32,
+        "scale": 1.0,
+        "tensor_dtype": "F16",
+        "tensor_inventory": "atlas/slm/v1.0/lfm3-harness-adapters/ADAPTER_TENSOR_INVENTORY.json"
+      },
+      "allocation_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-positive.json",
+      "consumer_pilot": {
+        "callbacks": {
+          "PASS": 8
+        },
+        "dataset_sha256": "791645537443e4d990610b768a2e1ed46804dfd3a8bb27501160403a01ec569f",
+        "native_request_bindings": {
+          "exact_sha256": 20
+        },
+        "requests": 20,
+        "rows": 9,
+        "run_id": "ijslm-12-8ccedbf694914a0ca20209158b381714",
+        "tracks": {
+          "direct_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "PASS": 3
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "NOT_RUN": 1,
+              "PASS": 2
+            },
+            "TERMINATION_CORRECTNESS": {
+              "PASS": 3
+            }
+          },
+          "sdk_first": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          },
+          "sdk_streaming": {
+            "EXECUTION_PROCESS_CORRECTNESS": {
+              "FAIL": 1,
+              "PASS": 2
+            },
+            "QUALIFIED_BUSINESS_COMPLETION": {
+              "FAIL": 1,
+              "NOT_RUN": 1,
+              "PASS": 1
+            },
+            "TERMINATION_CORRECTNESS": {
+              "FAIL": 2,
+              "PASS": 1
+            }
+          }
+        }
+      },
+      "disposition": "DIAGNOSTIC_ONLY",
+      "engine": {
+        "backend": "vulkan",
+        "binary_sha256": {
+          "ggml-base.dll": "4339e84ea0c80e201942822d1a672f534b232cb6ff85a4ded05030f15189bb6c",
+          "ggml-cpu.dll": "4e4ea2a0b8d23d4c92e17b6b90d322845c7ba09a4924632998ac20ad4d013699",
+          "ggml-vulkan.dll": "9cc0d9416bf032caa58af66fc7fe700e35a476b74cab94fcb45e08f4eca8213c",
+          "ggml.dll": "0bdf96aa6428fe3715ea7441ca9147bf826c902a36ffe308faab92989c83ed0d",
+          "llama-common.dll": "e7573a81ba8fc85bfe77797e643e05e7f6895d94c29e8301861460337ebbb30a",
+          "llama-server-impl.dll": "003b9139c2003b239bc2b72f7a4180cdeb952897b0573f5eda61f8cbd2365759",
+          "llama-server.exe": "cf5a25e9237eca6e442be87aaa19d1ceffc3bf1520c54b113d0ffdda7362d256",
+          "llama.dll": "2a95306c880544fc5992c754cd38080a8a2d03a406076c153ad4284289b93bbf",
+          "mtmd.dll": "73dad5e36dd5204640b3e43d5a390a06bfe2479d5fff40ac177c37c3b1dccc3e"
+        },
+        "driver": "32.0.22018.5",
+        "engine_build": "b12359-b1b770d90d94cad9e9ea5b993bdbc383a522fb28",
+        "gpu": "AMD Radeon 8060S/gfx1151",
+        "harness_pin_sha256": "412556182ac2d9a719fba81101a534dfbc17800d13d3a19b59b710dbdbe4774b",
+        "installed_memory_bytes": 137438953472,
+        "sdk": "0.1.24"
+      },
+      "flash_attention": "off",
+      "id": "r1-strict-off-HA-H",
+      "known_defects": [
+        "ranked numerical repeatability remains incomplete"
+      ],
+      "observed_repeatability": {
+        "comparisons": 120,
+        "dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+        "median_decode_tokens_per_second": 77.046,
+        "numeric_pass": 108,
+        "peak_gpu_commitment_bytes": 2769850368,
+        "request_p50_ms": 73.765,
+        "request_p95_ms": 80.228,
+        "request_p99_ms": 82.893,
+        "run_id": "ijslm-12-3a1548f534ae4580a90d99e6da01fa65",
+        "token_pass": 120
+      },
+      "physical_evidence": "evidence/IJSLM/RUNTIME_CLOSURE/r1-strict-off-repeat-panel.json",
+      "qualification_scope": "physical routing, repeat and synthetic consumer research",
+      "weight": "Hermes"
+    }
+  ],
+  "protocol": {
+    "context_tokens": 8192,
+    "corrected_sdk": "0.1.24",
+    "diagnostic_sampling": {
+      "greedy": true,
+      "ranked_top_logprobs": 32,
+      "seed": 7107
+    },
+    "direct": true,
+    "max_completion_tokens_per_turn": 768,
+    "profile": "guarded loopback /v1/chat/completions",
+    "sdk_json_and_sse": true
+  },
+  "schema_version": 1,
+  "tolerances": {
+    "ordered_top_logprobs_abs": 1e-05,
+    "scale_one_shared_logprob_min_abs_delta": 0.001
+  },
+  "unsupported": [
+    "production readiness",
+    "external business writes",
+    "shared or multi-slot sessions",
+    "unqualified dynamic adapter switching",
+    "Linux/W7900 portability",
+    "continuous soak"
+  ]
+}

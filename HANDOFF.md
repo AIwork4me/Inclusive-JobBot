@@ -1,5 +1,9 @@
 # Handoff
 
+## IJ-SLM-1.2 runtime closure
+
+Resume Draft PR #9 from the [runtime closure handoff](HANDOFF_IJSLM_RUNTIME_CLOSURE.md). Strict routing passed the Radeon controls. Flash Attention off resolves the original causal witness and leaves residual numerical differences across the broader panel. The Factory research contract is in the [final report](reports/IJSLM_RUNTIME_CLOSURE_FINAL_REPORT.md).
+
 ## LFM3-HA-1.1 runtime and capability panels
 
 Continue Draft PR #9 in the linked `codex/ij-slm-1.0` worktree. Use the existing repository-local assets and GPU lease. The 40-case supplemental action preflight, five-case Extension replay, 16-cell cache factorial and full 720-case transfer panel have portable evidence. [Runtime closure](reports/LFM3_HA_RUNTIME_CAUSAL_CLOSURE.md) · [Transfer results](reports/LFM3_HA_720_TRANSFER_REPORT.md)

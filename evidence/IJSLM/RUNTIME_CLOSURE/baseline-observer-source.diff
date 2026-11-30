@@ -1,0 +1,176 @@
+diff --git a/common/chat.cpp b/common/chat.cpp
+index da29cd6..88c50b1 100644
+--- a/common/chat.cpp
++++ b/common/chat.cpp
+@@ -17,6 +17,8 @@
+ #include "jinja/caps.h"
+ #include "peg-parser.h"
+ 
++#include <nlohmann/json.hpp>
++
+ #include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+@@ -1822,7 +1824,8 @@ common_chat_msg common_chat_peg_parse(const common_peg_arena &          src_pars
+ 
+     //LOG_DBG("Parsing PEG input with format %s: %s\n", common_chat_format_name(params.format), effective_input.text.c_str());
+ 
+-    common_peg_parse_flags flags = COMMON_PEG_PARSE_FLAG_LENIENT;
++    const bool strict_terminal = !is_partial && parser.has_rule("minicpm5-tool-message");
++    common_peg_parse_flags flags = strict_terminal ? COMMON_PEG_PARSE_FLAG_NONE : COMMON_PEG_PARSE_FLAG_LENIENT;
+     if (!is_partial) {
+         flags |= COMMON_PEG_PARSE_FLAG_COMPLETE;
+     }
+@@ -1833,7 +1836,27 @@ common_chat_msg common_chat_peg_parse(const common_peg_arena &          src_pars
+     common_peg_parse_context ctx(std::move(effective_input.text), std::move(effective_input.tokens), flags);
+     auto result = parser.parse(ctx);
+ 
+-    if (result.fail()) {
++    if (strict_terminal && result.success()) {
++        std::set<std::string_view> argument_names;
++        bool duplicate = false;
++        bool invalid_json_value = false;
++        ctx.ast.visit(result, [&](const common_peg_ast_node & node) {
++            if (node.tag == common_chat_peg_builder::TOOL_OPEN) {
++                argument_names.clear();
++            } else if (node.tag == common_chat_peg_builder::TOOL_ARG_NAME) {
++                duplicate |= !argument_names.insert(node.text).second;
++            } else if (node.tag == common_chat_peg_builder::TOOL_ARG_VALUE) {
++                // Check the original spelling before the generic mapper can
++                // normalize it. SAX acceptance does not construct an object.
++                invalid_json_value |= !nlohmann::json::accept(node.text);
++            }
++        });
++        if (duplicate || invalid_json_value || !result.invalid_utf8.empty()) {
++            throw std::runtime_error("The model produced output that does not match the expected peg-native format");
++        }
++    }
++
++    if (result.fail() || (strict_terminal && !result.success())) {
+         // During partial parsing, return partial results if any AST nodes were captured
+         // This allows streaming to work correctly for formats like FUNC_MARKDOWN_CODE_BLOCK
+         if (is_partial && result.end > 0) {
+diff --git a/common/parsers/minicpm5.cpp b/common/parsers/minicpm5.cpp
+index 7609865..76f228f 100644
+--- a/common/parsers/minicpm5.cpp
++++ b/common/parsers/minicpm5.cpp
+@@ -62,9 +62,10 @@ common_chat_params common_chat_params_init_minicpm5(const common_chat_template &
+         if (has_tools && inputs.tool_choice != COMMON_CHAT_TOOL_CHOICE_NONE) {
+             // CDATA lets a value carry characters that would otherwise close the tag (e.g.
+             // </param>); capture the inner text only, excluding the CDATA markers.
++            const std::vector<std::string> raw_end = {"</param>", "</function>", "<param", "<function"};
+             auto string_value = p.choice({
+                 p.literal("<![CDATA[") + p.ac(p.tool_arg_string_value(p.until("]]>")) + p.literal("]]>"), "]]>") + p.tool_arg_close(p.literal("</param>")),
+-                p.negate(p.literal("<![CDATA[")) + p.ac(p.tool_arg_string_value(p.until("</param>")) + p.tool_arg_close(p.literal("</param>")), "</param>")
++                p.negate(p.literal("<![CDATA[")) + p.ac(p.tool_arg_string_value(p.until_one_of(raw_end)) + p.tool_arg_close(p.literal("</param>")), raw_end)
+             });
+ 
+             auto tool_choice = p.choice();
+@@ -107,7 +108,8 @@ common_chat_params common_chat_params_init_minicpm5(const common_chat_template &
+ 
+             auto content = p.content(p.until("<function"));
+ 
+-            return generation_prompt + reasoning + content + tool_calls + p.end();
++            auto tail = inputs.tool_choice == COMMON_CHAT_TOOL_CHOICE_REQUIRED ? tool_calls : p.optional(tool_calls);
++            return p.rule("minicpm5-tool-message", generation_prompt + reasoning + content + tail + p.end());
+         }
+ 
+         return generation_prompt + reasoning + p.content(p.rest()) + p.end();
+diff --git a/tools/server/server-common.cpp b/tools/server/server-common.cpp
+index 0013c09..684b8d0 100644
+--- a/tools/server/server-common.cpp
++++ b/tools/server/server-common.cpp
+@@ -1422,6 +1422,11 @@ json oaicompat_chat_params_parse(
+     auto tools = json_value(body, "tools", json());
+     auto has_tools = tools.is_array() && !tools.empty();
+     auto stream = json_value(body, "stream", false);
++    // This path supports string tool choices. Do not silently weaken an
++    // explicit selection to auto when the request uses an unsupported type.
++    if (body.contains("tool_choice") && !body.at("tool_choice").is_null() && !body.at("tool_choice").is_string()) {
++        throw std::invalid_argument("tool_choice must be auto, none, or required");
++    }
+     auto tool_choice = json_value(body, "tool_choice", std::string("auto"));
+ 
+     if (!opt.use_jinja) {
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index a6059ab..71e6461 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -323,6 +323,7 @@ struct server_slot {
+     common_chat_input generated;
+     std::string  debug_generated_text;
+     llama_tokens generated_tokens;
++    std::string ij07_sampled_bytes;
+     size_t n_sent_text = 0; // number of sent text character (i.e. handle partial UTF-8 on streaming)
+ 
+     std::vector<completion_token_output> generated_token_probs;
+@@ -441,6 +442,7 @@ struct server_slot {
+             spec_ckpt.clear();
+         }
+         generated_tokens.clear();
++        ij07_sampled_bytes.clear();
+         generated_token_probs.clear();
+         json_schema = json();
+ 
+@@ -1108,6 +1110,7 @@ private:
+ 
+     int trace = 0;        // env: LLAMA_TRACE
+     int slots_debug = 0;  // env: LLAMA_SERVER_SLOTS_DEBUG
++    std::string ij07_trace_path;
+     int slots_n_diff = 0; // env: LLAMA_SERVER_SLOTS_N_DIFF
+ 
+     int n_empty_consecutive = 0;
+@@ -1564,6 +1567,9 @@ private:
+         {
+             const char * LLAMA_SERVER_SLOTS_DEBUG = getenv("LLAMA_SERVER_SLOTS_DEBUG");
+             slots_debug = LLAMA_SERVER_SLOTS_DEBUG ? atoi(LLAMA_SERVER_SLOTS_DEBUG) : 0;
++            if (const char * path = getenv("LLAMA_IJ07_TRACE_PATH")) {
++                ij07_trace_path = path;
++            }
+ 
+             if (slots_debug) {
+                 SRV_WRN("LLAMA_SERVER_SLOTS_DEBUG = %d\n", slots_debug);
+@@ -2144,6 +2150,9 @@ private:
+         slot.sampled = result.tok;
+ 
+         slot.generated.append(token_str, result.tok);
++        if (!ij07_trace_path.empty() && slot.task->params.return_tokens) {
++            slot.ij07_sampled_bytes += token_str;
++        }
+         if (slot.task->params.return_tokens) {
+             slot.generated_tokens.push_back(result.tok);
+         }
+@@ -2405,6 +2414,33 @@ private:
+     }
+ 
+     void send_final_response(server_slot & slot) {
++        // Loopback diagnostic only. Observe the generation before JSON/SSE formatting.
++        if (!ij07_trace_path.empty() && slot.task->params.return_tokens) {
++            const auto exact_bytes = [](const std::string & bytes) {
++                static constexpr char hex[] = "0123456789abcdef";
++                std::string encoded;
++                encoded.reserve(bytes.size() * 2);
++                for (const unsigned char c : bytes) {
++                    encoded.push_back(hex[c >> 4]);
++                    encoded.push_back(hex[c & 15]);
++                }
++                return encoded;
++            };
++            const json trace = {
++                {"completion_id", slot.task->params.oaicompat_cmpl_id},
++                {"prompt_token_ids", slot.task->tokens.get_tokens()},
++                {"sampled_token_ids", slot.generated_tokens},
++                {"sampled_bytes_hex", exact_bytes(slot.ij07_sampled_bytes)},
++                {"pre_parser_bytes_hex", exact_bytes(slot.generated.text)},
++                {"generation_settings", slot.task->params.to_json()},
++                {"stream", slot.task->params.stream},
++                {"truncated", slot.truncated},
++            };
++            std::ofstream file(ij07_trace_path, std::ios::binary | std::ios::app);
++            if (!(file << trace.dump_safe() << '\n' << std::flush)) {
++                SRV_ERR("%s", "cannot write IJ-0.7 generation trace\n");
++            }
++        }
+         auto res = std::make_unique<server_task_result_cmpl_final>();
+ 
+         res->id      = slot.task->id;

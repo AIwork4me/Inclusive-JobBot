@@ -1,5 +1,9 @@
 # Blockers
 
+## IJ-SLM-1.2 runtime closure
+
+The [mission blocker ledger](BLOCKERS_IJSLM_RUNTIME_CLOSURE.md) records the pending Vulkan mechanism investigation, failed broad numerical threshold, formal runtime and soak admission, and independent owner tasks.
+
 ## LFM3-HA-1.1
 
 - **Native SDK source access.** Runtime engineering isolated the output-retry configuration trigger using the exact SDK and a scripted loopback provider. The public Python package serializes the retry config and launches the native harness. Review of the native OpenAI request-builder branch requires the corresponding `localharness` source.
