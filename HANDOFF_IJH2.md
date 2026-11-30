@@ -1,0 +1,26 @@
+# HANDOFF_IJH2
+
+Where IJ-H2-1.0 stands and how to resume.
+
+## Current state (frozen at plan freeze)
+
+- Worktree: `<WORKSPACE>/IJH2/H2`, branch `mission/ij-h2-1.0-harness2-360-jobbot-validation`, base `f0328a5` (IJEVAL PR #13 tip).
+- Upstream: `<WORKSPACE>/IJH2/upstream/harness2` @ `6868817518876de8fd170c6a8354daca273b6191` (clean, no local edits; patches live in this repo under `patches/ij_h2/`).
+- Campaign deadline (frozen): 2026-11-30T23:22:30Z (local 2026-12-01 07:22:30 +0800). Reporting boundary: 22:22:30Z (local 06:22). No resets.
+- GPU: idle at recon; physical work gated on B-IJH2-001 (IJH2-scoped EAE release). CPU work (AUTH-0) unblocked.
+
+## Resume instructions
+
+1. Read `MISSION_STATE_IJH2.json` (gates), `TASK_LEDGER_IJH2.md` (progress), `BLOCKERS_IJH2.md` (open blockers).
+2. Preregistration: `configs/ij_h2/experiment_plan.json` — do not change sample sizes after interim outcomes.
+3. Wave A (CPU): E00 upstream audit/demo/tests → M01 adapter → M02 worlds/panels/EAE qualification.
+4. Wave B (physical, needs B-IJH2-001 resolved): E01 screen → E02 causal → E03/E04/E05 matched blocks, breadth before scale.
+5. Waves C/D as budget allows; reserve the final 60 minutes regardless of state.
+6. Commit discipline: scan_sensitive redaction, ledger/state updates, regression tests, small commits, normal push, verify remote SHA.
+
+## Do-not-do list
+
+- Never edit sources of a running sibling experiment; single-writer per worktree; sibling worktrees are read-only for this mission.
+- Never reuse IJ-NANO R-0 authorization for Harness².
+- Never let shell pipelines mask nonzero failures (no `|` masking on gates).
+- Never count soak repeats as independent business observations; never treat rollouts as independent tasks.

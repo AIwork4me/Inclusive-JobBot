@@ -1,0 +1,37 @@
+# TASK_LEDGER_IJH2
+
+Every IJ-H2-1.0 task, its status and its evidence path. Status vocabulary: `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`, `IN_PROGRESS`, `PLANNED`.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| R0.1 | Read AGENTS.md + reconcile host/GPU ownership | PASS | No inference processes running at recon (2026-11-30T13:22Z); no active lease entries; IJ-NANO-1.4A panels PLANNED_NOT_DISPATCHED; GPU idle but physical dispatch gated on IJH2-scoped EAE release |
+| R0.2 | Reconcile remote identities (PR #9/#11/#13, issues, branches) | PASS | PR #9 fea7dff (codex/ij-slm-1.0), PR #11 87c3057 (mission/ij-nano-1.0), PR #13 f0328a5 (mission/ij-eval-assurance-1.0); issues #12/#10/#7/#5/#3/#1 OPEN; origin/HEAD = codex/ij0-tool-calling |
+| R0.3 | Verify IJEVAL tip descends from default branch | PASS | merge-base check: codex/ij0-tool-calling is ancestor of f0328a5 (+169 commits) |
+| R0.4 | Create dedicated worktree + research branch | PASS | <WORKSPACE>/IJH2/H2 @ mission/ij-h2-1.0-harness2-360-jobbot-validation from f0328a5 |
+| R0.5 | Clone upstream harness2 at pinned revision | PASS | <WORKSPACE>/IJH2/upstream/harness2 @ 6868817 (#122 jobbench trajectory note) |
+| R0.6 | Commit mission order verbatim | PASS | docs/IJH2_MISSION_ORDER.md (2627 lines, sha256 prefix e41e66bfe51020a7) |
+| R0.7 | Freeze preregistration + budget + ledgers, gate IJH2_RESEARCH_PLAN_FROZEN | IN_PROGRESS | configs/ij_h2/experiment_plan.json, configs/ij_h2/campaign_budget.json, MISSION_STATE_IJH2.json, BLOCKERS_IJH2.md, HANDOFF_IJH2.md |
+| E00.1 | Upstream source audit -> Capability Atlas (20 mechanism areas) | PLANNED | reports/IJH2_00_UPSTREAM_SOURCE_AND_REPRODUCTION.md + atlas/ij_h2/upstream_capability_matrix.json |
+| E00.2 | Deterministic demo: parallel k=1,2,3 and sequential k=1,2,3 on Windows venv | PLANNED | evidence/IJH2/upstream/demo/ |
+| E00.3 | Upstream test discovery + execution + Windows triage | PLANNED | evidence/IJH2/upstream/tests/ |
+| E00.4 | Ledger identity verification (R=4k, P=3k) | PLANNED | evidence/IJH2/upstream/ledger_audit/ |
+| E00.5 | Official benchmark feasibility audit (JobBench/LAB/WorkBuddy) | PLANNED | expected BLOCKED for Docker/WorkBuddy on this host; record exact reasons |
+| M01.1 | Local llama.cpp execution adapter (substrate) + local channel | PLANNED | benchmarks/ij_h2/... label as adaptation, not upstream-native |
+| M01.2 | Model roles admission (S1/S2/S3, I0/I1/I2, selector, EAE evaluator) | PLANNED | evidence/IJH2/admission/ |
+| M01.3 | Declarative allowlisted Harness-edit interface + trusted validator | PLANNED | harness patches never raw-executed |
+| M02.1 | Four synthetic professional domains + deterministic worlds | PLANNED | procurement (primary), AOI, IT helpdesk, order management |
+| M02.2 | Matched bilingual panels + family separation + freeze | PLANNED | evidence/IJH2/rosters/ |
+| M02.3 | EAE evaluation qualification (independent controls + witnesses) | PLANNED | request IJH2 scope from PR #13 authority; gate IJH2_EXPERIMENT_ENVIRONMENTS_QUALIFIED |
+| E01 | Three-model screen: 3x3x12, A0/A1/A2 | PLANNED | 324 nominal rollouts |
+| E02 | Primary causal validation H0/H1/HC/H2/H3/H4 on 48 tasks | PLANNED | 864 nominal rollouts + 432 stages |
+| E03 | Eight-component ablation (single-component + leave-one-out) | PLANNED | 216 slots nominal |
+| E04 | Parallel vs sequential recursion k=1..3 | PLANNED | 576 rollouts + 432 stages nominal |
+| E05 | Solver-improver interaction (2B/8B/14B improvers) | PLANNED | 312 rollouts nominal |
+| E06 | Experience library + accumulation stream + frozen transfer audit | PLANNED | 60-task stream, 24 unseen worlds, 4 checkpoints |
+| E07 | Offline factory vs online comparison P0..P4 | PLANNED | 240 task-level results |
+| E08 | Cross-occupation transfer (AOI/helpdesk/orders) | PLANNED | 180 task-level results |
+| E09 | Harness2 x Pi adapter factorial S0..S3 | PLANNED | 192 episodes; BLOCKED if Pi unqualified |
+| E10 | Security/reliability/adversarial controls (>=100) | PLANNED | synthetic witnesses only |
+| E11 | Performance + sustained workload (>=1h soak if budget allows) | PLANNED | single-config soak only, no relabeling |
+| DLR.1 | Chinese final report + executive summary + atlas + figures | PLANNED | reports/IJH2_360_FINAL_REPORT_ZH.md |
+| PUB.1 | Tracking Issue + Draft PR + milestone commits/pushes | PLANNED | no merge, no force-push |
