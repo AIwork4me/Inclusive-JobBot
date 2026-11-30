@@ -29,7 +29,7 @@ from .admission import git_head
 from .ha11_compatibility_admission import cases as development_cases
 from .ha11_preflight import CORRECTED, DIRECT, FLAGS as SDK_FLAGS, FixedChatClient, checked_runtime, trial
 from .tc_capability_replay import assess
-from .tc_v3 import FIRST_SEED
+from .tc_v3 import FIRST_SEED, HERE as TC_DATA, verify_freeze
 from .sdk_adapter_development import require_idle_controller
 from .ha11_shortconv import compare_states, snapshot
 
@@ -46,6 +46,7 @@ SHORTCONV_MODES = {
     "no-flash-attention": {},
 }
 TRACE_PATCH = PATCH.with_name("llama-b12359-observe-shortconv-graph.patch")
+ATTENTION_PATCH = PATCH.with_name("llama-b12359-observe-flash-attention.patch")
 TENSOR_TRACE = "IJSLM_SHORTCONV_TENSOR_TRACE"
 PILOT_TRACKS = ("direct_first", "sdk_first", "sdk_streaming")
 LAYOUT = {"state_layers": [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23],
@@ -208,6 +209,35 @@ def shortconv(client, folder, fresh_mode, tensor_trace=None, *, short_only=False
     return modes
 
 
+def repeat_roster():
+    verify_freeze()
+    cases = [json.loads(line) for line in (TC_DATA / "development-public.jsonl").read_bytes().splitlines()]
+    unique = {}
+    for case in sorted(cases, key=lambda row: row["case_id"]):
+        unique.setdefault(case["prompt"], case["case_id"])
+    if len(unique) != 30:
+        raise ValueError("expected 30 distinct frozen development prompts")
+    return {ident: prompt for prompt, ident in unique.items()}
+
+
+def repeat_panel(client, roster):
+    rows = []
+    for ident, prompt in roster.items():
+        status, _, _ = client.post("/slots/0?action=erase", {})
+        if status != 200:
+            raise ValueError("pre-task sequence erase failed")
+        probes = [cache.sample(client, prompt, False) for _ in range(5)]
+        initial = probes[0]
+        rows.append({"case_id": ident, "initial": initial, "repeats": [
+            {"tokens": result["tokens"], "timings": result["timings"],
+             "score_sha256": fingerprint(result["logprobs"]),
+             "numerical_equivalence": ha.verdict(cache.same_numerics(initial, result)),
+             "exact_token_equivalence": ha.verdict(initial["tokens"] == result["tokens"])}
+            for result in probes[1:]
+        ]})
+    return rows
+
+
 def agent_pilot(port, folder, run_id, harness, cohort, trace):
     client = FixedChatClient(port, trace, max_nonstream_calls=12)
     rows = []
@@ -283,28 +313,36 @@ def run(args):
         trace_patch = candidate.get("tensor_observer_patch_sha256")
         if trace_patch and (args.mode != "shortconv" or not strict or digest(TRACE_PATCH) != trace_patch):
             raise ValueError("tensor observer requires the exact ShortConv diagnostic patch")
+        attention_patch = candidate.get("attention_observer_patch_sha256")
+        if attention_patch and (not trace_patch or digest(ATTENTION_PATCH) != attention_patch):
+            raise ValueError("attention observer patch digest differs")
         instrumented = bool(trace_patch)
         runtime_name = "R1-strict-trace" if instrumented else ("R1-strict" if strict else "R1")
         binary, joint_pin = engine / "llama-server.exe", pin | {"binary_sha256": files}
     cohort = development_cases() if args.mode == "agent-pilot" else None
+    roster = repeat_roster() if args.mode == "repeat-panel" else None
     run_id = "ijslm-12-" + uuid4().hex
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"run_id": run_id, "git_sha": git_head(), "runner_sha256": digest(Path(__file__)),
               "order_sha256": digest(ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"),
               "runtime": runtime_name, "host": host(),
               "shortconv_intervention": args.shortconv_intervention, "runtime_env": runtime_overrides,
+              "flash_attention": "off" if args.flash_off or args.shortconv_intervention == "no-flash-attention" else "auto",
               "engine": joint_pin, "base": registry["base"]["asset"], "core_trial_attribution": 0,
               "dataset_sha256": fingerprint({"mode": args.mode, "seed": ha.SEED, "prompts": cache.PROMPTS}),
               "arms": {}}
     if cohort:
         report["dataset_sha256"] = fingerprint([cohort, PILOT_TRACKS, FIRST_SEED])
+    if roster:
+        report["dataset_sha256"] = fingerprint([list(roster.items()), ha.SEED, 5])
     if report["host"]["driver"] != joint_pin["driver"]:
         raise ValueError("Radeon driver differs from the frozen runtime")
     if args.mode == "cpu-shortconv":
         cpu_reference(args, binary, model, handoff, report)
         return
     weights = {"routing": ["HA-O"], "shortconv": ["Original", "fresh-short", "fresh-warm"],
-               "positive": list(cache.WEIGHTS), "agent-pilot": list(cache.WEIGHTS)}[args.mode]
+               "positive": list(cache.WEIGHTS), "agent-pilot": list(cache.WEIGHTS),
+               "repeat-panel": list(cache.WEIGHTS)}[args.mode]
     if args.shortconv_intervention != "reference":
         weights = ["Original"]
     for name in weights:
@@ -313,8 +351,6 @@ def run(args):
         folder = args.output / name
         folder.mkdir()
         flags = (*ha.FLAGS, "--slots", "--slot-save-path", str(folder))
-        if args.shortconv_intervention == "no-flash-attention":
-            flags += ("--flash-attn", "off")
         native_trace = folder / "native.jsonl" if cohort else None
         tensor_trace = folder / "shortconv-tensor.jsonl" if instrumented else None
         child_env = runtime_overrides
@@ -323,16 +359,20 @@ def run(args):
             child_env = runtime_overrides | {TENSOR_TRACE: str(tensor_trace.resolve())}
         if cohort:
             flags = SDK_FLAGS
+        if report["flash_attention"] == "off":
+            flags += ("--flash-attn", "off")
         with (patch.dict(os.environ, child_env),
               ha.server(binary, model, lora, args.port, folder, joint_pin, run_id + "-" + name,
                         handoff, launch_flags=flags, trace_path=native_trace,
-                        sampler_seconds=600 if cohort else 90) as (client, launch)):
+                        sampler_seconds=600 if cohort or roster else 90) as (client, launch)):
             modules = get_loaded_modules(launch["pid"], binary.parent, joint_pin["binary_sha256"])
             if args.mode == "routing":
                 observed = route_matrix(client, strict_extensions=args.extended_routing)
             elif args.mode == "shortconv":
                 fresh_mode = dict(zip(("fresh-short", "fresh-warm"), cache.PROMPTS)).get(name)
                 observed = shortconv(client, folder, fresh_mode, tensor_trace)
+            elif roster:
+                observed = repeat_panel(client, roster)
             elif cohort:
                 observed = agent_pilot(args.port, folder, run_id + "-" + name, harness, cohort, native_trace)
             else:
@@ -420,7 +460,7 @@ def get_loaded_modules(pid, engine, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("routing", "shortconv", "positive", "agent-pilot", "cpu-shortconv"))
+    parser.add_argument("mode", choices=("routing", "shortconv", "positive", "agent-pilot", "cpu-shortconv", "repeat-panel"))
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18761)
@@ -428,7 +468,10 @@ def main():
     parser.add_argument("--r1-manifest", type=Path)
     parser.add_argument("--extended-routing", action="store_true")
     parser.add_argument("--shortconv-intervention", choices=SHORTCONV_MODES, default="reference")
+    parser.add_argument("--flash-off", action="store_true")
     args = parser.parse_args()
+    if args.flash_off and args.mode in {"routing", "cpu-shortconv"}:
+        parser.error("use the frozen attention policy for routing and CPU reference")
     if args.shortconv_intervention != "reference" and args.mode != "shortconv":
         parser.error("a ShortConv intervention requires shortconv mode")
     if args.mode == "cpu-shortconv" and args.r1_manifest:

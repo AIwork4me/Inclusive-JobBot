@@ -10,3 +10,4 @@
 | R1-strict expanded routing controls | PASS | 46/46 on the pinned Vulkan host. |
 | ShortConv observer build | PASS | Distinct instrumented runtime manifest. |
 | ShortConv graph observation | PASS | Live diagnostic reproduced the recurrence witness and located the first observed projection differences. |
+| Flash Attention off initial physical witness | PASS | Both prompt modes repeated all 13 rows. Restoration and broader controls follow. |
