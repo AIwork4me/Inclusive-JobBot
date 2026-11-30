@@ -17,6 +17,17 @@ deterministic — re-running reproduces byte-identical digests):
 | R-2 generation budget | `N14A-R2-GENERATION-BUDGET-v1` | `evidence/IJNANO/14A/rosters/r2_generation_budget_roster.json` | 540 | `3d346494985fd3b9…` |
 | R-3 output protocols | `N14A-R3-OUTPUT-PROTOCOLS-v1` | `evidence/IJNANO/14A/rosters/r3_output_protocol_roster.json` | 720 | `7c7491d4de9de587…` |
 | Contract Clarity factorial | `N14A-CC-CONTRACT-CLARITY-FACTORIAL-v1` | `evidence/IJNANO/14A/rosters/contract_clarity_factorial_roster.json` | 720 | `6da7039957beb708…` |
+| R-4 larger-model reference | `N14A-R4-LARGER-MODEL-REFERENCE-v1` | `evidence/IJNANO/14A/rosters/r4_larger_model_reference_roster.json` | 320 | `dfbe836c2ff0848a…` |
+| R-5 adaptive transfer | `N14A-R5-ADAPTIVE-POLICY-TRANSFER-v1` | `evidence/IJNANO/14A/rosters/r5_adaptive_policy_transfer_roster.json` | 720 | `2c29dcd07e932659…` |
+| R-6 learnability | `N14A-R6-LEARNABILITY-ATLAS-v1` | `evidence/IJNANO/14A/rosters/r6_learnability_atlas_roster.json` | 1,440 | `a59164d067c30666…` |
+
+R-7 (`N14A-R7-N07-RUNTIME-MECHANISMS`, nominal 3,600) is NOT frozen
+here: its arm definitions must be verified from the registered N07
+contract after the N06B/C runtime-mechanism implementation (order
+§44-45) — publishing a slot roster before those contracts exist would
+be an aggregate-count submission without executable membership, which
+§20 forbids. BLOCKED-PENDING-IMPLEMENTATION, recorded in
+`BLOCKERS_IJNANO_14A.md`.
 
 (Full digests are in each file's `roster_sha256` field; verify with
 `sha256(canonical JSON of "slots")` per the generator.)

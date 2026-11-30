@@ -467,7 +467,158 @@ def main() -> int:
                                        "explicit contract"]}})
     p4 = emit("contract_clarity_factorial_roster.json", cc_meta, slots)
 
-    for p in (p1, p2, p3, p4):
+    # ---------------- R-4 larger-model reference ---------------------
+    # "previously registered 160 matched development cases": the Batch
+    # A-RQ development roster's exact case identities (preregistered,
+    # digest-bound) — reused, never duplicated (order section 53).
+    arq = json.loads((ROOT / "runtime" / "eae_pin" / PIN_REV /
+                      "evidence" / "IJEVAL" / "AUTH2A_RQ" /
+                      "development_roster_480.json").read_text(
+                          encoding="utf-8"))
+    r4_cases: dict[str, dict] = {}
+    for s in arq["slots"]:
+        cid = s["case_id"]
+        if cid not in r4_cases:
+            r4_cases[cid] = s
+    assert len(r4_cases) == 160, len(r4_cases)
+    ref_models = ["Qwen3-8B-Q8_0", "Qwen3-14B-Q8_0"]
+    slots = []
+    for cid in sorted(r4_cases):
+        s = r4_cases[cid]
+        for m in ref_models:
+            slots.append({
+                "slot": len(slots) + 1, "case_id": cid,
+                "primitive": s["primitive"], "family": s["family"],
+                "language": s["language"], "model": m,
+                "reasoning_policy": "T0", "protocol": "chat",
+                "generation_budget": 1024, "sampling": SAMPLING,
+                "seed": 42, "output_contract_id": None,
+                "applicability": "APPLICABLE_PENDING_MEMORY_ADMISSION",
+                "requested_auth_level": "AUTH-2"})
+    r4_meta = base_meta(
+        "N14A-R4-LARGER-MODEL-REFERENCE-v1",
+        "R-4 14A-LARGER-MODEL-REFERENCE (AUTH-2, P6)", "AUTH-2",
+        "Two-distinct-comparison reference: which ~2B cognitive "
+        "limitations persist after protocol/output-contract recovery "
+        "is measured against pinned 8B/14B subjects under (A) "
+        "matched-resource inference and (B) qualified model-specific "
+        "efficient inference; reference models are benchmark "
+        "SUBJECTS, never ground-truth authorities.",
+        {"cases": 160, "models": 2, "slots": 320},
+        "the previously registered Batch A-RQ development roster's "
+        "160 exact case identities (digest-bound; reused, never "
+        "duplicated); canonical (case, model) slot order",
+        ["per-model memory admission battery (identity, context "
+         "capacity, actual offload; CPU offload reported, never "
+         "hidden)"],
+        {"hold_constant": "evaluation semantics; sampling; the "
+         "matched-resource arm fixes the inference configuration "
+         "across model sizes",
+         "note": "no throughput/latency claims transfer across hosts; "
+                 "the admitted configuration is reported per model"})
+
+    p5 = emit("r4_larger_model_reference_roster.json", r4_meta, slots)
+
+    # ---------------- R-5 adaptive transfer-audit --------------------
+    transfer = []
+    for prim in PRIORITY_12:
+        for lang in ("en", "zh"):
+            for idx in (3, 4):
+                c = pick(cases, prim, lang, idx)
+                if c is not None:
+                    transfer.append(c)
+    for prim in ANCHORS_6:
+        for lang in ("en", "zh"):
+            c = pick(cases, prim, lang, 1)
+            if c is not None:
+                transfer.append(c)
+    assert len(transfer) == 60, len(transfer)
+    dev_ids = {c["case_id"] for c in dev}
+    assert not ({c["case_id"] for c in transfer} & dev_ids), \
+        "transfer population must be disjoint from DEV-60"
+    slots = []
+    for c in transfer:
+        for m in MODELS:
+            for arm, pol in (("B0", "T0"), ("B1", "T1"),
+                             ("B2", "B2_FROZEN_AT_R1R2_CLOSE"),
+                             ("B3", "B3_ADAPTIVE_FROZEN_TABLE")):
+                slots.append({
+                    "slot": len(slots) + 1, "case_id": c["case_id"],
+                    "primitive": c["primitive"], "family": c["family"],
+                    "language": c["language"], "model": m,
+                    "policy_arm": arm, "reasoning_policy": pol,
+                    "protocol": "chat", "generation_budget": 1024,
+                    "sampling": SAMPLING, "seed": 42,
+                    "applicability": "APPLICABLE_PENDING_R1R2_EVIDENCE_"
+                                     "AND_R5_RELEASE",
+                    "requested_auth_level": "AUTH-2"})
+    r5_meta = base_meta(
+        "N14A-R5-ADAPTIVE-POLICY-TRANSFER-v1",
+        "R-5 14A-ADAPTIVE-POLICY (AUTH-2, P7)", "AUTH-2",
+        "A capability-aware adaptive inference policy (B3) matches or "
+        "exceeds the best fixed policy (B2) on held-out transfer "
+        "tasks at lower mean generated-token cost, with worst-family "
+        "degradation bounded; tune ONLY on development evidence; the "
+        "policy table and classifier configuration are frozen BEFORE "
+        "the transfer audit; transfer outcomes never select the "
+        "winner (order sections 37-39).",
+        {"cases": 60, "models": 3, "policy_arms": 4, "slots": 720},
+        "TRANSFER-60: 12 P1-priority primitives x {en, zh} x "
+        "canonical indices 3+4 (48) + 6 Batch-A anchors x {en, zh} x "
+        "index 1 (12); DISJOINT from DEV-60 by construction; "
+        "canonical (case, model, arm) slot order",
+        ["R-1/R-2 execution (policy construction evidence)",
+         "policy table + classifier freeze with recorded freeze "
+         "digest BEFORE transfer dispatch",
+         "protected confirmation remains AUTH-3 (out of scope here)"],
+        {"controller_inputs": "inference-time observables only "
+         "(structurally enforced in "
+         "src/nanoagent/core/cognitive_budget.py)",
+         "note": "do not use transfer-audit outcomes to select the "
+                 "winning policy and then claim independent "
+                 "confirmation"})
+    p6 = emit("r5_adaptive_policy_transfer_roster.json", r5_meta, slots)
+
+    # ---------------- R-6 learnability atlas ------------------------
+    seeds = [42, 43, 44, 45, 46, 47, 48, 49]
+    slots = []
+    for c in dev:
+        for m in MODELS:
+            for k, seed in enumerate(seeds):
+                slots.append({
+                    "slot": len(slots) + 1, "case_id": c["case_id"],
+                    "primitive": c["primitive"], "family": c["family"],
+                    "language": c["language"], "model": m,
+                    "attempt_index": k + 1, "seed": seed,
+                    "reasoning_policy": "POST_RECOVERY_QUALIFIED",
+                    "protocol": "chat", "generation_budget": 1024,
+                    "sampling": {"temperature": 0.7, "seed": seed},
+                    "applicability": "APPLICABLE_AFTER_PROTOCOL_"
+                                     "RECOVERY_P3_P5",
+                    "requested_auth_level": "AUTH-2"})
+    r6_meta = base_meta(
+        "N14A-R6-LEARNABILITY-ATLAS-v1",
+        "R-6 14A-LEARNABILITY (AUTH-2, P8)", "AUTH-2",
+        "Eight independently seeded stochastic attempts per case "
+        "separate CONSISTENT_SUCCESS (8/8) from MIXED_SUCCESS (1-7/8) "
+        "and NO_OBSERVED_SUCCESS (0/8), classifying tasks as "
+        "protocol/runtime/harness-addressable or post-training "
+        "candidates (GRPO reward-variation identification); 0/8 is "
+        "never proof of unlearnability (order sections 23-24).",
+        {"cases": 60, "models": 3, "attempts": 8, "slots": 1440},
+        "DEV-60 (same panel as R-1 for cross-scope comparability); "
+        "frozen seeds 42-49; canonical (case, model, attempt) slot "
+        "order; sampling temperature 0.7 (stochastic per attempt "
+        "seed), recorded per slot",
+        ["applicable protocol recovery (P3-P5) first; qualified "
+         "sampling settings from the recovered scope",
+         "no protected confirmation tasks (AUTH-3 population stays "
+         "closed)"],
+        {"note": "no model training in this mission; the atlas only "
+                 "identifies reward-variation candidates"})
+    p7 = emit("r6_learnability_atlas_roster.json", r6_meta, slots)
+
+    for p in (p1, p2, p3, p4, p5, p6, p7):
         d = json.loads(p.read_text(encoding="utf-8"))
         print(f"{p.name}: {d['slot_count']} slots, roster_sha256="
               f"{d['roster_sha256'][:16]}…")

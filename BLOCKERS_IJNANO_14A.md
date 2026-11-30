@@ -10,7 +10,9 @@ Every blocker names its owner and the exact resume condition.
 | 14A-B-003 | E3/E4 sandbox: no docker/WSL on host | native reproduction, cross-harness | machine owner (AGENTS.md: system software changes need owner) | owner installs/authorizes sandbox or approves source-study-only path |
 | 14A-B-004 | E5 factorial requires IJ-FACTORY coordination + business-evaluation qualification | P10 | IJ-FACTORY lane | qualified business-eval population agreed; never bypass IJN-B-002 |
 | 14A-B-005 | Larger-model (8B/14B) asset admission: exact identity, runtime support, context capacity, memory under intended configuration unverified | P6 | IJ-NANO (this lane, after EAE scope) | platform verification + separate admission battery; report actual admitted configuration; no full-GPU-residency claim if CPU offload occurs |
-| 14A-B-006 | `git push` intermittent connection resets on this host | delivery | environment | retry-push loop with 30–45 s backoff; verify remote HEAD explicitly (48H-proven pattern) |
+| 14A-B-006 | `git push` intermittent connection resets on this host | delivery | environment | retry-push loop with 30–45 s backoff; verify remote HEAD explicitly (48H-proven pattern); NEVER pipe push through `tail &&` chains (masks the failure exit — hit 2026-11-30 on the roster push) |
+| 14A-B-007 | R-7 N07 slot roster cannot be frozen: arm definitions must be verified from the registered N07 contract after N06B/C runtime-mechanism implementation (order §44–45, §20 forbids aggregate counts without executable membership) | P9 | IJ-NANO (this lane, after N06B/C) | N06B/C mechanisms implemented + arm definitions verified → deterministic 3,600-slot roster published with digest |
+| 14A-B-008 | GPU owned by the IJ-H2 E01 run (`run_e01.py --model S1 --arms A0,A1,A2`, deadline 2026-11-30T22:22:30Z) | R-0 physical execution | IJ-H2 lane (§55 single-owner rule) | owner releases; then IJ-NANO acquires the host-wide lease and runs the exact 48-slot R-0 roster (fresh clean-slate workdir, ≤48 ledgered dispatches) |
 
 ## Carried preserved blockers (not 14A-owned)
 
