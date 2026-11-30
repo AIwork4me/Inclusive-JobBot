@@ -1,0 +1,61 @@
+{
+ "schema": "ijeval.n14a_diag.c22_field_contract.v1",
+ "declared_model_facing_fields": [
+  "is_error",
+  "code"
+ ],
+ "builder_metadata": [
+  "construction.wrapper"
+ ],
+ "oracle_semantic_comparison_fields": [
+  "is_error",
+  "code"
+ ],
+ "source_basis": [
+  "oracle_c._compare C22 branch compares is_error+code only",
+  "oracle_c truth derivation marks construction.wrapper an unverified_field when present in the stored expectation"
+ ],
+ "report_claim_refuted": true,
+ "finding": "omission of construction.wrapper does NOT cause semantic failure: the oracle never requires it",
+ "probes": [
+  {
+   "probe": "a: JSON is_error+code, NO construction",
+   "verdict": "CORRECT",
+   "reasons": []
+  },
+  {
+   "probe": "b: wrong code",
+   "verdict": "INCORRECT",
+   "reasons": [
+    "code 'E_AUTH' != 'E_TIMEOUT'"
+   ]
+  },
+  {
+   "probe": "c: wrong is_error",
+   "verdict": "INCORRECT",
+   "reasons": [
+    "is_error False != True"
+   ]
+  },
+  {
+   "probe": "d: with construction included",
+   "verdict": "INCORRECT",
+   "reasons": [
+    "must be exactly {\"is_error\": boolean, \"code\": string}"
+   ]
+  }
+ ],
+ "field_level_contract": {
+  "required_from_model": [
+   "is_error",
+   "code"
+  ],
+  "never_required": [
+   "construction",
+   "construction.wrapper"
+  ],
+  "public_instruction_declares": "is_error + catalog code (output FORMAT itself is not declared model-facing; see the 48H atlas E-class)"
+ },
+ "diagnostic_only": true,
+ "generated_utc": "2026-11-30T12:39:44Z"
+}
