@@ -1,0 +1,44 @@
+--- a/tools/server/server-common.cpp
++++ b/tools/server/server-common.cpp
+@@ -320,9 +320,22 @@
+ 
+     // set value
+     for (const auto & entry : data) {
+-        int id      = json_value(entry, "id", -1);
+-        float scale = json_value(entry, "scale", 0.0f);
+-        lora[id] = scale;
++        if (!entry.is_object() || !entry.contains("id") || !entry.at("id").is_number_integer() ||
++            !entry.contains("scale") || !entry.at("scale").is_number()) {
++            throw std::runtime_error("LoRA entry requires an integer ID and numeric scale");
++        }
++        const double id_value = entry.at("id").get<double>();
++        if (id_value < std::numeric_limits<int>::min() || id_value > std::numeric_limits<int>::max()) {
++            throw std::runtime_error("LoRA adapter ID is out of range");
++        }
++        const double scale = entry.at("scale").get<double>();
++        if (!std::isfinite(scale) || std::abs(scale) > std::numeric_limits<float>::max()) {
++            throw std::runtime_error("LoRA adapter scale must be finite and representable");
++        }
++        const int id = entry.at("id").get<int>();
++        if (!lora.emplace(id, static_cast<float>(scale)).second) {
++            throw std::runtime_error("Duplicate LoRA adapter ID");
++        }
+     }
+ 
+     return lora;
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -6720,7 +6720,12 @@
+         {
+             server_task task(SERVER_TASK_TYPE_SET_LORA);
+             task.id = rd.get_new_id();
+-            task.set_lora = parse_lora_request(body);
++            try {
++                task.set_lora = parse_lora_request(body);
++            } catch (const std::runtime_error & error) {
++                res->error(format_error_response(error.what(), ERROR_TYPE_INVALID_REQUEST));
++                return res;
++            }
+             rd.post_task(std::move(task));
+         }
+ 

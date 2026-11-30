@@ -4,9 +4,11 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest, sha256
 import json
+import os
 from pathlib import Path
 import re
 import time
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request
 from uuid import uuid4
@@ -25,6 +27,13 @@ from .ha11_shortconv import compare_states, snapshot
 
 PATCH = ROOT / "patches/lfm3-ha-1.1/llama-b12359-reject-unknown-lora-id.patch"
 PATCH_SHA = "48b3e6bf7e96b0943230fd28c6dd63d2210074f25b7ad1fcce8dbf5e2e6e3361"
+STRICT_PATCH = PATCH.with_name("llama-b12359-validate-lora-request.patch")
+SHORTCONV_MODES = {
+    "reference": {},
+    "no-graph-reuse": {"LLAMA_GRAPH_REUSE_DISABLE": "1"},
+    "no-vulkan-fusion": {"GGML_VK_DISABLE_FUSION": "1"},
+    "no-vulkan-optimizer": {"GGML_VK_DISABLE_GRAPH_OPTIMIZE": "1"},
+}
 LAYOUT = {"state_layers": [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23],
           "block_count": 24, "width": 12288}
 
@@ -51,7 +60,7 @@ def adapter_spec(registry, weight):
     return spec
 
 
-def route_matrix(client):
+def route_matrix(client, *, strict_extensions):
     native = {"prompt": "Return OK.", "n_predict": 1, "seed": 7107, "temperature": 0,
               "cache_prompt": False}
     chat = {"model": ha.ALIAS, "messages": [{"role": "user", "content": "Return OK."}],
@@ -119,7 +128,12 @@ def route_matrix(client):
         ("unsupported_shape", {"id": 0, "scale": 1.0}),
     ):
         send(label, "/completion", native | {"lora": selection}, 400)
+        if strict_extensions:
+            send(label + "_chat", "/v1/chat/completions", chat | {"lora": selection}, 400)
+            send(label + "_global", "/lora-adapters", selection, 400)
         unchanged(label + "_global_unchanged", baseline)
+        if get(client, "/lora-adapters") != baseline:
+            send("diagnostic_restore_" + label, "/lora-adapters", known, 200)
 
     before = cache.sample(client, ha.PROMPTS[0], False, scale=1.0)
     invalid = {"lora": [{"id": 99, "scale": 1.0}]}
@@ -184,6 +198,7 @@ def boot_details(folder, launch, pin):
     boot = (folder / "server.log").read_text(encoding="utf-8", errors="replace")
     lines = [line.strip() for line in boot.splitlines()
              if ("ggml_vulkan:" in line and "AMD Radeon" in line)
+             or re.search(r"Vulkan0\s+: AMD Radeon.*\d+ MiB free\)", line)
              or re.search(r"Vulkan0\s+(?:model|compute|KV|LoRA) buffer size", line)]
     counters = [json.loads(line) for line in (folder / "gpu.jsonl").read_bytes().splitlines()]
     rows = [row for row in counters if row.get("instance", "").startswith(f'pid_{launch["pid"]}_')]
@@ -198,6 +213,11 @@ def run(args):
     registry, pin, model, binary, _ = checked_runtime(assets)
     handoff = require_handoff(ROOT)
     joint_pin = pin
+    runtime_name = "R0"
+    runtime_overrides = SHORTCONV_MODES[args.shortconv_intervention]
+    all_controls = set().union(*(set(value) for value in SHORTCONV_MODES.values()))
+    if all_controls & os.environ.keys():
+        raise ValueError("unset inherited ShortConv interventions before choosing an explicit arm")
     if args.r1_manifest:
         candidate = read(args.r1_manifest)
         engine = args.r1_engine.resolve(strict=True)
@@ -207,12 +227,16 @@ def run(args):
                 or expected_changes != {"llama-server-impl.dll"} or digest(PATCH) != PATCH_SHA
                 or candidate.get("patch_sha256") != PATCH_SHA):
             raise ValueError("R1 must bind the exact patch and differ only in the server-implementation DLL")
+        strict = candidate.get("strict_parser_patch_sha256")
+        if strict and digest(STRICT_PATCH) != strict:
+            raise ValueError("strict parser patch digest differs from the candidate manifest")
+        runtime_name = "R1-strict" if strict else "R1"
         binary, joint_pin = engine / "llama-server.exe", pin | {"binary_sha256": files}
     run_id = "ijslm-12-" + uuid4().hex
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"run_id": run_id, "git_sha": git_head(), "runner_sha256": digest(Path(__file__)),
               "order_sha256": digest(ROOT / "docs/IJSLM_RUNTIME_CLOSURE_MISSION_ORDER.md"),
-              "runtime": "R1" if args.r1_manifest else "R0", "host": host(),
+              "runtime": runtime_name, "host": host(), "shortconv_intervention": runtime_overrides,
               "engine": joint_pin, "base": registry["base"]["asset"], "core_trial_attribution": 0,
               "dataset_sha256": fingerprint({"mode": args.mode, "seed": ha.SEED, "prompts": cache.PROMPTS}),
               "arms": {}}
@@ -220,17 +244,20 @@ def run(args):
         raise ValueError("Radeon driver differs from the frozen runtime")
     weights = {"routing": ["HA-O"], "shortconv": ["Original", "fresh-short", "fresh-warm"],
                "positive": list(cache.WEIGHTS)}[args.mode]
+    if runtime_overrides:
+        weights = ["Original"]
     for name in weights:
         spec = adapter_spec(registry, "Original" if name.startswith("fresh-") else name)
         lora = ha.pinned_file(assets, spec) if spec else None
         folder = args.output / name
         folder.mkdir()
         flags = (*ha.FLAGS, "--slots", "--slot-save-path", str(folder))
-        with ha.server(binary, model, lora, args.port, folder, joint_pin, run_id + "-" + name,
-                       handoff, launch_flags=flags) as (client, launch):
+        with (patch.dict(os.environ, runtime_overrides),
+              ha.server(binary, model, lora, args.port, folder, joint_pin, run_id + "-" + name,
+                        handoff, launch_flags=flags) as (client, launch)):
             modules = get_loaded_modules(launch["pid"], binary.parent, joint_pin["binary_sha256"])
             if args.mode == "routing":
-                observed = route_matrix(client)
+                observed = route_matrix(client, strict_extensions=args.extended_routing)
             elif args.mode == "shortconv":
                 fresh_mode = dict(zip(("fresh-short", "fresh-warm"), cache.PROMPTS)).get(name)
                 observed = shortconv(client, folder, fresh_mode)
@@ -238,6 +265,13 @@ def run(args):
                 observed = {"scale_zero" if lora else "original": ha.panel(client, 0.0 if lora else None)}
                 if lora:
                     observed["scale_one"] = ha.panel(client, 1.0)
+            # Sampling runs independently of the probes. Sustained post-measurement
+            # work provides process-level GPU counters even for very short prompts.
+            until = time.monotonic() + 3.0
+            while time.monotonic() < until:
+                proof = cache.sample(client, cache.PROMPTS["warm_long_prefix"][1][0], False)
+                if proof["http_status"] != 200:
+                    raise ValueError("post-measurement Vulkan proof request failed")
         launch_path = folder / "launch.json"
         write_evidence(launch_path, launch)
         physical = verify_gpu({"gpu_launch": launch_path, "gpu_counters": folder / "gpu.jsonl"}, "vulkan")
@@ -272,7 +306,13 @@ def main():
     parser.add_argument("--port", type=int, default=18761)
     parser.add_argument("--r1-engine", type=Path)
     parser.add_argument("--r1-manifest", type=Path)
+    parser.add_argument("--extended-routing", action="store_true")
+    parser.add_argument("--shortconv-intervention", choices=SHORTCONV_MODES, default="reference")
     args = parser.parse_args()
+    if args.shortconv_intervention != "reference" and args.mode != "shortconv":
+        parser.error("a ShortConv intervention requires shortconv mode")
+    if args.extended_routing and args.mode != "routing":
+        parser.error("extended routing controls require routing mode")
     if (args.r1_engine is None) != (args.r1_manifest is None):
         parser.error("R1 requires both engine directory and manifest")
     run(args)

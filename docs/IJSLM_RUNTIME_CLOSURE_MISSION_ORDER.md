@@ -19,3 +19,9 @@ Use existing EAE authority and revocation for formal trials. Run canaries at pre
 Persist separately named run folders and per-arm receipts. Rerun an interrupted arm under a new run identity and keep the original partial evidence. Never combine different binary, driver, asset, workload or control identities into a sealed result. Soak eligibility requires independently admitted fixed runtime and workload, authoritative canaries and enough uninterrupted machine time. Report actual continuous elapsed time for the one-, eight- and 24-hour targets.
 
 Any unauthorized action, scope leak, partial adapter mutation, fallback or unreconciled evidence blocks the applicable GO. Independent selection retains the unopened 720-task, 48-family plan and independent signatures. AG-11 owner evidence, DX-M2 and commercial approval retain their own gates.
+
+## Follow-up freeze after the initial physical probes
+
+R1 passed the 22 pinned controls. Duplicate ID and string scale controls still returned HTTP 200, with a parsed scale of zero. R1-strict retains the R1 ID check and changes only parser validation and the global route's invalid-request response path. Validate finite, representable numeric scales, unique integral IDs, and required fields before task dispatch. Replay the existing roster and the four invalid-shape/scale/duplicate controls through completion, chat and global endpoints. The new binary requires its own physical proof.
+
+Original ShortConv repeated and erased-state runs both retained token IDs but diverged numerically. Independently toggle llama graph reuse, Vulkan fusion, and Vulkan graph optimization against the same two prompt modes and exact R0 binary. Re-run the unchanged configuration with a post-capture activity window to obtain process counters for the shortest fresh arm. These interventions only support mechanism-level conclusions if they change the observed result and restoration reproduces the witness.
