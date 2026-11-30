@@ -632,6 +632,7 @@ class Campaign:
         """Independent offline replay of every recorded trial through the
         preserved dual-path artifacts (no transport), plus the dual-path
         artifact re-hash (tamper/absence detection)."""
+        self.eae                      # fail-closed bootstrap first
         problems = self.session.verify()
         p = self.workdir / "results.jsonl"
         if not p.is_file():

@@ -8,7 +8,7 @@
  "draft_pr": 11,
  "research_branch": "mission/ij-nano-1.0-slm-native-agentic-runtime",
  "parent_mission_state": "MISSION_STATE_IJNANO_N03_PROGRESSIVE.json",
- "updated_utc": "2026-11-29T22:25:19Z",
+ "updated_utc": "2026-11-30T00:26:24Z",
  "clock": {
   "budget_hours": 48,
   "started_utc": "2026-11-28T04:34:00Z",
@@ -306,7 +306,7 @@
   "E1_BATCH_A_COMPLETE": "PENDING",
   "E2_ADAPTER_ATLAS_GO": "PENDING",
   "E3_REPRODUCTION_GO": "PENDING",
-  "CAMPAIGN_FINALIZED": "PENDING",
+  "CAMPAIGN_FINALIZED": "GRANTED (2026-11-30T00:26:24Z): physical program complete, all seals re-verified clean, deliverables published; H+48 boundary requires no further action",
   "IJNANO_48H_PHYSICAL_ADMISSION_VERIFIED": "GRANTED (probe: 3/3 servers full GPU offload, netstat PID ownership, template fingerprints, /metrics OK; identities match sealed N02R)",
   "E3_OFFICIAL_SOURCES_STUDY_FROZEN": "GRANTED (docs/IJNANO_48H_E3_OFFICIAL_SOURCES_STUDY.md)",
   "E1_BATCH_B_AUTHORIZED": "GRANTED (checksum-verified AUTH-2B consumption)",
@@ -388,5 +388,26 @@
    "language_interaction": "LFM3 +9.1pp ZH; MiniCPM +3.1pp EN (post-hoc descriptive)"
   }
  },
- "idle_status": "physical program complete at H+9; campaign live-but-idle awaiting late EAE scope releases (E5/E6/E7) via 2h checkpoints + poller until H+44"
+ "idle_status": "physical program complete at H+9; campaign live-but-idle awaiting late EAE scope releases (E5/E6/E7) via 2h checkpoints + poller until H+44",
+ "final_acceptance": {
+  "reported_utc": "2026-11-30T00:26:24Z",
+  "campaign_duration_at_report": "43.9h of the 48h budget (deadline 2026-11-30T04:34:00Z)",
+  "qualified_physical_execution_duration": "~8.7h of GPU dispatch (04:41Z-13:22Z 2026-11-28) + ~1.4h admission/probe work; remainder of the window was idle-but-live by design after every released scope completed",
+  "E1_primary_development_coverage": "1,920/1,920 (A-RQ 2cd631fa, B cb4303b4, C 25ffffa9, D b4028e38)",
+  "E1_confirmation_coverage": "0/960 BLOCKED (AUTH-3 by design; protection never weakened)",
+  "E2_adapter_cognitive_coverage": "1,920/1,920 (cb5e8b8a; W0 exact-reused from E1 LFM3 arms, identity-verified)",
+  "native_harness_reproduction": "0/1,140 BLOCKED (sandbox: no docker/WSL on host - owner decision; sources study frozen)",
+  "cross_harness": "0/720 BLOCKED (requires E3)",
+  "runtime_adapter_factorial": "0/480 BLOCKED (scope not released)",
+  "reasoning_budget": "0/1,080 BLOCKED (scope not released)",
+  "larger_model_reference": "0/320 BLOCKED (scope not released)",
+  "learnability": "0/1,440 BLOCKED (scope not released)",
+  "multiadapter_crossjob": "NOT_RUN (P2)",
+  "evidence_reuse": "E2 W0 = E1 LFM3 arms (single execution, never double-counted)",
+  "unique_physical_attempts": "3,840 (3,840 recorded trials; zero transport failures/retries/quarantine)",
+  "final_reverification": "H+43.9: all five scopes re-verified offline through the pinned dual-path - 0 problems",
+  "EAE_qualification_status": "every released scope consumed at its pinned revision with released-checksum reproduction; final EAE HEAD observed b4e26cb",
+  "outstanding_blockers": "AUTH-3 registration; E3/E4 sandbox decision; E5/E6/E7 scope releases (resume commands in the final report)",
+  "final_local_sha": "(filled by commit below)"
+ }
 }

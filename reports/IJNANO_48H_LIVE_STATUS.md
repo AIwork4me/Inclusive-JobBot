@@ -3,7 +3,13 @@
 Campaign clock: **2026-11-28T04:34:00Z → 2026-11-30T04:34:00Z** (48h,
 never restarted). Updated at publication checkpoints.
 
-## Current phase: PHYSICAL EXECUTION LIVE (checkpoint H+41.9 — unchanged steady state; next run enters the H+44 final-sealing window)
+## Current phase: PHYSICAL EXECUTION LIVE (FINAL, H+43.9 — campaign finalized; seals re-verified clean at close)
+
+**Campaign closed.** All five scopes re-verified offline (0 problems),
+final acceptance accounting written to the mission state and
+`evidence/IJNANO/N03H/coverage.json`. The H+48 boundary (04:34Z)
+requires no further action — the final report set is published. Resume
+commands for every blocked scope are in `IJNANO_48H_FINAL_REPORT.md`.
 
 - **E1 Batch B COMPLETE** (480/480, seal cb4303b4): LFM3 .625 /
   MiniCPM .5875 / Qwen .0875 (S3 87.5% EMPTY, all finish=length).
