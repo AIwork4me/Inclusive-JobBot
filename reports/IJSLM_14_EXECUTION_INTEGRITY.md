@@ -94,4 +94,37 @@ tests/regression/slm10/test_eae_gate.py` using the pinned repository Python.
 - No provider dispatch, GPU execution or authorization was exercised in producing this
   report; the controls are CPU-only.
 
-Gate `IJSLM14_RUNTIME_AND_EXECUTION_INTEGRITY_GO` remains IN_PROGRESS pending P0.3.
+## 5. P0.3 — exact numerical candidate identity
+
+Full machine-readable results: `evidence/IJSLM/14/candidate-identity-verification.json`.
+
+- **Runtime binaries**: all 9 pinned modules (`llama-server.exe`, 8 DLLs) in the R1-strict
+  engine directory hash exactly to the `runtime_modules` set bound in the pending C4
+  request. PASS.
+- **Weights on disk**: Original `LFM3-1.7B-Q8_0.gguf` (sha256 `8f6b2418…`, 1,846,238,496
+  bytes) and HA-P merged `HA-P-merged-Q8_0.gguf` (sha256 `65c80350…`, same size) both MATCH
+  their pinned digests. Per-arm retained `adapter_sha256` values (Original null; HA-O
+  `5bd0ad64…`; HA-P `d6b6229d…`; HA-H `66f03073…`) match the high-precision merge artifacts.
+  PASS.
+- **Loaded modules and physical GPU**: every arm's retained `loaded_runtime_module_sha256`
+  equals the pinned module set and `physical_gpu` is PASS in the retained report; the
+  retained host identity (driver 32.0.22018.5, Radeon 8060S, Ryzen AI MAX+ PRO 395,
+  102,838,439,936 bytes installed) equals the live query on 2026-12-01. The lease check is
+  enforced at every launch by `require_handoff`/`verify_launch`. PASS.
+- **Independent numerical recomputation**: from the raw retained per-position top-k logprob
+  arrays — not from the reported summaries or the retained comparison rows — all 480
+  pairs (4 weights × 30 prompts × 4 repeats) recompute to numerical PASS, token PASS and
+  max |Δlogprob| = 0.0 under the registered predicate (prefix equality, token equality,
+  per-position token-key equality with |Δ| ≤ 1e-5). Matches the sealed summary exactly.
+  PASS.
+- **Effective environment**: the retained evidence binds the recorded
+  `GGML_VK_DISABLE_COOPMAT=1`, the `--flash-attn off` flags, the loaded module digests and
+  the behavioral separation (the runtime-control cells show disabling cooperative matrix
+  removes the paired differences). **Stated verification limit**: raw Vulkan device boot
+  log lines are not retained in committed evidence; fresh effective verification requires a
+  physical launch under an authorized scope. Every future campaign launch must capture and
+  retain the device boot log lines and server log digest. PASS WITH STATED LIMITS.
+
+Gate `IJSLM14_RUNTIME_AND_EXECUTION_INTEGRITY_GO`: **PASS** — P0.2 and P0.3 complete within
+the stated limits; any dispatch still requires a verified IJEVAL release reconciled to the
+consumer gate, and no dispatch occurred.
