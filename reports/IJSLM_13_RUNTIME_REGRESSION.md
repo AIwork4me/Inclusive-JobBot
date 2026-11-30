@@ -6,3 +6,7 @@ Routing is **PASS** for the historical R1-strict binary and its exact 46-control
 
 - [Historical matched regression](IJSLM_RUNTIME_REPAIR_AB_TEST.md)
 - [Physical routing](IJSLM_ADAPTER_ROUTING_RADEON_VALIDATION.md)
+
+## Uninstrumented whole-model scalar control
+
+On exact R1-strict, Auto baseline repeated 2/13 saved rows in both witnesses. Disabling cooperative matrix restored 13/13 rows and exact top-32 score arrays for both. In Flash Attention Off with the same process switch, all ten targeted native requests on each of Original and OpenCode matched their same-prompt baselines. These are diagnostic treatments. The candidate requires the frozen all-failure groups, backend controls, routing and full four-weight regression before numeric promotion. [Whole-model controls](../evidence/IJSLM/13/coopmat-runtime-results.json) · [Candidate roster](../evidence/IJSLM/13/coopmat-candidate-roster.json)

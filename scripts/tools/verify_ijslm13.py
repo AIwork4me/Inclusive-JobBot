@@ -29,19 +29,35 @@ def verify():
     captures = read("off-target-results.json")
     if len(captures["archive_array_backfill"]) != 16:
         raise ValueError("Recovered historical array coverage differs")
+    expanded = read("off-expanded-results.json")
+    weights = {"Original": "Original", "HA-O": "OpenCode", "HA-P": "Pi", "HA-H": "Hermes"}
+    expected = {(profile, row["weight"], row["case_id"], row["repeat_index"])
+                for row in atlas["off_failure_match"] for profile in ("r0-off", "r1-strict-off")}
+    observed = {(row["profile"], weights.get(row["weight"], row["weight"]), row["case_id"], row["repeat_index"])
+                for row in expanded["archive_array_backfill"]}
+    if (len(expanded["archive_array_backfill"]) != 96 or observed != expected
+            or any(row["analysis"]["max_abs_logprob_delta"] <= atlas["numerical_tolerance"]
+                   or row["analysis"]["token_equivalence"] != "PASS"
+                   or row["analysis"]["top1_crossing_positions"] for row in expanded["archive_array_backfill"])):
+        raise ValueError("Full Off historical failure recovery differs")
     physical_input = read("attention-input-results.json")
-    Vulkan = read("operator-replay-results.json")
+    replay = read("operator-replay-results.json")
+    separated = read("operator-kv-role-results.json")["comparisons"]["Vulkan0"]
+    non_fused = read("operator-non-fused-results.json")["comparisons"]
     for mode in ("short", "warm"):
-        vk, cpu = (Vulkan["comparisons"][backend] for backend in ("Vulkan0", "CPU"))
+        vk, cpu = (replay["comparisons"][backend] for backend in ("Vulkan0", "CPU"))
         if (vk["captured"][mode] <= 0 or vk["masked-kv-zeroed"][mode] != 0
                 or vk["captured-restored"][mode] != vk["captured"][mode]
-                or any(result[mode] != 0 for result in cpu.values())):
+                or any(result[mode] != 0 for result in cpu.values())
+                or separated["masked-k-zeroed"][mode] != vk["captured"][mode]
+                or separated["masked-v-zeroed"][mode] != 0
+                or any(result[mode] != 0 for backend in non_fused.values() for result in backend.values())):
             raise ValueError("Masked-KV operator contrast differs")
-    if (not all(row["reused_process_bitwise"] for result in Vulkan["backends"].values() for row in result.values())
-            or Vulkan["executable_sha256"] != physical_input["operator_executable_sha256"]
-            or Vulkan["module_sha256"] != physical_input["operator_runtime_modules_sha256"]):
+    if (not all(row["reused_process_bitwise"] for result in replay["backends"].values() for row in result.values())
+            or replay["executable_sha256"] != physical_input["operator_executable_sha256"]
+            or replay["module_sha256"] != physical_input["operator_runtime_modules_sha256"]):
         raise ValueError("Isolated output or module identity differs")
-    for key, row in Vulkan["backends"]["Vulkan0"].items():
+    for key, row in replay["backends"]["Vulkan0"].items():
         if key.startswith("captured-") and not row["isolated_output_matches_graph_fnv64"]:
             raise ValueError("Isolated replay no longer matches the physical graph fingerprint")
     semantic = read("semantic-panel.json")
