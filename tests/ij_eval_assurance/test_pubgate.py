@@ -127,11 +127,9 @@ class TestPipeMaskingRegression(unittest.TestCase):
 
     def test_pipeline_masks_blocked_exit_status(self):
         probe = ROOT / "ea02r_gate_probe_tmp.txt"
-        # scanner-detectable content: the REAL local identity resolved at
-        # runtime (never hardcoded in this source file)
-        import pathlib
-        probe.write_text(f"local path {pathlib.Path.home()}\n",
-                         encoding="utf-8")
+        # Synthetic scanner-positive token shape, not a real credential.
+        # Runtime construction avoids embedding the detector pattern in code.
+        probe.write_text("ghp_" + "Z" * 36 + "\n", encoding="utf-8")
         try:
             subprocess.run(["git", "add", str(probe)], cwd=ROOT, check=True,
                            capture_output=True)

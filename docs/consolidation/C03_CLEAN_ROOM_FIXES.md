@@ -9,3 +9,6 @@ Tracks #16. Parent f0328a54470ae5cd7879f72de60880e6fcd859c3 (PR #13). Source-lev
 Acceptance: run historical manifest regression and existing full replay/mutation controls in clean Windows/Linux CI. Verify actual inherited evidence digests, including historical source identities; do not reinterpret a software fixture as physical qualification. No existing checks disabled. Remaining C03 work: #9 msvcrt platform isolation, #11 R0 runner fixtures, #11/#15 Atlas digest root cause and remaining CI regressions. No changes to original research branches.
 
 Status: candidate submitted; local full regression and precommit repository scan NOT_RUN (connector-only); exact-head hosted CI required before any adoption.
+
+## Follow-up from actual CI
+PR run 46534866776: 1,172 passed, 7 failed, 6 skipped, 72 subtests passed. The first fixes removed the binary dependency but exposed Windows path separator, DualPath temporary root and platform-specific scanner test assumptions. This follow-up resolves legacy artifact paths at read time (rejects traversal/absolute/drive/stream escapes; existing bytes and hashes unchanged), initializes the DualPath fixture root, and uses a synthetic scanner-positive shape independent of host identity. Two new path controls. A modified replay implementation must be requalified before real consumer use. New exact-head CI pending.

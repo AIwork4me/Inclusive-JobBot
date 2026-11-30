@@ -125,7 +125,8 @@ def load_sealed_records():
         se = row.get("source_evidence") or {}
         receipt = None
         if se.get("sha256_verified"):
-            artifact = ROOT / se["artifact"]
+            from scripts.ij_nano.n02rr_replay_lib import portable_artifact_path
+            artifact = portable_artifact_path(se["artifact"], ROOT)
             receipt = issue_verification_receipt(
                 artifact, expected_sha256=se["sha256_recorded"],
                 trial_id=row["trial_id"],

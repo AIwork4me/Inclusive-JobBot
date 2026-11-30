@@ -117,5 +117,24 @@ class TestReplayQualification(unittest.TestCase):
             "EVIDENCE_INCONSISTENT_STAGE2_TOOL")
 
 
+class TestPortableArtifactPath(unittest.TestCase):
+    def test_windows_and_posix_paths_refer_to_same_bytes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            artifact = root / "evidence" / "sample.json"
+            artifact.parent.mkdir()
+            artifact.write_bytes(b"fixture")
+            self.assertEqual(rl.portable_artifact_path(r"evidence\sample.json", root), artifact.resolve())
+            self.assertEqual(rl.portable_artifact_path("evidence/sample.json", root), artifact.resolve())
+
+    def test_absolute_drive_and_traversal_rejected(self):
+        for path in ("/escape", r"C:\escape", r"C:relative", r"..\escape",
+                     "../escape", r"\\host\share", "evidence/../escape",
+                     "evidence/file:stream", "", "a//b"):
+            with self.subTest(path=path):
+                with self.assertRaises(rl.ArtifactIntegrityError):
+                    rl.portable_artifact_path(path)
+
+
 if __name__ == "__main__":
     unittest.main()

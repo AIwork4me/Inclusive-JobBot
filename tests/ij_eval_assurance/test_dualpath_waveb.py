@@ -179,8 +179,9 @@ class MutationCampaign(unittest.TestCase):
 class EA08SessionControls(unittest.TestCase):
     def setUp(self):
         self.cases, self.exps = _load()
-        self.tmp = tempfile.TemporaryDirectory(
-            dir=str(ROOT / ".runtime"))
+        runtime_dir = ROOT / ".runtime"
+        runtime_dir.mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=str(runtime_dir))
         self.addCleanup(self.tmp.cleanup)
         self.workdir = pathlib.Path(self.tmp.name)
 
