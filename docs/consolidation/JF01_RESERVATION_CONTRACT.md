@@ -1,0 +1,7 @@
+# JF01 — shared reservation kernel (software candidate)
+
+Tracks #21. Source findings: #20 IJ-SLM check/append race and #15 H2-D06–D10 (claim/dispatch double-consume, in-memory dedup, unshared output paths, fsync exception, optional authority). This is a new portable accounting primitive, not a claim that the existing research consumers are repaired.
+
+An authority-provisioned SQLite file binds full release identity, immutable exact roster and cumulative allowance. The write transaction serializes validation, dedup and durable reservation; an uncertain attempt consumes the slot. Separate terminal outcome is append-once. Real subprocess contention tests use spawn, synchronized starts, and the same database. No reset/refund, no automatic recreation, no inference or physical authorization. Per-host trusted local filesystem only. Protect the database against removal, rollback and hostile modification; no multi-host or adversarial writer guarantee. Release identity must be supplied by an independently verified EAE authority, not inferred from the receipt. Consumer integration must bind canonical authority-controlled path, live revocation, actual effective runtime, reservation-before-dispatch and recovery. No research consumers migrated in this PR. No new release or qualification issued.
+
+CI: existing EAE suite plus new reservation controls on Windows/Linux. Independent review required.

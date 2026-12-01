@@ -1,0 +1,35 @@
+name: JobBot Factory candidate (CPU)
+on:
+  push:
+    branches:
+      - 'engineering/jf*'
+      - 'codex/ij0-tool-calling'
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/tools/scan_sensitive.py
+      - name: EAE CPU tests
+        run: python -m unittest discover -s tests/ij_eval_assurance -p "test_*.py" -v
+      - name: Factory component tests
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          for folder in ("tests/jf_contract", "tests/ij_nano", "tests/jf_harness", "tests/jf_integration"):
+              if pathlib.Path(folder).is_dir():
+                  subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", folder, "-p", "test_*.py", "-v"], check=True)
