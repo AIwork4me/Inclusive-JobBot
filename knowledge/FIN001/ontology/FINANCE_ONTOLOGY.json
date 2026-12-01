@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "ontology_id": "FIN01_FINANCE_ONTOLOGY",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "reference_profile": "FIN001-CN-TRADING-2026",
+  "entities": [
+    {
+      "name": "LegalEntity",
+      "key": "entity_id",
+      "note": "single domestic trading entity in the reference profile"
+    },
+    {
+      "name": "Counterparty",
+      "key": "counterparty_id",
+      "note": "customer or supplier"
+    },
+    {
+      "name": "Contract",
+      "key": "contract_id",
+      "note": "versioned; amendments supersede but never erase"
+    },
+    {
+      "name": "Invoice",
+      "key": "invoice_id",
+      "note": "identity includes seller, buyer, code and number"
+    },
+    {
+      "name": "DeliveryEvent",
+      "key": "delivery_id",
+      "note": "performance evidence for revenue"
+    },
+    {
+      "name": "Receipt",
+      "key": "receipt_id",
+      "note": "cash movement; allocation is separate from occurrence"
+    },
+    {
+      "name": "InventoryMovement",
+      "key": "movement_id",
+      "note": "receipt, issue, return"
+    },
+    {
+      "name": "TaxEvent",
+      "key": "tax_event_id",
+      "note": "taxable event and its effective rule"
+    },
+    {
+      "name": "AccountingPeriod",
+      "key": "period_id",
+      "note": "monthly; cut-off is explicit"
+    },
+    {
+      "name": "Metric",
+      "key": "metric_id",
+      "note": "M01-M13 with declared basis"
+    }
+  ],
+  "relations": [
+    {
+      "from": "Contract",
+      "to": "Invoice",
+      "cardinality": "1..n",
+      "note": "many-to-many is represented by explicit links"
+    },
+    {
+      "from": "Invoice",
+      "to": "DeliveryEvent",
+      "cardinality": "0..n",
+      "note": "absence blocks revenue, not invoicing"
+    },
+    {
+      "from": "Invoice",
+      "to": "Receipt",
+      "cardinality": "0..n",
+      "note": "allocation must be evidenced"
+    },
+    {
+      "from": "DeliveryEvent",
+      "to": "InventoryMovement",
+      "cardinality": "1..n",
+      "note": "cost follows the same event"
+    },
+    {
+      "from": "TaxEvent",
+      "to": "Invoice",
+      "cardinality": "0..n",
+      "note": "tax point may precede or follow invoicing"
+    },
+    {
+      "from": "Metric",
+      "to": "AccountingPeriod",
+      "cardinality": "n..1",
+      "note": "every metric is period scoped"
+    }
+  ],
+  "distinct_concepts": [
+    "contract value",
+    "invoiced sales",
+    "collected cash",
+    "taxable sales",
+    "recognised revenue"
+  ],
+  "separation_rule": "These five concepts are never substituted for one another and never share a column."
+}

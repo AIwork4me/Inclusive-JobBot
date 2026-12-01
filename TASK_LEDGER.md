@@ -71,3 +71,34 @@ fixed are listed in `DECISIONS.md` D-009.
 | M8 | DX-M2 migration readiness | not started | NOT_RUN | - |
 | M9 | Open-source engineering and GitHub publication | not started | NOT_RUN | - |
 | M10 | Optional model optimisation research | not started | NOT_RUN | - |
+
+
+## FIN01 research foundation and ROCm 10.2 hardware admission
+
+| ID | Task | Progress | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| FIN01-00 | Research governance and scope package | done | DRAFT_READY | research/FIN001/governance/ |
+| FIN01-01 | Public dataset discovery, 20 datasets | done | PASS (self-audited) | datasets/FIN001/manifests/DATASET_ADMISSION_REGISTRY.json |
+| FIN01-02 | Licence, privacy and admission | done | DRAFT_READY | QUARANTINE_MANIFEST.json, DATASET_LICENSE_MATRIX.csv, PRIVACY_REVIEW.md |
+| FIN01-03 | Reproducible acquisition (CUAD only) | partial | PARTIAL | DATASET_MANIFEST.json, DOWNLOAD_REPORT.md |
+| FIN01-04 | Finance document corpus | partial | PARTIAL | DATASET_MANIFEST.json |
+| FIN01-05 | Capability corpus FC01-FC12 | done | DRAFT_READY | CAPABILITY_TAXONOMY.json, COVERAGE_GAPS.md |
+| FIN01-06 | Authoritative CN finance sources, 18 records | done | PASS (self-audited) | knowledge/FIN001/sources/ |
+| FIN01-07 | Six-layer knowledge stack | done | DRAFT_READY | knowledge/FIN001/ |
+| FIN01-08 | Skill specifications and optimisation contract | done | DRAFT_READY | contracts/FIN001/skill_specifications/ |
+| FIN01-09 | Ledger-first Data Factory blueprint | designed | DRAFT_READY | research/FIN001/benchmark_design/ |
+| FIN01-10 | FIN-Bench coverage and preregistration | designed | DRAFT_READY | contracts/FIN001/benchmark_coverage/ |
+| FIN01-11 | Adversarial self-audit and closure package | done | REVIEW_PENDING | reports/FIN001/FIN01_FINAL_REPORT_CN.md |
+| HW00 | Machine and official release inventory | done | PASS | evidence/FIN001/FIN01/HW/HW00_*.json |
+| HW01 | ROCm 10.2.0 physical sanity on gfx1100 | done | PASS | evidence/FIN001/FIN01/HW/HW01_ROCM102_RUNTIME.json |
+| HW02 | MinerU component inventory | done | PASS (inventory) | evidence/FIN001/FIN01/HW/HW02_MINERU_COMPONENT_INVENTORY.json |
+| HW03 | MinerU physical ROCm inference | attempted | BLOCKED | evidence/FIN001/FIN01/HW/HW03_MINERU_ROCM_ATTEMPT.json |
+| HW04 | PaddleOCR component inventory | done | PASS (inventory) | evidence/FIN001/FIN01/HW/HW04_PADDLEOCR_COMPONENT_INVENTORY.json |
+| HW05 | PaddleOCR physical ROCm inference | not run | BLOCKED | evidence/FIN001/FIN01/HW/HW05_PADDLEOCR_ROCM_ATTEMPT.json |
+| HW06 | Negative controls NC-01..NC-12 | done | PASS (simulated) | evidence/FIN001/FIN01/HW/HW06_NEGATIVE_CONTROLS.json |
+| HW07 | Paired physical admission roster | not run | NOT_RUN | blocked by HW03/HW05 |
+| HW08 | Physical verdict | issued | BLOCKED | evidence/FIN001/FIN01/HW/HW08_ADMISSION_VERDICT.json |
+
+FIN01 verdicts: research foundation DRAFT_READY / independent review NOT_RUN; hardware
+FIN01_HW_ROCM102_DUAL_DOCUMENT_ENGINE_BLOCKED; no GO verdict was issued.
+

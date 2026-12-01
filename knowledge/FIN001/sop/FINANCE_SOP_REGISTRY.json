@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "registry_id": "FIN01_SOP_REGISTRY",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "reference_profile": "FIN001-CN-TRADING-2026",
+  "sops": [
+    {
+      "task_id": "JT01",
+      "steps": [
+        "receive batch and record hashes",
+        "classify document types",
+        "parse with declared provider",
+        "extract typed fields",
+        "deduplicate by identity",
+        "report register with gaps"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT02",
+      "steps": [
+        "load effective contract versions",
+        "group invoice lines by reference",
+        "allocate lines to contracts",
+        "compute outstanding",
+        "raise unresolved links"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT03",
+      "steps": [
+        "confirm control-transfer evidence",
+        "label contract/invoiced/collected/recognised separately",
+        "apply revenue rule",
+        "tie to ledger"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT04",
+      "steps": [
+        "establish taxable events",
+        "resolve applicable rate",
+        "compute output VAT",
+        "verify input eligibility",
+        "reconcile opening and closing VAT"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT05",
+      "steps": [
+        "establish recognized revenue",
+        "load inventory movements",
+        "apply costing method",
+        "compute matched cost",
+        "compute margin with zero guard"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT06",
+      "steps": [
+        "collect complete period components",
+        "aggregate profit before tax",
+        "establish income-tax expense",
+        "compute net profit and margin"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT07",
+      "steps": [
+        "load opening balances",
+        "apply movements",
+        "allocate settlements",
+        "age balances",
+        "raise duplicate and conflict exceptions"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    },
+    {
+      "task_id": "JT08",
+      "steps": [
+        "run JT01-JT07 in order",
+        "reconcile cross-metric totals",
+        "assemble report and JSON",
+        "verify evidence lineage",
+        "state scope exclusions"
+      ],
+      "exception_branches": [
+        "missing evidence -> MISSING_EVIDENCE, do not substitute zero",
+        "conflicting sources -> CONFLICT, do not choose silently",
+        "unsupported treatment -> OUT_OF_SCOPE"
+      ],
+      "required_evidence": [
+        "all source digests",
+        "policy version",
+        "run id"
+      ]
+    }
+  ]
+}

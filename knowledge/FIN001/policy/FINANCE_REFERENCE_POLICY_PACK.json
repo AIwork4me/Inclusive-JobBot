@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "policy_id": "FIN01_REFERENCE_POLICY_PACK",
+  "version": "0.1.0-draft",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "reference_profile": "FIN001-CN-TRADING-2026",
+  "effective": {
+    "from": "2026-01-01",
+    "to": "2026-12-31"
+  },
+  "jurisdiction": "CN",
+  "currency": "CNY",
+  "accounting_regime": {
+    "standard": "CAS_GENERAL",
+    "general_standard_source": "CN-002",
+    "small_enterprise_standard_source": "CN-008",
+    "small_enterprise_applicable": false,
+    "note": "The reference entity applies the general Enterprise Accounting Standards. The Small Enterprise Accounting Standard is recorded but not applied, because mixing regimes is prohibited without a declared profile."
+  },
+  "taxpayer_profile": {
+    "vat": "GENERAL_TAXPAYER",
+    "vat_law_source": "CN-009",
+    "vat_regulation_source": "CN-011",
+    "vat_2026_measures_source": "CN-012",
+    "vat_rates_percent": [
+      13,
+      9,
+      6,
+      0
+    ],
+    "levy_rate_percent": 3,
+    "small_scale_threshold_cny": 5000000,
+    "loan_service_input_vat_deductible": false,
+    "loan_service_note": "Regulation article 21 keeps loan-service input tax non-deductible and marks the treatment temporary; the rule is undated and would silently mis-price a geared entity if changed.",
+    "cit_status_not_implied_by_vat_status": true
+  },
+  "revenue_recognition": {
+    "source": "CN-004",
+    "basis": "CONTROL_TRANSFER",
+    "required_evidence": [
+      "delivery or acceptance record inside the period",
+      "contract line linkage"
+    ],
+    "invoicing_is_not_recognition": true,
+    "uncertainty": "REVIEW_REQUIRED",
+    "uncertainty_reason": "CAS 14 has three staggered effective dates by entity class; no 2026 revision instrument was located. The 2021 non-listed-entity date is used for the reference profile."
+  },
+  "inventory_and_cogs": {
+    "source": "CN-003",
+    "costing_method": "WEIGHTED_AVERAGE",
+    "uncertainty": "NOT_ESTABLISHED",
+    "uncertainty_reason": "The CAS 1 full text could not be fetched from the legacy MOF URL; the standard is believed unamended by inference from two standard-specific repeals, not by reading it.",
+    "costing_method_note": "Weighted average is a declared reference-profile choice, not a statutory requirement.",
+    "purchase_invoices_are_not_cogs": true
+  },
+  "statement_presentation": {
+    "source": "CN-005",
+    "applies_to_fiscal_years": [
+      "2026"
+    ],
+    "successor": "CN-006",
+    "successor_effective_from": "2027-01-01",
+    "note": "Fiscal 2026 still uses the 2014 text; the 2026 revision applies from 2027 by entity class."
+  },
+  "income_tax": {
+    "source": "CN-014",
+    "standard_rate_percent": 25,
+    "small_micro_relief_source": "CN-015",
+    "small_micro_effective_rate_percent": 5,
+    "small_micro_relief_until": "2027-12-31",
+    "expense_must_be_evidenced": true,
+    "headline_rate_multiplication_prohibited": true,
+    "uncertainty": "REVIEW_REQUIRED",
+    "uncertainty_reason": "Whether the reference entity qualifies as small-micro profitable is a Stage B entity fact; M12 must not assume the 5% relief."
+  },
+  "electronic_voucher_and_invoice": {
+    "voucher_standard_sources": [
+      "CN-016",
+      "CN-017"
+    ],
+    "electronic_invoice_source": "CN-018",
+    "issuance_xsd_available": false,
+    "note": "Only the MOF XBRL accounting taxonomy for booked electronic invoices was located. No tax-authority issuance schema was found, so issuance-format validation stays NOT_ESTABLISHED."
+  },
+  "rounding": {
+    "currency_scale": 2,
+    "mode": "ROUND_HALF_UP",
+    "ratio_scale": 4,
+    "arithmetic": "DECIMAL",
+    "binary_float_prohibited": true
+  },
+  "source_refs": [
+    {
+      "source_id": "CN-002"
+    },
+    {
+      "source_id": "CN-003"
+    },
+    {
+      "source_id": "CN-004"
+    },
+    {
+      "source_id": "CN-005"
+    },
+    {
+      "source_id": "CN-009"
+    },
+    {
+      "source_id": "CN-011"
+    },
+    {
+      "source_id": "CN-012"
+    },
+    {
+      "source_id": "CN-014"
+    },
+    {
+      "source_id": "CN-016"
+    },
+    {
+      "source_id": "CN-017"
+    },
+    {
+      "source_id": "CN-018"
+    }
+  ],
+  "explicitly_not": [
+    "an enterprise accounting policy approved by a finance expert",
+    "a statutory compliance statement",
+    "a tax filing position",
+    "evidence of real-enterprise performance"
+  ],
+  "unresolved_interpretations": [
+    "VAT preference basis: the 2023 No.19 announcement page still claims 2027-12-31 while the 2026 No.10 announcement does not carry it forward.",
+    "CAS 30 transition inside the reference period is resolved, but any December-2026 scrape of the 2026 revision would be wrong for fiscal 2026.",
+    "Loan-service input VAT is explicitly temporary; no end date is published.",
+    "No issuance-side electronic invoice XSD was located.",
+    "The 13% versus 9% goods-scope announcement (2026 No.9) was referenced but not located."
+  ],
+  "review_status": "DRAFT_READY",
+  "reviewer": {
+    "role": "independent research reviewer",
+    "identity": "NOT_ASSIGNED",
+    "independent_of_author": false
+  },
+  "review_note": "Prepared for independent research review. Not approved, not frozen, not accountant-reviewed."
+}

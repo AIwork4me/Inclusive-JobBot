@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "dictionary_id": "FIN01_FINANCE_METRIC_DICTIONARY",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "reference_profile": "FIN001-CN-TRADING-2026",
+  "metrics": [
+    {
+      "metric_id": "M01",
+      "name": "CONTRACT_VALUE",
+      "meaning": "Effective contracted net/gross value as of cutoff",
+      "decision_rule": "net and gross both required; amendments applied; never period revenue",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M02",
+      "name": "INVOICED_SALES",
+      "meaning": "In-period eligible issued sales invoices net of reversals",
+      "decision_rule": "issuer+identity dedup; invoice status explicit; net/gross basis explicit",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M03",
+      "name": "CASH_COLLECTED",
+      "meaning": "In-period receipts allocated to sales",
+      "decision_rule": "bank/ledger match; unallocated receipts kept separate",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M04",
+      "name": "RECOGNIZED_REVENUE",
+      "meaning": "Period operating revenue per the reference policy",
+      "decision_rule": "requires performance/control-transfer evidence and ledger tie-out",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M05",
+      "name": "TAXABLE_SALES",
+      "meaning": "Sales in scope of the VAT tax-point and taxable-base rules",
+      "decision_rule": "may differ from M02 and M04; effective-period rule applies",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M06",
+      "name": "OUTPUT_VAT",
+      "meaning": "Output tax for eligible taxable events",
+      "decision_rule": "line basis, rate and signed adjustments",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M07",
+      "name": "DEDUCTIBLE_INPUT_VAT",
+      "meaning": "Verified eligible deductible input tax",
+      "decision_rule": "eligibility and period verified; invoice tax alone is insufficient",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M08",
+      "name": "VAT_PAYABLE_OR_CARRYFORWARD",
+      "meaning": "Approved VAT balance computation",
+      "decision_rule": "payable and carryforward are distinct; opening balance reconciled",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M09",
+      "name": "OPERATING_COGS",
+      "meaning": "Matched operating cost of recognized sales",
+      "decision_rule": "approved costing method plus inventory/ledger evidence",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M10",
+      "name": "GROSS_PROFIT_OR_MARGIN",
+      "meaning": "M04 minus M09; margin = gross profit / M04",
+      "decision_rule": "same entity, scope and period; zero denominator yields unavailable",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M11",
+      "name": "PROFIT_BEFORE_TAX",
+      "meaning": "Approved period income and expense aggregation",
+      "decision_rule": "complete ledger and adjustments; missing expense is not zero",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M12",
+      "name": "INCOME_TAX_AND_NET_PROFIT",
+      "meaning": "Income-tax expense; net profit = M11 minus expense",
+      "decision_rule": "no guessed statutory rate; 5% relief is not assumed",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    },
+    {
+      "metric_id": "M13",
+      "name": "AR_AP",
+      "meaning": "Closing receivable/payable balances and aging",
+      "decision_rule": "opening + movements - settlements +/- adjustments, reconciled",
+      "arithmetic": "DECIMAL",
+      "null_policy": "UNKNOWN_IS_NOT_ZERO",
+      "zero_denominator": "UNAVAILABLE"
+    }
+  ]
+}

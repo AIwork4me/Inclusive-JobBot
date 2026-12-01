@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "manifest_id": "FIN01_KNOWLEDGE_PROVENANCE_MANIFEST",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "layers": {
+    "K1": {
+      "name": "Authoritative sources",
+      "artifact": "knowledge/FIN001/sources/FIN01_SOURCE_INVENTORY.json"
+    },
+    "K2": {
+      "name": "Ontology and metric semantics",
+      "artifacts": [
+        "knowledge/FIN001/ontology/FINANCE_ONTOLOGY.json",
+        "knowledge/FIN001/ontology/FINANCE_METRIC_DICTIONARY.json"
+      ]
+    },
+    "K3": {
+      "name": "Business rules",
+      "artifact": "knowledge/FIN001/rules/FINANCE_RULE_REGISTRY.json"
+    },
+    "K4": {
+      "name": "Procedural SOPs",
+      "artifact": "knowledge/FIN001/sop/FINANCE_SOP_REGISTRY.json"
+    },
+    "K5": {
+      "name": "Executable skill contracts",
+      "artifact": "contracts/FIN001/skill_specifications/FIN01_SKILL_SPECIFICATIONS.json"
+    },
+    "K6": {
+      "name": "Expert know-how",
+      "artifact": "knowledge/FIN001/knowhow/FINANCE_KNHOW_REGISTRY.json"
+    }
+  },
+  "binding_rules": [
+    "every K3 rule cites at least one K1 source id",
+    "ESTABLISHED uncertainty requires E1/E2 sources only",
+    "E5 material can never be independently reviewed as authoritative",
+    "a REVIEW_REQUIRED rule cannot emit VERIFIED output",
+    "source effective windows must not overlap a successor"
+  ],
+  "review_status": "DRAFT_READY",
+  "independent_reviewer": "NOT_ASSIGNED"
+}

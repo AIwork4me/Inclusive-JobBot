@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "matrix_id": "FIN01_BENCHMARK_COVERAGE_MATRIX",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "job_tasks": [
+    "JT01",
+    "JT02",
+    "JT03",
+    "JT04",
+    "JT05",
+    "JT06",
+    "JT07",
+    "JT08"
+  ],
+  "rows": [
+    {
+      "row_id": "COV-JT01-01",
+      "job_task": "JT01",
+      "metrics": [
+        "M01",
+        "M02"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT01",
+        "K3 rule chain R-REG-001/R-EVD-001"
+      ],
+      "rules": [
+        "R-REG-001",
+        "R-EVD-001"
+      ],
+      "skills": [
+        "finance.documents.find",
+        "finance.documents.parse",
+        "finance.documents.inspect",
+        "finance.documents.status",
+        "finance.invoices.deduplicate"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT01-coverage.json"
+      ],
+      "capabilities": [
+        "FC06",
+        "FC08"
+      ],
+      "denominator": {
+        "planned_cases": 80,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 80,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT02-01",
+      "job_task": "JT02",
+      "metrics": [
+        "M01",
+        "M02"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT02",
+        "K3 rule chain R-REG-001"
+      ],
+      "rules": [
+        "R-REG-001"
+      ],
+      "skills": [
+        "finance.contracts.reconcile",
+        "finance.transactions.link",
+        "finance.documents.search",
+        "finance.invoices.validate"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT02-coverage.json"
+      ],
+      "capabilities": [
+        "FC05",
+        "FC09"
+      ],
+      "denominator": {
+        "planned_cases": 70,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 70,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT03-01",
+      "job_task": "JT03",
+      "metrics": [
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT03",
+        "K3 rule chain R-REV-001/R-EVD-001"
+      ],
+      "rules": [
+        "R-REV-001",
+        "R-EVD-001"
+      ],
+      "skills": [
+        "finance.accounting.recognize_revenue",
+        "finance.metrics.reconcile",
+        "finance.documents.read"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT03-coverage.json"
+      ],
+      "capabilities": [
+        "FC03",
+        "FC06"
+      ],
+      "denominator": {
+        "planned_cases": 70,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 70,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT04-01",
+      "job_task": "JT04",
+      "metrics": [
+        "M06",
+        "M07",
+        "M08"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT04",
+        "K3 rule chain R-VAT-001/R-VAT-002/R-VAT-003"
+      ],
+      "rules": [
+        "R-VAT-001",
+        "R-VAT-002",
+        "R-VAT-003"
+      ],
+      "skills": [
+        "finance.tax.calculate_vat",
+        "finance.invoices.validate",
+        "finance.metrics.reconcile"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT04-coverage.json"
+      ],
+      "capabilities": [
+        "FC02",
+        "FC07"
+      ],
+      "denominator": {
+        "planned_cases": 70,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 70,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT05-01",
+      "job_task": "JT05",
+      "metrics": [
+        "M09",
+        "M10"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT05",
+        "K3 rule chain R-CST-001/R-EVD-001"
+      ],
+      "rules": [
+        "R-CST-001",
+        "R-EVD-001"
+      ],
+      "skills": [
+        "finance.accounting.calculate_cogs",
+        "finance.metrics.calculate_gross_profit"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT05-coverage.json"
+      ],
+      "capabilities": [
+        "FC03",
+        "FC04"
+      ],
+      "denominator": {
+        "planned_cases": 60,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 60,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT06-01",
+      "job_task": "JT06",
+      "metrics": [
+        "M11",
+        "M12"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT06",
+        "K3 rule chain R-PRF-001/R-CIT-001/R-EVD-001"
+      ],
+      "rules": [
+        "R-PRF-001",
+        "R-CIT-001",
+        "R-EVD-001"
+      ],
+      "skills": [
+        "finance.metrics.calculate_net_profit",
+        "finance.metrics.reconcile"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT06-coverage.json"
+      ],
+      "capabilities": [
+        "FC01",
+        "FC03"
+      ],
+      "denominator": {
+        "planned_cases": 50,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 50,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT07-01",
+      "job_task": "JT07",
+      "metrics": [
+        "M13"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT07",
+        "K3 rule chain R-AR-001/R-EVD-001"
+      ],
+      "rules": [
+        "R-AR-001",
+        "R-EVD-001"
+      ],
+      "skills": [
+        "finance.transactions.link",
+        "finance.exceptions.resolve",
+        "finance.metrics.reconcile"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT07-coverage.json"
+      ],
+      "capabilities": [
+        "FC09",
+        "FC10"
+      ],
+      "denominator": {
+        "planned_cases": 60,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 60,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    },
+    {
+      "row_id": "COV-JT08-01",
+      "job_task": "JT08",
+      "metrics": [
+        "M04",
+        "M10",
+        "M12"
+      ],
+      "knowledge": [
+        "K2 ontology entities for JT08",
+        "K3 rule chain R-PRF-001/R-CIT-001"
+      ],
+      "rules": [
+        "R-PRF-001",
+        "R-CIT-001"
+      ],
+      "skills": [
+        "finance.report.generate",
+        "finance.exceptions.resolve",
+        "finance.metrics.reconcile"
+      ],
+      "datasets": [
+        "SYNTHETIC_LEDGER_FIN03",
+        "CORD",
+        "FATURA"
+      ],
+      "oracle": {
+        "oracle_a": "independent reference accounting implementation",
+        "oracle_b": "independent manual recalculation from source facts",
+        "independent_of_dfe": true
+      },
+      "evaluation_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "evidence": [
+        "evidence/FIN001/FIN01/JT08-coverage.json"
+      ],
+      "capabilities": [
+        "FC11",
+        "FC12"
+      ],
+      "denominator": {
+        "planned_cases": 40,
+        "unit": "job episode",
+        "strata": [
+          "complete-input",
+          "incomplete-input",
+          "adversarial"
+        ],
+        "execution_slots": 40,
+        "excluded": [
+          "enterprise-private cases (deferred to Stage B)"
+        ]
+      }
+    }
+  ],
+  "invariants": {
+    "all_tasks_covered": true,
+    "all_metrics_referenced": true,
+    "no_orphan_skills": true,
+    "denominators_declared": true
+  }
+}

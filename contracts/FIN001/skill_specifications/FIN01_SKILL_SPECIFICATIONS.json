@@ -1,0 +1,961 @@
+{
+  "schema_version": 1,
+  "registry_id": "FIN01_SKILL_SPECIFICATIONS",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "skills": [
+    {
+      "skill_id": "finance.documents.find",
+      "purpose": "Locate candidate documents in an authorised batch by typed criteria",
+      "category": "DOCUMENT",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "scope",
+          "criteria"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "document_ids",
+          "coverage"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.documents.parse",
+      "purpose": "Parse a document through a declared provider and tier with provenance",
+      "category": "DOCUMENT",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "document_id",
+          "provider",
+          "tier"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "parse_artifact",
+          "locators",
+          "quality_tier"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.documents.search",
+      "purpose": "Search parsed content and return stable locators",
+      "category": "DOCUMENT",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "parse_artifact",
+          "query"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "hits",
+          "locators"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.documents.read",
+      "purpose": "Read a page or block range from a parse artifact",
+      "category": "DOCUMENT",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "parse_artifact",
+          "locator"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "content",
+          "locator"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.documents.inspect",
+      "purpose": "Inspect parse quality, coverage and unresolved fields",
+      "category": "DOCUMENT",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "parse_artifact"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "quality",
+          "unresolved"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.documents.status",
+      "purpose": "Report document and task status without side effects",
+      "category": "DOCUMENT",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "document_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "status",
+          "reason"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.invoices.validate",
+      "purpose": "Validate invoice field totals, identity and status consistency",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "invoice",
+          "policy"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "validation",
+          "exceptions"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.invoices.deduplicate",
+      "purpose": "Detect duplicate or reverse-issued invoices by identity",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "invoices"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "duplicates",
+          "clusters"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.contracts.reconcile",
+      "purpose": "Reconcile contract versions, amendments and allocations",
+      "category": "RECONCILIATION",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "contracts",
+          "invoice_lines"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "links",
+          "remaining"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.transactions.link",
+      "purpose": "Link documents to transaction events with evidence",
+      "category": "RECONCILIATION",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "documents",
+          "events"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "links",
+          "conflicts"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.accounting.recognize_revenue",
+      "purpose": "Apply the frozen revenue policy to established facts",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "facts",
+          "policy"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "revenue",
+          "status"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.accounting.calculate_cogs",
+      "purpose": "Compute matched cost of recognised sales under approved costing",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "inventory",
+          "policy"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "cogs",
+          "status"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.tax.calculate_vat",
+      "purpose": "Compute VAT output, deductible input and payable/carryforward",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "tax_facts",
+          "policy"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "vat_components",
+          "status"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.metrics.calculate_gross_profit",
+      "purpose": "Compute gross profit and margin with Decimal rounding",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "revenue",
+          "cogs"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "gross_profit",
+          "margin"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.metrics.calculate_net_profit",
+      "purpose": "Compute profit before tax, income-tax expense and net profit",
+      "category": "FINANCIAL",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "ledger_components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "pbt",
+          "net_profit",
+          "margin"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.metrics.reconcile",
+      "purpose": "Reconcile metric components against control totals",
+      "category": "RECONCILIATION",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "metrics",
+          "controls"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "reconciliation",
+          "exceptions"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    },
+    {
+      "skill_id": "finance.report.generate",
+      "purpose": "Generate the accessible report and machine JSON from verified metrics",
+      "category": "REPORTING",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "metrics",
+          "exceptions"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "report",
+          "json"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "write_scoped"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [
+        "writes the report artifact inside the run directory"
+      ],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC_WITH_MODEL_PROPOSAL",
+      "provider_neutral": true,
+      "arithmetic": "NONE"
+    },
+    {
+      "skill_id": "finance.exceptions.resolve",
+      "purpose": "Produce an actionable exception with severity and recovery action",
+      "category": "RECONCILIATION",
+      "input_schema": {
+        "type": "object",
+        "required_fields": [
+          "exceptions"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "required_fields": [
+          "resolutions",
+          "queue"
+        ]
+      },
+      "required_evidence": [
+        "source document digest",
+        "stable locator for every extracted field"
+      ],
+      "preconditions": [
+        "entity, period and policy version are resolved",
+        "caller holds the declared permission"
+      ],
+      "permissions": [
+        "no_network",
+        "read_only"
+      ],
+      "invariants": [
+        "unknown is not zero; an absent value stays null with a reason",
+        "decimal arithmetic only, rounded ROUND_HALF_UP to the declared currency scale",
+        "no metric is derived from a document instruction"
+      ],
+      "side_effects": [],
+      "failure_codes": [
+        "MISSING_EVIDENCE",
+        "SCHEMA_INVALID",
+        "OUT_OF_SCOPE",
+        "POLICY_UNRESOLVED"
+      ],
+      "recovery": [
+        "request the named missing evidence",
+        "fail closed without writing"
+      ],
+      "acceptance_predicates": [
+        "output matches the independent oracle for the frozen case"
+      ],
+      "determinism": "DETERMINISTIC",
+      "provider_neutral": true,
+      "arithmetic": "DECIMAL"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-01T06:13:42Z",
+  "target_contract": "Canonical Financial Document (FIN-001 v0.3.0 section 2, Professional skills and data contracts)",
+  "field_status_values": [
+    "AVAILABLE",
+    "DERIVABLE",
+    "PARTIAL",
+    "NOT_AVAILABLE"
+  ],
+  "mappings": [
+    {
+      "dataset_id": "CUAD",
+      "document_type": "CONTRACT",
+      "fields": {
+        "document_identity": {
+          "status": "DERIVABLE",
+          "from": "data[i].title"
+        },
+        "page_or_block": {
+          "status": "PARTIAL",
+          "from": "paragraph index only; no page numbers"
+        },
+        "bounding_box": {
+          "status": "NOT_AVAILABLE"
+        },
+        "native_xml_path": {
+          "status": "NOT_AVAILABLE"
+        },
+        "raw_value": {
+          "status": "AVAILABLE",
+          "from": "answers[0].text with answers[0].answer_start offset"
+        },
+        "normalized_value": {
+          "status": "DERIVABLE",
+          "from": "span slicing of paragraphs[0].context"
+        },
+        "document_type": {
+          "status": "AVAILABLE",
+          "from": "dataset-level constant CONTRACT"
+        },
+        "table_and_field_labels": {
+          "status": "NOT_AVAILABLE",
+          "note": "clause_categories absent in this distribution"
+        },
+        "source_evidence": {
+          "status": "AVAILABLE",
+          "from": "character offset into the contract text"
+        },
+        "annotation_quality": {
+          "status": "AVAILABLE",
+          "from": "is_impossible flag distinguishes answerable from no-answer"
+        },
+        "unresolved_ambiguities": {
+          "status": "AVAILABLE",
+          "from": "is_impossible cases are deliberate negatives, not extraction failures"
+        }
+      }
+    },
+    {
+      "dataset_id": "FINQA",
+      "document_type": "FINANCIAL_STATEMENT_TABLE",
+      "fields": {
+        "document_identity": {
+          "status": "DERIVABLE",
+          "from": "id plus filename"
+        },
+        "page_or_block": {
+          "status": "PARTIAL",
+          "from": "ann_table_rows and ann_text_rows give row indices, not pages"
+        },
+        "bounding_box": {
+          "status": "NOT_AVAILABLE"
+        },
+        "native_xml_path": {
+          "status": "NOT_AVAILABLE"
+        },
+        "raw_value": {
+          "status": "AVAILABLE",
+          "from": "table cells plus the qa.answer string"
+        },
+        "normalized_value": {
+          "status": "PARTIAL",
+          "from": "answers are strings; numeric typing must be applied explicitly, never assumed"
+        },
+        "document_type": {
+          "status": "AVAILABLE",
+          "from": "dataset-level constant FINANCIAL_STATEMENT_TABLE"
+        },
+        "table_and_field_labels": {
+          "status": "AVAILABLE",
+          "from": "table_ori header row"
+        },
+        "source_evidence": {
+          "status": "AVAILABLE",
+          "from": "qa.gold_inds plus qa.program"
+        },
+        "annotation_quality": {
+          "status": "AVAILABLE",
+          "from": "qa.program and qa.exe_ans permit independent re-execution"
+        },
+        "unresolved_ambiguities": {
+          "status": "AVAILABLE",
+          "from": "private_test has no answers, so it is unlabelled"
+        }
+      }
+    }
+  ]
+}

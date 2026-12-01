@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fin01/benchmark_coverage_matrix",
+  "title": "FIN01 JT-to-evidence traceability",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "matrix_id",
+    "generated_utc",
+    "job_tasks",
+    "rows",
+    "invariants"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "matrix_id": {
+      "const": "FIN01_BENCHMARK_COVERAGE_MATRIX"
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "job_tasks": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "pattern": "^JT0[1-8]$"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "row_id",
+          "job_task",
+          "metrics",
+          "knowledge",
+          "rules",
+          "skills",
+          "datasets",
+          "oracle",
+          "evaluation_layers",
+          "evidence",
+          "capabilities",
+          "denominator"
+        ],
+        "properties": {
+          "row_id": {
+            "type": "string",
+            "pattern": "^COV-JT0[1-8]-[0-9]{2}$"
+          },
+          "job_task": {
+            "type": "string",
+            "pattern": "^JT0[1-8]$"
+          },
+          "metrics": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^M(0[1-9]|1[0-3])$"
+            }
+          },
+          "knowledge": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^R-[A-Z0-9]{2,6}-[0-9]{3}$"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^finance\\.[a-z0-9_.]+$"
+            }
+          },
+          "datasets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "oracle": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "oracle_a",
+              "oracle_b",
+              "independent_of_dfe"
+            ],
+            "properties": {
+              "oracle_a": {
+                "type": "string"
+              },
+              "oracle_b": {
+                "type": "string"
+              },
+              "independent_of_dfe": {
+                "const": true
+              }
+            }
+          },
+          "evaluation_layers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5"
+              ]
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "denominator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["planned_cases", "unit", "strata"],
+          "properties": {
+            "planned_cases": { "type": "integer", "minimum": 1 },
+            "unit": { "type": "string", "minLength": 1 },
+            "strata": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "execution_slots": { "type": "integer", "minimum": 0 },
+            "excluded": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^FC(0[1-9]|1[0-2])$"
+            }
+          }
+        }
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all_tasks_covered",
+        "all_metrics_referenced",
+        "no_orphan_skills",
+        "denominators_declared"
+      ],
+      "properties": {
+        "all_tasks_covered": {
+          "type": "boolean"
+        },
+        "all_metrics_referenced": {
+          "type": "boolean"
+        },
+        "no_orphan_skills": {
+          "type": "boolean"
+        },
+        "denominators_declared": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
