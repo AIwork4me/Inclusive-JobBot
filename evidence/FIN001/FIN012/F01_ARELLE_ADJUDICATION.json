@@ -1,0 +1,96 @@
+{
+ "schema_version": 2,
+ "artifact_id": "FIN012_F01_ARELLE_ADJUDICATION",
+ "generated_utc": "2026-12-01T22:44:03Z",
+ "script": "scripts/fin001/f01_xbrl_adjudication.py",
+ "v1_retraction": "The v1 run passed a \\\\?\\ extended-length path to Arelle, which failed with IOerror/schemaImportMissing; the v1 log parser then crashed on dict-valued messages and silently reported 0 errors. v1's Arelle-based conclusion is retracted as unsupported. v2 stages a SHA256-bound copy at a short path and parses the log strictly.",
+ "subject": {
+  "historical_slot": 23,
+  "instance": "atr_issuer_20210728_12345678901234567891.xml",
+  "standard": "\u8d22\u4f1a\u30142025\u30159\u53f7 \u7535\u5b50\u51ed\u8bc1\u4f1a\u8ba1\u6570\u636e\u6807\u51c6\u2014\u2014\u822a\u7a7a\u8fd0\u8f93\u7535\u5b50\u5ba2\u7968\u884c\u7a0b\u5355\uff08\u63a8\u5e7f\u5e94\u7528\u7248\uff09",
+  "source_zip": "P020250519372945554296.zip (MoF official)",
+  "instance_sha256": "cc948912baab0dfc668d70effd13bca44727ef933f5eb42b4ffdaf0397987943",
+  "staged_copy_sha256": "cc948912baab0dfc668d70effd13bca44727ef933f5eb42b4ffdaf0397987943",
+  "staging": "byte-identical package copy under a short ASCII temp path (Arelle cannot open \\\\?\\ paths)"
+ },
+ "independent_validator": {
+  "name": "Arelle",
+  "version": "Arelle(r) 2.47.6 (64bit)",
+  "venv": "<repo>/.runtime/arelle/venv (isolated, offline)",
+  "mode": "offline; local MoF taxonomy via relative schemaRef inside the staged package"
+ },
+ "taxonomy_facts": {
+  "declaration": "<xsd:element name=\"DetailInformationOfAirTicketTuple\" id=\"atr_DetailInformationOfAirTicketTuple\" substitutionGroup=\"xbrli:tuple\" abstract=\"false\" nillable=\"true\">",
+  "xsd_file": "atr_cor-20231231.xsd",
+  "substitutionGroup_is_tuple": true
+ },
+ "tuple_occurrences": [
+  {
+   "tag": "{http://xbrl.mof.gov.cn/taxonomy/2023-12-31/atr}DetailInformationOfAirTicketTuple",
+   "has_contextRef": false,
+   "child_items": [
+    "DepartureStation",
+    "DestinationStation",
+    "FlightSegment",
+    "Carrier",
+    "Flight",
+    "Class",
+    "CarrierDate",
+    "DepartureTime",
+    "FareBasis",
+    "EffectiveDate",
+    "ExpirationDate",
+    "FreeBaggageAllowance"
+   ],
+   "child_count": 12
+  },
+  {
+   "tag": "{http://xbrl.mof.gov.cn/taxonomy/2023-12-31/atr}DetailInformationOfAirTicketTuple",
+   "has_contextRef": false,
+   "child_items": [
+    "DepartureStation",
+    "DestinationStation",
+    "FlightSegment",
+    "Carrier",
+    "Flight",
+    "Class",
+    "CarrierDate",
+    "DepartureTime",
+    "FareBasis",
+    "EffectiveDate",
+    "ExpirationDate",
+    "FreeBaggageAllowance"
+   ],
+   "child_count": 12
+  }
+ ],
+ "arelle_run": {
+  "returncode": 0,
+  "log_entries": [
+   {
+    "level": "info",
+    "code": "info",
+    "message": "[info] loaded in 0.05 secs at 2026-12-02T06:44:03 - <temp>\\fin012_arelle_214bgegs\\staged\\atr_issuer_20210728_12345678901234567891.xml "
+   },
+   {
+    "level": "info",
+    "code": "info",
+    "message": "[info] validated in 0.05 secs - <temp>\\fin012_arelle_214bgegs\\staged\\atr_issuer_20210728_12345678901234567891.xml "
+   }
+  ],
+  "error_count": 0,
+  "errors": [],
+  "warning_count": 0
+ },
+ "adjudication": {
+  "verdict": "OFFICIAL_SAMPLE_VALID; LOCAL_VALIDATOR_DEFECT_CONFIRMED",
+  "reasoning": [
+   "Taxonomy declares DetailInformationOfAirTicketTuple with substitutionGroup=xbrli:tuple (Tuple, not Item).",
+   "XBRL 2.1: contextRef is a property of Items; Tuples carry no context/unit and legitimately repeat as separate detail groups.",
+   "Instance contains 2 occurrences without contextRef, each binding child Items that do carry contextRef.",
+   "Arelle (independent, offline, staged byte-identical copy cc948912baab...) validates the instance with 0 errors.",
+   "Historical FIN01.1 slot-23 'duplicate fact DetailInformationOfAirTicketTuple for contextRef None' was produced by the local validator keying (concept QName, contextRef or '') over top-level elements; two contextRef-less Tuple occurrences collide. Defect mechanism confirmed."
+  ],
+  "historical_disposition": "FIN01.1 slot-23 FAIL retained unchanged; successor attempt executes under the corrected validator (F01_REDTOGREEN_*.json)."
+ }
+}

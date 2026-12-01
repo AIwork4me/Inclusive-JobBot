@@ -19,6 +19,7 @@ INSTANCE = """<?xml version="1.0" encoding="UTF-8"?>
     <xbrli:entity><xbrli:identifier scheme="urn:fin011-synthetic">SYN-0001</xbrli:identifier></xbrli:entity>
     <xbrli:period><xbrli:instant>2026-11-30</xbrli:instant></xbrli:period>
   </xbrli:context>
+  <xbrli:unit id="u1"><xbrli:measure>CNY</xbrli:measure></xbrli:unit>
   <einv:TotalAmount contextRef="c1" decimals="2" unitRef="u1">1130.00</einv:TotalAmount>
   <einv:TaxAmount contextRef="c1" decimals="2" unitRef="u1">130.00</einv:TaxAmount>
 </xbrli:xbrl>
