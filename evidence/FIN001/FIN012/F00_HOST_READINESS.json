@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_F00_HOST_READINESS",
+ "generated_utc": "2026-12-01T22:32:41Z",
+ "collector": "scripts/fin001/hw/collect_f00_readiness.py",
+ "predecessor": "evidence/FIN001/FIN011/B00_WINML_ROCM_PREFLIGHT.json",
+ "privacy": {
+  "collects_hostname": false,
+  "collects_username": false,
+  "collects_serial_numbers": false,
+  "note": "Hardware/runtime identity only; local paths redacted."
+ },
+ "git": {
+  "head": "c1d578bc53388d4d08f759c78f088895b89bfb01"
+ },
+ "windows_build": {
+  "product": "Windows 10 Pro",
+  "display_version": "26H2",
+  "version": "6.3",
+  "build": "26300",
+  "ubr": 9974,
+  "full": "26300.9974"
+ },
+ "dxgi": {
+  "adapters": {
+   "error": null,
+   "adapters": [
+    {
+     "description": "AMD Radeon RX 7900 XTX",
+     "vendor_id": "0x1002",
+     "device_id": "0x744c",
+     "dedicated_video_memory_bytes": 25753026560,
+     "adapter_luid": "00000000-00011baf"
+    },
+    {
+     "description": "AMD Radeon RX 7900 XTX",
+     "vendor_id": "0x1002",
+     "device_id": "0x744c",
+     "dedicated_video_memory_bytes": 25753026560,
+     "adapter_luid": "00000000-0001e181"
+    },
+    {
+     "description": "Intel(R) UHD Graphics 770",
+     "vendor_id": "0x8086",
+     "device_id": "0xa780",
+     "dedicated_video_memory_bytes": 134217728,
+     "adapter_luid": "00000000-00013a0a"
+    },
+    {
+     "description": "AMD Radeon RX 7900 XTX",
+     "vendor_id": "0x1002",
+     "device_id": "0x744c",
+     "dedicated_video_memory_bytes": 25753026560,
+     "adapter_luid": "00000000-842ef63e"
+    },
+    {
+     "description": "Microsoft Basic Render Driver",
+     "vendor_id": "0x1414",
+     "device_id": "0x008c",
+     "dedicated_video_memory_bytes": 0,
+     "adapter_luid": "00000000-0001399f"
+    }
+   ]
+  }
+ },
+ "cim_video_drivers": [
+  {
+   "Name": "GameViewer Virtual Display Adapter",
+   "DriverVersion": "15.6.5.199",
+   "DriverDate": "/Date(1772236800000)/"
+  },
+  {
+   "Name": "Microsoft Remote Display Adapter",
+   "DriverVersion": "10.0.26100.9818",
+   "DriverDate": "/Date(1150848000000)/"
+  },
+  {
+   "Name": "AMD Radeon RX 7900 XTX",
+   "DriverVersion": "32.0.21030.2001",
+   "DriverDate": "/Date(1758758400000)/"
+  },
+  {
+   "Name": "Intel(R) UHD Graphics 770",
+   "DriverVersion": "32.0.101.6129",
+   "DriverDate": "/Date(1729209600000)/"
+  }
+ ],
+ "winml_amdgpu_ep_msix": {
+  "Name": "Microsoft.WinML.AMD.GPU.EP.Framework.2",
+  "Version": "2.2611.67.0",
+  "InstallLocation": "C:\\Program Files\\WindowsApps\\Microsoft.WinML.AMD.GPU.EP.Framework.2_2.2611.67.0_x64__8wekyb3d8bbwe"
+ },
+ "python_environments": [
+  {
+   "env": "rocm102",
+   "present": true,
+   "python": "<repo>\\.runtime\\rocm102\\venv\\Scripts\\python.exe",
+   "packages": [
+    "amd-torch-device-gfx1100==2.15.0+rocm10.2.0",
+    "numpy==2.5.3",
+    "rocm-sdk-core==10.2.0",
+    "torch==2.15.0+rocm10.2.0"
+   ]
+  },
+  {
+   "env": "mineru",
+   "present": true,
+   "python": "<repo>\\.runtime\\mineru\\venv\\Scripts\\python.exe",
+   "packages": [
+    "mineru==4.2.3",
+    "numpy==2.5.5",
+    "onnx==1.23.2",
+    "onnxruntime-directml==1.24.4",
+    "rocm-sdk-core==10.2.0",
+    "torch==2.15.0+rocm10.2.0"
+   ]
+  },
+  {
+   "env": "system-python",
+   "present": true,
+   "python": "<home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+   "packages": [
+    "jsonschema==4.26.0"
+   ]
+  }
+ ],
+ "cpp_toolchain": {
+  "cmake": [],
+  "ninja": [],
+  "cl": [],
+  "vswhere": []
+ },
+ "gpu_process_check": {
+  "note": "candidate GPU-consuming processes at collection time (self excluded)",
+  "processes": []
+ },
+ "storage": {
+  "drive": "C:\\",
+  "free_bytes": 336535683072,
+  "total_bytes": 998953185280
+ },
+ "rocm102_physical_sanity": {
+  "status": "EXECUTED",
+  "returncode": 0,
+  "stdout_tail": "verdict=PASS\n  [PASS] torch.version.hip_present: torch.version.hip = '7.17.26434'\n  [PASS] device.arch_is_gfx1100: gcnArchName = 'gfx1100'\n  [PASS] memory.write_read_roundtrip: arange(4096) copied back intact\n  [PASS] matmul.tensor_on_gpu: result device = cuda:0\n  [PASS] matmul.fp32_matches_cpu_reference: relative max abs error = 8.676e-07 (tolerance 1e-5)\n  [PASS] matmul.repeatable_bitwise: two identical runs are bitwise equal\n  [PASS] matmul.fp16_runs_on_gpu: fp16 relative max abs error = 2.936e-04\n  [PASS] matmul.bf16_runs_on_gpu: bf16 relative max abs error = 2.344e-03\n  [PASS] conv2d.runs_and_matches: conv2d relative max abs error = 1.875e-07\n  [PASS] attention.sdpa_runs_and_matches: sdpa max abs error = 6.587e-07\n  [PASS] sync.sustained_loop: 20 iterations synchronised in 0.034 s\ndevice=AMD Radeon RX 7900 XTX arch=gfx1100\nWROTE <repo>\\evidence\\FIN001\\FIN012\\F00_HW01_ROCM102_SANITY.json\n",
+  "stderr_tail": "MIOpen: Warning [ParseAndLoadDb] File is unreadable: \"<repo>\\\\.runtime\\\\rocm102\\\\venv\\\\Lib\\\\site-packages\\\\_rocm_sdk_libraries\\\\bin\\\\gfx110060.HIP.fdb.txt\"\n",
+  "wrote": "evidence/FIN001/FIN012/F00_HW01_ROCM102_SANITY.json"
+ },
+ "driver_gap": {
+  "installed": "32.0.21030.2001 (2025-09-25, WU WHQL branch)",
+  "rocm_102_official": "Adrenalin 26.11.2 = 32.0.32029.2010",
+  "blocker": "B-010",
+  "note": "User-mode ROCm 10.2 wheels and WinML AMDGPU EP min (24.12.1) run on the installed driver; the ROCm 10.2 compatibility-matrix driver requirement remains unmet."
+ }
+}

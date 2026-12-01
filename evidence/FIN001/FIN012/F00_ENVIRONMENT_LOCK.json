@@ -1,0 +1,66 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_F00_ENVIRONMENT_LOCK",
+ "generated_utc": "PENDING_FINALIZATION",
+ "purpose": "Identity that every FIN01.2 physical execution attempt must bind to. Derived from evidence/FIN001/FIN012/F00_HOST_READINESS.json (fresh collection; not inherited from FIN01.1).",
+ "git": {
+  "branch": "mission/fin01-2-mineru-four-tier-closure",
+  "base": "0d605174 (FIN01.1 final head) + merge of origin/codex/ij0-tool-calling (v0.4.0 spec, 0463d88e via PR #36)",
+  "spec": "FIN-001 v0.4.0 (docs/jobs/FIN-001_JOB_SPECIFICATION.md)"
+ },
+ "host": {
+  "os_build": "26300.9974 (display 26H2; registry ProductName string is legacy-stale)",
+  "gpu": "AMD Radeon RX 7900 XTX",
+  "pci": {"vendor_id": "0x1002", "device_id": "0x744c"},
+  "gfx_arch": "gfx1100 (RDNA3)",
+  "dedicated_vram_bytes": 25753026560,
+  "driver_installed": "32.0.21030.2001 (2025-09-25, Windows Update WHQL branch, no Adrenalin marketing name)"
+ },
+ "runtimes": {
+  "winml_amdgpu_ep": {
+   "package": "Microsoft.WinML.AMD.GPU.EP.Framework.2",
+   "version": "2.2611.67.0",
+   "registration": "Direct Registration (catalog list unavailable; see FIN011 B01)"
+  },
+  "rocm_usermode": {
+   "venv": "<repo>/.runtime/rocm102/venv",
+   "torch_hip": "7.17.26434",
+   "physical_sanity": "PASS (fresh FIN012-F00-HW01 run; gfx1100 tensor kernels, CPU-parity 8.676e-07 rel err, bitwise repeatable)"
+  },
+  "mineru": {
+   "version": "4.2.3",
+   "venv": "<repo>/.runtime/mineru/venv",
+   "routing_hook": "fin011_amdgpu_hook.py gated by FIN011_AMDGPU_ROUTE=1 (to be source-pinned per FIN01.2 section 14)"
+  }
+ },
+ "toolchain": {"cmake": null, "ninja": null, "msvc_cl": null, "blocker": "B-005"},
+ "official_support_gaps": [
+  {
+   "blocker": "B-010",
+   "item": "ROCm 10.2 compatibility-matrix driver",
+   "required": "Adrenalin 26.11.2 = driver-store 32.0.32029.2010",
+   "actual": "32.0.21030.2001",
+   "impact": "User-mode ROCm wheels and WinML EP (min 24.12.1) operate; official-matrix conformance unestablished; any future kernel-driver-dependent feature may fail."
+  },
+  {
+   "blocker": "B-005",
+   "item": "C++ build toolchain",
+   "required": "CMake + Ninja + MSVC (VS 2022 Build Tools, 'Desktop development with C++')",
+   "actual": "absent",
+   "impact": "F05 llama.cpp HIP build for gfx1100 blocked; recipe already pinned in FIN011 B04."
+  },
+  {
+   "blocker": "B-011 (new, informational)",
+   "item": "ROCm 10.2 matrix listed OS",
+   "required": "Windows 11 25H2 (build 26200 family, per FIN011 B00 record of release notes)",
+   "actual": "build 26300.9974 (26H2)",
+   "impact": "Host OS is newer than the listed supported OS. Sanity passes do not establish official support scope. Verify against current AMD documentation before treating as supported."
+  }
+ ],
+ "owner_decisions_pending": ["F00_OWNER_DECISIONS.md"],
+ "notes": [
+  "This lock describes the environment as probed; it confers no qualification.",
+  "Any driver/package/toolchain change invalidates this lock and requires re-collection plus re-run of affected physical checks (mission F00 step 1-6).",
+  "GPU-owning processes at collection time: none (F00 probe)."
+ ]
+}

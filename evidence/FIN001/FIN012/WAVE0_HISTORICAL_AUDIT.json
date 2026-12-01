@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_WAVE0_HISTORICAL_AUDIT",
+ "generated_utc": "2026-12-02",
+ "mission": "FIN01.2",
+ "purpose": "Wave-0 reconciliation of the FIN01.1 baseline. Historical evidence was NOT modified. All findings below are successor records.",
+ "git_reconciliation": {
+  "fin011_branch": "mission/fin01-rocm102-document-admission",
+  "fin011_head_verified": "0d605174c3aa6943250bb7700482693e9e307a3f (matches mission reference exactly)",
+  "worktree_clean": true,
+  "pr34": "OPEN, mission/fin01-public-data-knowledge-foundation -> codex/ij0-tool-calling, MERGEABLE",
+  "pr35": "OPEN, mission/fin01-rocm102-document-admission -> #34 branch",
+  "pr36": "MERGED 2026-12-01T10:24:33Z, v0.4.0 spec (0463d88e) into codex/ij0-tool-calling",
+  "spec_ancestor_of_fin011_head": false,
+  "successor_branch": "mission/fin01-2-mineru-four-tier-closure = 0d605174 + merge origin/codex/ij0-tool-calling (brings exactly the 2 spec commits) = c1d578bc"
+ },
+ "evidence_index_hash_verification": {
+  "method": "recompute SHA256+bytes of every artifact listed in evidence/FIN001/FIN011/FIN011_EVIDENCE_INDEX.json",
+  "verified_match": 12,
+  "mismatch": 2,
+  "missing_planned": 1,
+  "mismatches": [
+   {
+    "artifact": "evidence/FIN001/FIN011/B01_AMDGPU_EP_CANARY.json",
+    "index_sha256": "208cc8e42365...",
+    "head_sha256": "ffb3a2d3c73b...",
+    "cause": "B01 was amended in commit 4a1ea261 (2026-12-01 21:10, ultralytics-windows-radeon-ep R4/R10 reconciliation) AFTER the index was written in 79182b24 (2026-12-01, fin011-a05). Index was not refreshed.",
+    "resolution": "FIN012 successor index records the final-HEAD hashes; FIN011 index left untouched."
+   },
+   {
+    "artifact": "evidence/FIN001/FIN011/B03_MINERU_SMALL_MODELS_AMDGPU_EP.json",
+    "index_sha256": "e18d9cd29daf...",
+    "head_sha256": "f8ee80999318...",
+    "cause": "B03 was amended in commit 90641981 (2026-12-01 20:55, pipeline-level recompile finding) AFTER the index was written in 79182b24.",
+    "resolution": "same"
+   }
+  ],
+  "missing": ["evidence/FIN001/FIN011/B04_VLM_MODEL_MANIFEST.json (index says NOT_YET_PRODUCED; file still absent - consistent with B04 BLOCKED)"]
+ },
+ "b07_recomputation": {
+  "source": "evidence/FIN001/FIN011/B07_ADMISSION_RUN.json",
+  "counts_declared": {"allocated": 66, "attempted": 66, "completed": 63, "valid_output": 63, "failed": 3, "native_valid": 5},
+  "counts_recomputed_from_results": {"total": 66, "PASS": 63, "FAIL_TIMEOUT": 2, "FAIL_NATIVE": 1},
+  "failures": {"16": "FAIL_TIMEOUT (contract 130806ca141.pdf)", "19": "FAIL_TIMEOUT (contract 17.04.01 BPS NDA.pdf)", "23": "FAIL_NATIVE duplicate-fact DetailInformationOfAirTicketTuple contextRef None"},
+  "roster": "datasets/FIN001/roster/FIN011_DEV_ROSTER_60.json = 66 documents (60 + 6 native XML); sources {FATURA:10, CONTRACTNLI:10, cn_voucher_standards:6, synthetic:40}",
+  "b07_children_files": 65,
+  "verdict": "Historical claims verified exactly: 66 allocated, 63 functional PASS, 3 failures (16/19 timeout, 23 XBRL tuple finding)."
+ },
+ "historical_observations_confirmed": [
+  "5/8 isolated small-model components PASS on AMDGPU EP (B03)",
+  "3/8 component classes routed to EP in the actual Basic pipeline (ocr_rec/table-cls/unet); det/seal_det/layout/mfr/slanet CPU-explicit with recorded reasons (B05)",
+  "VLM HIP BLOCKED by B-005 (B04); Vulkan substitute disallowed",
+  "Agent-native interface checks 15/15 PASS within tested scope (B06)",
+  "B08 primary 8-document population BLOCKED (queue/cache); exploratory English NDA A=100% B=0% C=50% evidence recall preserved (B08)"
+ ],
+ "slot23_disposition": {
+  "fin011_claim": "B07 evidence called slot 23 'a genuine finding about the sample, not a validator defect'.",
+  "fin012_mission_position": "suspected validator defect: duplicate detection keys every top-level fact-like element by (concept QName, contextRef), which can misclassify repeated Tuple occurrences without contextRef as duplicate Items.",
+  "audit_result": "CONFIRMED at source level: src/fin01/voucher_validation.py:118-124 keys (tag, ctx_ref or ''); two same-tag contextRef-less elements collide. Adjudication of the official sample is F01 scope (Arelle independent validator); no historical edit made."
+ },
+ "f02_reproduce_first_audit": {
+  "f02_1_pass_overclaim": "CONFIRMED: b07_child_parse.py:47 (pages>0 and chars>50); inconsistent doclib predicate b07_admission_run.py:106 (len(text)>20); single flat status + one aggregate verdict; no quality/evidence/backend/reproducibility/authorization dimensions; zero tests.",
+  "f02_2_stale_evidence": "CONFIRMED: slot files keyed by roster position (b07_admission_direct.py:78); resume reuses prior PASS by path with inflated counters (62-71); parent ignores child return code when a possibly-stale slot file exists (84-89); child always exits 0 (b07_child_parse.py:58-62 discards return); aggregate rewritten non-atomically inside the loop (106-112); resume loader swallows corruption (57-59); no attempt identity binding of any kind; no ledger.",
+  "f02_3_authorization": "CONFIRMED: gate (src/fin01/authorization.py evaluate_use, fail-closed, PENDING denies) is consumed only by data_loading.py and acquire_v2.py; all four B07 entry points (direct runner, doclib runner, child parser, native validator path) process artifacts gate-free; roster sources cn_voucher_standards and synthetic have no registry dataset_id at all.",
+  "additional_validator_defects": "decimals='INF' falsely rejected (voucher_validation.py:133-135); NaN/Infinity silently accepted; unitRef never validated; nested facts never enumerated; root identity accepts any xbrli-namespace element, not specifically xbrl."
+ },
+ "authorization_registry": {
+  "records": 6, "approved": 0, "reviewer": "NOT_ASSIGNED everywhere, review_status DRAFT_READY",
+  "gate_effect": "denies all effective use (fail-closed); correct behavior"
+ }
+}
