@@ -68,6 +68,31 @@
             "NOT_RECORDED",
             "DENIED"
           ]
+        },
+        "driver_compliance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required_adrenalin_release",
+            "installed_driver_version",
+            "matches_official_requirement"
+          ],
+          "properties": {
+            "required_adrenalin_release": {
+              "type": "string",
+              "minLength": 1
+            },
+            "installed_driver_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "matches_official_requirement": {
+              "type": "boolean"
+            },
+            "official_source_url": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -315,6 +340,9 @@
                   "type": "string"
                 },
                 "source": {
+                  "type": "string"
+                },
+                "run_id": {
                   "type": "string"
                 }
               }

@@ -468,6 +468,24 @@ def validate_coverage_matrix(doc: dict[str, Any], rules_doc: dict[str, Any] | No
 # --------------------------------------------------------------------------- #
 REQUIRED_CONTROLS = tuple(f"NC-{i:02d}" for i in range(1, 13))
 
+#: Verdict keys that must be derived from component records, mapped to the
+#: component_id prefixes that constitute that family's evidence. A summary
+#: verdict is a claim; the components are the proof.
+VERDICT_FAMILIES: dict[str, tuple[str, ...]] = {
+    "rocm_runtime": ("torch.",),
+    "mineru_small_models": ("mineru.small_models",),
+    "mineru_vlm": ("mineru.vlm",),
+    "mineru_pipeline": ("mineru.pipeline",),
+    "paddleocr_learned": ("paddleocr.learned",),
+    "paddleocr_vlm": ("paddleocr.vlm",),
+    "paddleocr_pipeline": ("paddleocr.pipeline",),
+    "native_parsing": ("native.",),
+}
+
+#: Component families that produce document output and therefore owe a valid
+#: source locator for every PASS.
+DOCUMENT_PIPELINE_PREFIXES: tuple[str, ...] = ("mineru.", "paddleocr.", "native.")
+
 
 def validate_hw_evidence(doc: dict[str, Any]) -> list[Finding]:
     findings: list[Finding] = []
@@ -496,13 +514,28 @@ def validate_hw_evidence(doc: dict[str, Any]) -> list[Finding]:
                                  f"{flag} must be {not flag.endswith('bound_to_run_id')} for admissible evidence"))
 
     any_pass = False
+    run_id = doc.get("run_id")
+    seen_component_ids: dict[str, int] = {}
+    family_verdicts: dict[str, list[tuple[str, str | None]]] = {k: [] for k in VERDICT_FAMILIES}
     for idx, comp in enumerate(doc.get("components") or []):
         where = f"components[{idx}]"
         cid = comp.get("component_id")
         backend = comp.get("backend")
         verdict = comp.get("verdict")
+        if cid in seen_component_ids:
+            findings.append(
+                _err("FIN01-HW-016", where,
+                     f"duplicate component_id {cid!r} (first at index {seen_component_ids[cid]}); "
+                     "conflicting component identities are not admissible"))
+        elif cid:
+            seen_component_ids[cid] = idx
         if verdict == "PASS":
             any_pass = True
+        if cid:
+            for key, prefixes in VERDICT_FAMILIES.items():
+                if str(cid).startswith(prefixes):
+                    family_verdicts[key].append((str(cid), verdict))
+                    break
         witnesses = [w for w in (comp.get("gpu_execution_witness") or []) if w.get("kind") != "NONE"]
         if backend == "ROCm_HIP" and verdict == "PASS" and not witnesses:
             findings.append(
@@ -517,8 +550,24 @@ def validate_hw_evidence(doc: dict[str, Any]) -> list[Finding]:
                 _err("FIN01-HW-005", where,
                      f"{cid}: learned model passed admission on backend {backend!r}; "
                      "CPU/DirectML/Vulkan/ONNX-CPU execution cannot pass ROCm admission"))
-        if verdict == "PASS" and comp.get("output_schema_valid") is False:
-            findings.append(_err("FIN01-HW-012", where, f"{cid}: process succeeded with invalid document output"))
+        if comp.get("is_learned_model") and verdict == "PASS":
+            for w in witnesses:
+                if w.get("run_id") != run_id:
+                    findings.append(
+                        _err("FIN01-HW-021", where,
+                             f"{cid}: GPU execution witness {w.get('kind')!r} is not bound to this "
+                             f"run ({run_id!r}); a witness from another run is not evidence here"))
+        if verdict == "PASS" and comp.get("output_schema_valid") is not True:
+            findings.append(
+                _err("FIN01-HW-012", where,
+                     f"{cid}: PASS without output_schema_valid=True; absence of the check is not "
+                     "a passed check"))
+        if (verdict == "PASS" and cid and str(cid).startswith(DOCUMENT_PIPELINE_PREFIXES)
+                and comp.get("locator_valid") is not True):
+            findings.append(
+                _err("FIN01-HW-020", where,
+                     f"{cid}: document-pipeline PASS without locator_valid=True; source locators "
+                     "must be validated, not assumed"))
 
         # Digest binding: a PASS (or any declared learned model) must name the exact
         # model artifact and input it ran. Degenerate digests are a placeholder, not
@@ -546,8 +595,44 @@ def validate_hw_evidence(doc: dict[str, Any]) -> list[Finding]:
     missing = [c for c in REQUIRED_CONTROLS if c not in present]
     if missing:
         findings.append(_err("FIN01-HW-006", "controls", f"missing negative controls: {missing}"))
+    for idx, ctl in enumerate(controls):
+        where = f"controls[{idx}]"
+        if ctl.get("verdict") != "PASS":
+            findings.append(
+                _err("FIN01-HW-017", where,
+                     f"negative control {ctl.get('control_id')!r} present by id but its outcome is "
+                     f"{ctl.get('verdict')!r}; presence is not a passed control"))
+        expected = str(ctl.get("expected") or "")
+        observed = str(ctl.get("observed") or "")
+        if "reject" in expected.lower() and observed.lower().startswith("accepted"):
+            findings.append(
+                _err("FIN01-HW-017", where,
+                     f"negative control {ctl.get('control_id')!r} expected rejection but observed "
+                     f"{observed!r}; the attack was accepted"))
 
+    # Summary verdicts must be derived from component records, never trusted
+    # as free-standing strings.
     verdicts = doc.get("verdicts") or {}
+    for key, _prefixes in VERDICT_FAMILIES.items():
+        if verdicts.get(key) != "PASS":
+            continue
+        fam = family_verdicts[key]
+        if not fam:
+            findings.append(
+                _err("FIN01-HW-018", f"verdicts.{key}",
+                     "PASS claimed with no component records in this family; a summary string is "
+                     "not component evidence"))
+            continue
+        blocked = [cid for cid, v in fam if v in ("BLOCKED", "FAIL")]
+        if blocked:
+            findings.append(
+                _err("FIN01-HW-018", f"verdicts.{key}",
+                     f"PASS claimed while family components are BLOCKED/FAIL: {blocked}"))
+        elif not any(v == "PASS" for _cid, v in fam):
+            findings.append(
+                _err("FIN01-HW-018", f"verdicts.{key}",
+                     f"PASS claimed but no family component passed: {[(c, v) for c, v in fam]}"))
+
     required_for_go = ("rocm_runtime", "mineru_small_models", "mineru_vlm", "mineru_pipeline",
                        "paddleocr_learned", "paddleocr_vlm", "paddleocr_pipeline")
     combined = verdicts.get("combined")
@@ -557,6 +642,14 @@ def validate_hw_evidence(doc: dict[str, Any]) -> list[Finding]:
             findings.append(
                 _err("FIN01-HW-013", "verdicts.combined",
                      f"combined GO claimed while {not_pass} are not PASS"))
+        driver = (doc.get("host") or {}).get("driver_compliance") or {}
+        if (driver.get("matches_official_requirement") is not True
+                or not driver.get("required_adrenalin_release")
+                or not driver.get("installed_driver_version")):
+            findings.append(
+                _err("FIN01-HW-022", "host.driver_compliance",
+                     "combined GO claimed without declared compliance with the officially required "
+                     "driver; an unverified driver state cannot support full qualification"))
         if any(f.severity == ERROR for f in findings):
             findings.append(
                 _err("FIN01-HW-014", "verdicts.combined",

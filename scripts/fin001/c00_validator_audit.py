@@ -51,10 +51,10 @@ def git_sha() -> str:
 def build_tree(root: pathlib.Path, phase: str) -> dict[str, Any]:
     """Write a complete, consistent FIN01 artifact tree into *root*.
 
-    ``hw_evidence`` uses the phase-appropriate factory baseline: the honest
-    full-coverage GO fixture after the C00 corrections (the pre-fix baseline
-    is the historical single-sanity-component GO claim, which is itself one
-    of the reproduced defects).
+    Returns the artifact dict keyed by artifact name; mutations made by a
+    case must be written back with :func:`write_back` before validation, or
+    the tree on disk stays pristine (that write-back defect is what the
+    harness v1 supersession note in the audit report documents).
     """
     art = ArtifactSet(root=root)
     docs: dict[str, Any] = {
@@ -66,18 +66,20 @@ def build_tree(root: pathlib.Path, phase: str) -> dict[str, Any]:
         "rule_registry": fx.full_rule_registry(),
         "skills": fx.skill_registry(),
         "coverage_matrix": fx.coverage_matrix(),
+        "hw_evidence": fx.hw_evidence(),
     }
     for key, doc in docs.items():
         _write(root, art.PATHS[key], doc)
-    if phase == "post":
-        hw = fx.hw_evidence()  # post-fix factory: honest GO, run-bound witnesses
-    else:
-        hw = fx.hw_evidence()  # pre-fix factory: GO claimed from one sanity component
-    docs["hw_evidence"] = hw
-    _write(root, art.PATHS["hw_evidence"], hw)
     shutil.copytree(REPO / "contracts" / "FIN001" / "schemas",
                     root / "contracts" / "FIN001" / "schemas")
     return docs
+
+
+def write_back(root: pathlib.Path, docs: dict[str, Any]) -> None:
+    """Persist every (possibly mutated) artifact doc into the tree."""
+    art = ArtifactSet(root=root)
+    for key, doc in docs.items():
+        _write(root, art.PATHS[key], doc)
 
 
 def _write(root: pathlib.Path, rel: str, doc: Any) -> None:
@@ -219,7 +221,6 @@ def v09_driver_blocked_but_go_claimed(docs: dict[str, Any], phase: str) -> str:
     hw["host"]["amd_driver_date"] = "2024-05-10"
     if phase == "post":
         hw["host"].pop("driver_compliance", None)
-    go_all_pass(hw) if phase == "post" else None
     return "combined GO claimed on a host driver older than the official ROCm 10.2 requirement"
 
 
@@ -322,6 +323,7 @@ def run_phase(phase: str) -> dict[str, Any]:
                 case_root = pathlib.Path(case_tmp)
                 case_docs = build_tree(case_root, phase)
                 fixture_desc = mutate(case_docs, phase)
+                write_back(case_root, case_docs)
                 report = run_validation(case_root)
                 errors = [f for f in report["findings"] if f["severity"] == "ERROR"]
                 results.append({
