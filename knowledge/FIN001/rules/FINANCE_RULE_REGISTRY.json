@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "registry_id": "FIN01_RULE_REGISTRY",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "reference_profile": "FIN001-CN-TRADING-2026",
+  "rules": [
+    {
+      "rule_id": "R-REG-001",
+      "title": "Invoice register identity and duplicate counting",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "invoice identity established from seller, buyer, code and number"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "VERIFIED"
+      },
+      "exceptions": [
+        "duplicate identity or conflicting amounts"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-018",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "one invoice identity counted once even when several sources carry it"
+        ],
+        "negative": [
+          "same invoice counted twice"
+        ]
+      },
+      "metrics": [
+        "M02"
+      ],
+      "tasks": [
+        "JT01"
+      ]
+    },
+    {
+      "rule_id": "R-REV-001",
+      "title": "Revenue recognised on control transfer, not on invoicing",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "delivery or acceptance evidence establishes control transfer"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "PROVISIONAL"
+      },
+      "exceptions": [
+        "contract exists but performance evidence is absent"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-004",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "REVIEW_REQUIRED",
+      "witnesses": {
+        "positive": [
+          "accepted delivery note with a date inside the period"
+        ],
+        "negative": [
+          "invoice issued with no delivery evidence"
+        ]
+      },
+      "metrics": [
+        "M04"
+      ],
+      "tasks": [
+        "JT03"
+      ]
+    },
+    {
+      "rule_id": "R-CST-001",
+      "title": "Cost of sales matched through the approved inventory costing method",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "opening inventory, movements and cost basis are available"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "MISSING_EVIDENCE"
+      },
+      "exceptions": [
+        "inventory movement records absent"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-003",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "NOT_ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "closing inventory reconciles to movements"
+        ],
+        "negative": [
+          "purchase invoices used as a COGS proxy"
+        ]
+      },
+      "metrics": [
+        "M09",
+        "M10"
+      ],
+      "tasks": [
+        "JT05"
+      ]
+    },
+    {
+      "rule_id": "R-VAT-001",
+      "title": "Output VAT on eligible taxable events",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "a taxable event occurs in the period and the applicable rate is resolved"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "VERIFIED"
+      },
+      "exceptions": [
+        "taxable event outside the period or outside scope"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-009",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        },
+        {
+          "source_id": "CN-011",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        },
+        {
+          "source_id": "CN-012",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "domestic goods sale at 13%"
+        ],
+        "negative": [
+          "export sale treated as domestic taxable"
+        ]
+      },
+      "metrics": [
+        "M06"
+      ],
+      "tasks": [
+        "JT04"
+      ]
+    },
+    {
+      "rule_id": "R-VAT-002",
+      "title": "Deductible input VAT eligibility",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "a valid special invoice exists and the item is not excluded by regulation"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "VERIFIED"
+      },
+      "exceptions": [
+        "loan service input tax, which remains non-deductible and is stated as temporary"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-011",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "special VAT invoice for purchased goods"
+        ],
+        "negative": [
+          "input tax claimed on loan interest"
+        ]
+      },
+      "metrics": [
+        "M07"
+      ],
+      "tasks": [
+        "JT04"
+      ]
+    },
+    {
+      "rule_id": "R-VAT-003",
+      "title": "VAT payable versus carryforward",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "output and eligible input components are both established"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "VERIFIED"
+      },
+      "exceptions": [
+        "opening carryforward unresolved"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-009",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        },
+        {
+          "source_id": "CN-011",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "output exceeds input so a payable arises"
+        ],
+        "negative": [
+          "input exceeds output and a carryforward arises"
+        ]
+      },
+      "metrics": [
+        "M08"
+      ],
+      "tasks": [
+        "JT04"
+      ]
+    },
+    {
+      "rule_id": "R-PRF-001",
+      "title": "Profit before tax aggregation over complete ledger components",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "all period revenue, cost and expense components are present"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "VERIFIED"
+      },
+      "exceptions": [
+        "any component is missing, in which case the metric is unavailable"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-002",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "all components tie to the ledger"
+        ],
+        "negative": [
+          "missing operating expense silently treated as zero"
+        ]
+      },
+      "metrics": [
+        "M11"
+      ],
+      "tasks": [
+        "JT06"
+      ]
+    },
+    {
+      "rule_id": "R-CIT-001",
+      "title": "Income-tax expense evidence rather than a headline-rate multiplication",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "income-tax expense is supplied or separately established"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "REQUIRE_REVIEW",
+        "deterministic": true,
+        "output_status": "PROVISIONAL"
+      },
+      "exceptions": [
+        "taxpayer is small-micro profitable and the 5% relief would apply"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-014",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        },
+        {
+          "source_id": "CN-015",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "REVIEW_REQUIRED",
+      "witnesses": {
+        "positive": [
+          "income-tax expense taken from the ledger"
+        ],
+        "negative": [
+          "accounting profit multiplied by 25% and called tax expense"
+        ]
+      },
+      "metrics": [
+        "M12"
+      ],
+      "tasks": [
+        "JT06"
+      ]
+    },
+    {
+      "rule_id": "R-AR-001",
+      "title": "Receivable and payable balances from reconciled movements",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "opening balance, movements and settlements are all established"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "COMPUTE",
+        "deterministic": true,
+        "output_status": "VERIFIED"
+      },
+      "exceptions": [
+        "unallocated receipt or payment"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-005",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "opening plus invoices minus receipts equals closing"
+        ],
+        "negative": [
+          "unallocated receipt counted as settlement"
+        ]
+      },
+      "metrics": [
+        "M13"
+      ],
+      "tasks": [
+        "JT07"
+      ]
+    },
+    {
+      "rule_id": "R-EVD-001",
+      "title": "Missing evidence blocks the affected metric instead of defaulting to zero",
+      "profile": "FIN001-CN-TRADING-2026",
+      "effective": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "preconditions": [
+        "a required evidence item for the metric is absent"
+      ],
+      "required_evidence": [
+        "the source documents named by the rule witness set"
+      ],
+      "action": {
+        "kind": "ABSTAIN",
+        "deterministic": true,
+        "output_status": "MISSING_EVIDENCE"
+      },
+      "exceptions": [
+        "evidence arrives late in the period"
+      ],
+      "source_refs": [
+        {
+          "source_id": "CN-002",
+          "locator": "see FIN01_SOURCE_INVENTORY.json"
+        }
+      ],
+      "uncertainty": "ESTABLISHED",
+      "witnesses": {
+        "positive": [
+          "metric reports MISSING_EVIDENCE with the missing item named"
+        ],
+        "negative": [
+          "metric reports 0 for an absent expense"
+        ]
+      },
+      "metrics": [],
+      "tasks": [
+        "JT01",
+        "JT03",
+        "JT05",
+        "JT06",
+        "JT07"
+      ]
+    }
+  ],
+  "conflicts": [
+    "No overlapping-effect conflict was found among the generated rules; the engine re-checks on every run."
+  ]
+}

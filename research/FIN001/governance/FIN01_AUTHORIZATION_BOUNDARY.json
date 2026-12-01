@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "boundary_id": "FIN01_AUTHORIZATION_BOUNDARY",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "classes": [
+    {
+      "class": "AUTHORIZED_IN_THIS_MISSION",
+      "items": [
+        "read-only repository, hardware and runtime inspection",
+        "application-local virtual environment creation under .runtime/",
+        "installation of the official stable ROCm 10.2.0 wheels from stable.repo.amd.com into that venv",
+        "download of openly licensed public datasets into .runtime/fin001/raw",
+        "running GPU sanity kernels and recording evidence",
+        "authoring contracts, tests, documentation and git commits on a mission branch"
+      ],
+      "performed": true
+    },
+    {
+      "class": "REQUIRES_MACHINE_OWNER",
+      "items": [
+        "updating the AMD Adrenalin driver to 26.11.2 (the officially required Windows driver for ROCm 10.2.0)",
+        "any system-wide ROCm installation or PATH modification",
+        "changing Windows security, power or sleep settings",
+        "installing a C++ toolchain for a llama.cpp HIP build",
+        "24h/168h soak runs requiring the machine awake"
+      ],
+      "performed": false,
+      "blocker": "BLOCKERS.md B-010"
+    },
+    {
+      "class": "REQUIRES_INDEPENDENT_REVIEWER",
+      "items": [
+        "freezing the FIN01 reference scope (FIN00-R R01/R03/R05)",
+        "approving dataset admission, particularly any commercial or training use",
+        "accepting the reference policy as research truth",
+        "declaring FIN01_PUBLIC_DATA_KNOWLEDGE_FOUNDATION_GO",
+        "any physical hardware admission verdict"
+      ],
+      "performed": false,
+      "note": "The authoring agent may not approve its own qualification. Everything here is DRAFT_READY or REVIEW_PENDING."
+    },
+    {
+      "class": "PROHIBITED",
+      "items": [
+        "presenting CPU, DirectML, Vulkan or WebGPU execution as ROCm evidence",
+        "remote inference or cloud fallback",
+        "installing ROCm 10.1/7.x and labelling it 10.2.0",
+        "force-push, history rewrite, self-merge or self-approval",
+        "committing raw datasets, model weights or local identities"
+      ]
+    }
+  ]
+}

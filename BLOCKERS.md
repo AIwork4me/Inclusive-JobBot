@@ -139,3 +139,44 @@ Observed failures cover whitespace in a typed value, incomplete structured
 arguments, out-of-enum values and duplicate JSON keys. The benchmark host
 validates tool proposals independently. Qualify any parser fix or alternate
 engine identity as a separate run.
+
+## B-010 The official Windows driver for ROCm 10.2.0 is newer than the installed one
+
+- Priority: P1 for full Windows ROCm support
+- Status: OPEN
+- Owner: machine owner
+- Found: 2026-12-01, FIN01-HW00
+
+**Observed.** The ROCm 10.2.0 documentation requires AMD Software: Adrenalin Edition release
+RN-RAD-WIN-26-11-2. This host runs driver 32.0.21030.2001 (2025-09-25).
+
+**Why it is not fixed here.** A GPU driver update is on the AGENTS.md list of changes that need
+the machine owner.
+
+**What already works.** The user-mode ROCm 10.2.0 wheels run on this driver: 11 of 11 physical
+sanity checks passed on gfx1100. So the driver gap did not block HW01. It is recorded because
+AMD's compatibility matrix is the authoritative statement and a future component may require
+the newer kernel driver.
+
+**Decision needed.** Either the owner updates to Adrenalin 26.11.2 and HW01 is re-run under a
+new run id, or the mission accepts the current evidence with this gap disclosed. Do not silently
+treat the current driver as the officially supported configuration.
+
+## B-011 Neither required document engine has a ROCm path on Windows
+
+- Priority: P0 for FIN01-HW dual-engine admission
+- Status: OPEN
+- Owner: upstream projects, plus a project decision on scope
+- Found: 2026-12-01, FIN01-HW02/HW04
+
+**Observed.** MinerU 4.2.3 declares onnxruntime-directml for win32/AMD64 and mineru-llama-cpp for
+the VLM. PaddlePaddle publishes no ROCm Radeon build and no non-CUDA Windows GPU wheel. Neither
+engine can execute its learned components on gfx1100 under ROCm.
+
+**Consequence.** FIN01_HW_ROCM102_DUAL_DOCUMENT_ENGINE_GO is not attainable by configuration. It
+needs a llama.cpp HIP build for this host (requires a C++ toolchain, see B-005) and either a ROCm
+ONNX Runtime provider or a PyTorch port of the small models, plus an equivalent port for
+PaddleOCR, or an explicit decision to change the claimed pipeline composition.
+
+**Not done.** No fork was created, no backend was silently substituted, and no CPU or DirectML run
+was promoted to ROCm evidence.

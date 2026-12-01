@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fin01/finance_knowledge_source",
+  "title": "FIN01 authoritative finance source",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_id",
+    "generated_utc",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "registry_id": {
+      "const": "FIN01_SOURCE_INVENTORY"
+    },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "issuing_authority",
+          "title",
+          "jurisdiction",
+          "url",
+          "evidence_level",
+          "fetched",
+          "review_status",
+          "applicability"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,8}-[0-9]{3}$"
+          },
+          "issuing_authority": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "doc_number": {
+            "type": "string"
+          },
+          "published_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "effective_from": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "superseded_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "artifact_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "evidence_level": {
+            "type": "string",
+            "enum": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5"
+            ]
+          },
+          "fetched": {
+            "type": "boolean"
+          },
+          "evidence_quote": {
+            "type": "string"
+          },
+          "review_status": {
+            "type": "string",
+            "enum": [
+              "REVIEW_PENDING",
+              "REVIEW_REQUIRED",
+              "DRAFT_READY",
+              "INDEPENDENTLY_REVIEWED",
+              "REJECTED",
+              "NOT_ESTABLISHED"
+            ]
+          },
+          "applicability": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference_profile",
+              "regime",
+              "notes"
+            ],
+            "properties": {
+              "reference_profile": {
+                "type": "string"
+              },
+              "regime": {
+                "type": "string",
+                "enum": [
+                  "GENERAL_VAT_TAXPAYER_CN_2026",
+                  "SMALL_ENTERPRISE_CN",
+                  "ALL",
+                  "NONE"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          },
+          "interpretation_limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

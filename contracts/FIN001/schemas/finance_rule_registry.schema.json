@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fin01/finance_rule_registry",
+  "title": "FIN01 source-linked finance rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "generated_utc",
+    "reference_profile",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "registry_id": {
+      "const": "FIN01_RULE_REGISTRY"
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "reference_profile": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "title",
+          "profile",
+          "effective",
+          "preconditions",
+          "required_evidence",
+          "action",
+          "exceptions",
+          "source_refs",
+          "uncertainty",
+          "witnesses"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^R-[A-Z0-9]{2,6}-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 4
+          },
+          "profile": {
+            "type": "string"
+          },
+          "effective": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "preconditions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "required_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "action": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "deterministic"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "COMPUTE",
+                  "CLASSIFY",
+                  "BLOCK",
+                  "REQUIRE_REVIEW",
+                  "ABSTAIN",
+                  "LINK"
+                ]
+              },
+              "expression": {
+                "type": "string"
+              },
+              "deterministic": {
+                "const": true
+              },
+              "output_status": {
+                "type": "string",
+                "enum": [
+                  "VERIFIED",
+                  "PROVISIONAL",
+                  "MISSING_EVIDENCE",
+                  "CONFLICT",
+                  "REVIEW_REQUIRED",
+                  "OUT_OF_SCOPE"
+                ]
+              }
+            }
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "locator"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string"
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "uncertainty": {
+            "type": "string",
+            "enum": [
+              "ESTABLISHED",
+              "REVIEW_REQUIRED",
+              "NOT_ESTABLISHED",
+              "SYNTHETIC_FIXTURE"
+            ]
+          },
+          "witnesses": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "positive",
+              "negative"
+            ],
+            "properties": {
+              "positive": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "negative": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^M(0[1-9]|1[0-3])$"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^JT0[1-8]$"
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

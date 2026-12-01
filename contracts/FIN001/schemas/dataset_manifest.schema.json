@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fin01/dataset_manifest",
+  "title": "FIN01 acquisition manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "generated_utc",
+    "acquisition_run",
+    "totals",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "manifest_id": {
+      "const": "FIN01_DATASET_MANIFEST"
+    },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    },
+    "acquisition_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "host_role",
+        "os",
+        "python",
+        "script",
+        "script_sha256"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "host_role": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "script": {
+          "type": "string"
+        },
+        "script_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "network_notes": {
+          "type": "string"
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries",
+        "artifacts",
+        "bytes",
+        "verified",
+        "failed"
+      ],
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifacts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dataset_id",
+          "admission_state",
+          "source_url",
+          "release",
+          "artifacts",
+          "split",
+          "verified"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string"
+          },
+          "admission_state": {
+            "type": "string",
+            "enum": [
+              "ADMITTED",
+              "RESTRICTED",
+              "QUARANTINED",
+              "REJECTED"
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "release": {
+            "type": "string"
+          },
+          "split": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "LOCAL_OUTSIDE_GIT",
+              "TRACKED_SAMPLE_ONLY",
+              "NOT_STORED"
+            ]
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "url",
+                "path",
+                "sha256",
+                "bytes",
+                "file_count",
+                "status"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "file_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "VERIFIED",
+                    "FAILED",
+                    "SKIPPED_LICENSE",
+                    "SKIPPED_SIZE",
+                    "SKIPPED_UNAVAILABLE"
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "inventory": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Safe-extraction inventory of the acquired artifact."
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

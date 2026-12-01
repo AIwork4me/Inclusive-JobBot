@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fin01/dataset_admission_registry",
+  "title": "FIN01 dataset admission registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_id",
+    "generated_utc",
+    "review_status",
+    "datasets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "registry_id": {
+      "const": "FIN01_DATASET_ADMISSION_REGISTRY"
+    },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "REVIEW_PENDING",
+        "DRAFT_READY",
+        "INDEPENDENTLY_REVIEWED",
+        "REJECTED",
+        "NOT_ESTABLISHED"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dataset_id",
+          "name",
+          "maintainer",
+          "primary_evidence_urls",
+          "license",
+          "allowed_uses",
+          "admission_state",
+          "privacy",
+          "contamination",
+          "reviewer",
+          "decision_date",
+          "rationale"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_]{2,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maintainer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "primary_evidence_urls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          },
+          "license": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "name",
+              "url",
+              "verified",
+              "covers_annotations",
+              "covers_underlying_documents"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^(CC-BY-4\\.0|CC-BY-SA-4\\.0|CC-BY-NC-4\\.0|CC-BY-NC-SA-4\\.0|MIT|Apache-2\\.0|BSD-3-Clause|GPL-3\\.0|AGPL-3\\.0|CDLA-Permissive-2\\.0|CUSTOM|UNKNOWN|NOASSERTION)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "covers_annotations": {
+                "type": "boolean"
+              },
+              "covers_underlying_documents": {
+                "type": "boolean"
+              },
+              "commercial_use": {
+                "type": "string",
+                "enum": [
+                  "ALLOWED",
+                  "RESTRICTED",
+                  "UNKNOWN",
+                  "PROHIBITED"
+                ]
+              },
+              "evidence_quote": {
+                "type": "string"
+              }
+            }
+          },
+          "allowed_uses": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "internal_research_evaluation",
+              "commercial_oriented_evaluation",
+              "sft",
+              "rl_harness_adapter",
+              "harness2_optimization",
+              "public_product_demonstration",
+              "derivative_model_distribution",
+              "raw_dataset_redistribution"
+            ],
+            "properties": {
+              "internal_research_evaluation": {
+                "$ref": "#/$defs/use"
+              },
+              "commercial_oriented_evaluation": {
+                "$ref": "#/$defs/use"
+              },
+              "sft": {
+                "$ref": "#/$defs/use"
+              },
+              "rl_harness_adapter": {
+                "$ref": "#/$defs/use"
+              },
+              "harness2_optimization": {
+                "$ref": "#/$defs/use"
+              },
+              "public_product_demonstration": {
+                "$ref": "#/$defs/use"
+              },
+              "derivative_model_distribution": {
+                "$ref": "#/$defs/use"
+              },
+              "raw_dataset_redistribution": {
+                "$ref": "#/$defs/use"
+              }
+            }
+          },
+          "admission_state": {
+            "type": "string",
+            "enum": [
+              "ADMITTED",
+              "RESTRICTED",
+              "QUARANTINED",
+              "REJECTED"
+            ]
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "url",
+                "sha256"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "file_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "split": {
+                  "type": "string"
+                },
+                "release": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "privacy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contains_personal_data",
+              "contains_business_confidential",
+              "risk",
+              "controls"
+            ],
+            "properties": {
+              "contains_personal_data": {
+                "type": "boolean"
+              },
+              "contains_business_confidential": {
+                "type": "boolean"
+              },
+              "risk": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH"
+                ]
+              },
+              "controls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          },
+          "contamination": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "risk",
+              "notes"
+            ],
+            "properties": {
+              "risk": {
+                "type": "string",
+                "enum": [
+                  "NONE",
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH"
+                ]
+              },
+              "public_leaderboard_exposure": {
+                "type": "boolean"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          },
+          "reviewer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "identity",
+              "independent_of_author"
+            ],
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "identity": {
+                "type": "string"
+              },
+              "independent_of_author": {
+                "type": "boolean"
+              }
+            }
+          },
+          "decision_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 20
+          },
+          "open_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "use": {
+      "type": "string",
+      "enum": [
+        "ALLOWED",
+        "RESTRICTED",
+        "PROHIBITED",
+        "UNKNOWN"
+      ]
+    }
+  }
+}

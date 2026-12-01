@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "matrix_id": "FIN01_DEPENDENCY_MATRIX",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "base_commit": "b3ba47ca31156fd7dd0340dc9389eefc636eff06",
+  "nodes": [
+    {
+      "id": "FIN01-00",
+      "depends_on": [
+        "FIN-001 v0.3.0 merged (PR #33)"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "research/FIN001/governance/FIN01_RESEARCH_SCOPE.md"
+      ]
+    },
+    {
+      "id": "FIN01-01",
+      "depends_on": [
+        "FIN01-00"
+      ],
+      "status": "PASS_SELF_AUDITED",
+      "evidence": [
+        ".scratch research report (external), DATASET_ADMISSION_REGISTRY.json"
+      ]
+    },
+    {
+      "id": "FIN01-02",
+      "depends_on": [
+        "FIN01-01"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "DATASET_ADMISSION_REGISTRY.json",
+        "QUARANTINE_MANIFEST.json",
+        "DATASET_LICENSE_MATRIX.csv"
+      ]
+    },
+    {
+      "id": "FIN01-03",
+      "depends_on": [
+        "FIN01-02"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "DATASET_MANIFEST.json",
+        "DATASET_MANIFEST gaps",
+        "scripts/fin001/acquire_datasets.py"
+      ]
+    },
+    {
+      "id": "FIN01-04",
+      "depends_on": [
+        "FIN01-02",
+        "FIN01-03"
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "CUAD acquisition + canonical document contract in FIN-001 spec section 2"
+      ]
+    },
+    {
+      "id": "FIN01-05",
+      "depends_on": [
+        "FIN01-01"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "CAPABILITY_TAXONOMY.json",
+        "COVERAGE_GAPS.md"
+      ]
+    },
+    {
+      "id": "FIN01-06",
+      "depends_on": [
+        "FIN01-00"
+      ],
+      "status": "PASS_SELF_AUDITED",
+      "evidence": [
+        "FIN01_SOURCE_INVENTORY.json"
+      ]
+    },
+    {
+      "id": "FIN01-07",
+      "depends_on": [
+        "FIN01-06"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "ontology, policy, rules, SOP, knowhow, provenance"
+      ]
+    },
+    {
+      "id": "FIN01-08",
+      "depends_on": [
+        "FIN01-07"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "FIN01_SKILL_SPECIFICATIONS.json",
+        "EXPERIMENT_PREREGISTRATION_BLUEPRINT.json"
+      ]
+    },
+    {
+      "id": "FIN01-09",
+      "depends_on": [
+        "FIN01-05",
+        "FIN01-08"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "FIN_BENCH_BLUEPRINT.md",
+        "INDEPENDENT_ORACLE_CONTRACT.md"
+      ]
+    },
+    {
+      "id": "FIN01-10",
+      "depends_on": [
+        "FIN01-09"
+      ],
+      "status": "DRAFT_READY",
+      "evidence": [
+        "BENCHMARK_COVERAGE_MATRIX.json",
+        "EVALUATION_LEAKAGE_POLICY.md"
+      ]
+    },
+    {
+      "id": "FIN01-11",
+      "depends_on": [
+        "FIN01-00..10"
+      ],
+      "status": "REVIEW_PENDING",
+      "evidence": [
+        "FIN01_FINAL_REPORT_CN.md",
+        "release manifest"
+      ]
+    },
+    {
+      "id": "HW00",
+      "depends_on": [],
+      "status": "PASS",
+      "evidence": [
+        "HW00_HOST_INVENTORY.json",
+        "HW00_RELEASE_PROVENANCE.json"
+      ]
+    },
+    {
+      "id": "HW01",
+      "depends_on": [
+        "HW00"
+      ],
+      "status": "PASS",
+      "evidence": [
+        "HW01_ROCM102_RUNTIME.json"
+      ]
+    },
+    {
+      "id": "HW02",
+      "depends_on": [],
+      "status": "PASS_INVENTORY_ONLY",
+      "evidence": [
+        "HW02_MINERU_COMPONENT_INVENTORY.json"
+      ]
+    },
+    {
+      "id": "HW03",
+      "depends_on": [
+        "HW02",
+        "HW01"
+      ],
+      "status": "BLOCKED",
+      "evidence": [
+        "HW03_MINERU_ROCM_ATTEMPT.json"
+      ]
+    },
+    {
+      "id": "HW04",
+      "depends_on": [],
+      "status": "PASS_INVENTORY_ONLY",
+      "evidence": [
+        "HW04_PADDLEOCR_COMPONENT_INVENTORY.json"
+      ]
+    },
+    {
+      "id": "HW05",
+      "depends_on": [
+        "HW04",
+        "HW01"
+      ],
+      "status": "BLOCKED",
+      "evidence": [
+        "HW05_PADDLEOCR_ROCM_ATTEMPT.json"
+      ]
+    },
+    {
+      "id": "HW06",
+      "depends_on": [
+        "HW01"
+      ],
+      "status": "PASS_SIMULATED",
+      "evidence": [
+        "HW06_NEGATIVE_CONTROLS.json"
+      ]
+    },
+    {
+      "id": "HW07",
+      "depends_on": [
+        "HW03",
+        "HW05"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [
+        "no paired roster could be executed because both engines are blocked"
+      ]
+    },
+    {
+      "id": "HW08",
+      "depends_on": [
+        "HW01",
+        "HW03",
+        "HW05",
+        "HW06"
+      ],
+      "status": "BLOCKED",
+      "evidence": [
+        "HW08_ADMISSION_VERDICT.json"
+      ]
+    }
+  ]
+}
