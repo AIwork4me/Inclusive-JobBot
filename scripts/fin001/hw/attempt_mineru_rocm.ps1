@@ -40,7 +40,9 @@ function Log([string]$m) {
   Add-Content -Path $log -Value $line -Encoding utf8
 }
 
-$py = "C:\Users\Rocm\AppData\Local\Programs\Python\Python312\python.exe"
+# Resolve the system interpreter without hard-coding a user profile path.
+$py = (Get-Command python -ErrorAction SilentlyContinue).Source
+if (-not $py) { throw "No python interpreter found on PATH." }
 if (-not (Test-Path $py)) { $py = (Get-Command python).Source }
 
 if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) {
