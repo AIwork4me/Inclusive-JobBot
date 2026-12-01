@@ -92,10 +92,11 @@
 | MinerU VLM | 项目打包 llama.cpp | 否 | HW03 | **BLOCKED** |
 | MinerU 完整流水线 | 混合 | 否 | HW03 | **BLOCKED** |
 
-源码级根因：mineru==4.2.3 在 win32 声明 onnxruntime-directml，VLM 依赖 mineru-llama-cpp；
-**不存在 ROCm 执行提供程序或 Windows ROCm/HIP 官方构建**。
-一次受限安装因 --no-deps 缺少 docvortex 而失败（**自身造成，非上游缺陷**，已如实记录）；
-完整依赖闭包在任务窗口内仍在解析。**未**以 DirectML/CPU/远端执行冒充 ROCm 证据。
+源码级根因（已实测，非推断）：在约束 torch==2.15.0+rocm10.2.0 的独立 venv 中，mineru 4.2.3 **可以导入**，
+torch 报告 gfx1100，但 MinerU 所声明的 ONNX Runtime 暴露的提供程序仅为 **DmlExecutionProvider 与 CPUExecutionProvider**，
+**没有 ROCm 执行提供程序**；且其公开 parse API 只接受 tier，**不存在 device 或 backend 选择器**——
+调用方无法请求 ROCm，后端由安装的包结构决定。因此在该环境下推理只会落在 DirectML 或 CPU 上。
+按规则**未执行**模型推理，也**未**以 DirectML/CPU/远端执行冒充 ROCm 证据。
 
 ## H. PaddleOCR 物理准入
 

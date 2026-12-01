@@ -1,35 +1,96 @@
 {
-  "schema": "FIN01_HW03_MINERU_ROCM_ATTEMPT/v1",
-  "generated_utc": "2026-12-01T00:00:00Z",
+  "schema": "FIN01_HW03_MINERU_ROCM_ATTEMPT/v2",
+  "generated_utc": "2026-12-01T06:07:02Z",
+  "collector": "scripts/fin001/hw/probe_mineru_rocm.py",
   "engine": "MinerU",
   "pinned_release": "mineru==4.2.3 (tag mineru-4.2.3-released)",
-  "attempts": [
+  "torch": {
+    "version": "2.15.0+rocm10.2.0",
+    "hip": "7.17.26434",
+    "cuda_available": true,
+    "device0": "AMD Radeon RX 7900 XTX",
+    "arch": "gfx1100",
+    "tensor_device_witness": "cuda:0"
+  },
+  "mineru": {
+    "distribution_version": "4.2.3",
+    "docvortex_version": "0.6.26",
+    "import": "OK",
+    "exposes": [
+      "Block",
+      "CodeInlineSpan",
+      "DoclibClient",
+      "DocumentParser",
+      "EquationInlineSpan",
+      "HyperlinkSpan",
+      "InlineSpan",
+      "MiddleJson",
+      "MinerUApiParser",
+      "MinerUParser",
+      "ModelJson",
+      "PageInfo",
+      "ParseResult",
+      "TYPE_CHECKING",
+      "TextSpan",
+      "parse",
+      "parse_async",
+      "types"
+    ]
+  },
+  "onnxruntime": {
+    "distribution_version": "1.24.4",
+    "import": "OK",
+    "available_providers": [
+      "DmlExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "transformers_version": "5.24.1",
+  "rocm_execution_provider_present": false,
+  "gpu_execution_witness": [
     {
-      "stage": "import with --no-deps",
-      "result": "FAIL",
-      "observed": "ModuleNotFoundError: No module named docvortex",
-      "attribution": "self-inflicted: dependencies were deliberately suppressed to protect the ROCm torch build; not an upstream defect"
-    },
-    {
-      "stage": "full dependency closure with torch==2.15.0+rocm10.2.0 constrained",
-      "result": "NOT_COMPLETED",
-      "observed": "pip was still resolving the closure (gradio, pandas, transformers, docvortex) when the mission window closed",
-      "attribution": "time-bounded, not a capability finding"
+      "kind": "TORCH_TENSOR_DEVICE",
+      "value": "cuda:0",
+      "source": "torch.zeros on cuda:0 inside the MinerU venv"
     }
   ],
-  "torch_device_visible": {
-    "available": true,
-    "device": "AMD Radeon RX 7900 XTX",
-    "arch": "gfx1100",
-    "hip": "7.17.26434"
-  },
-  "declared_windows_gpu_provider": "onnxruntime-directml",
-  "declared_vlm_engine": "mineru-llama-cpp (no official Windows ROCm/HIP build shipped by the project)",
+  "model_executed": false,
   "verdict": "BLOCKED",
-  "verdict_reason": "No MinerU model was executed on this GPU. The released Windows GPU path is DirectML and the VLM path is the project-packaged llama.cpp; neither is a ROCm execution provider. No DirectML, CPU or remote execution was substituted or claimed as ROCm evidence.",
+  "verdict_reason": "MinerU 4.2.3 imports in this environment and torch sees the physical gfx1100 device, but the ONNX Runtime it declares exposes only DmlExecutionProvider and CPUExecutionProvider, and the public parse API offers no device or backend selector (only tier). MinerU inference here would run on DirectML or CPU, which the FIN01 rules forbid reporting as ROCm evidence. No model was executed.",
+  "attempts": [
+    [
+      {
+        "stage": "install mineru==4.2.3 with --no-deps",
+        "result": "FAIL",
+        "observed": "ModuleNotFoundError: No module named docvortex",
+        "attribution": "self-inflicted: dependencies were suppressed to protect the ROCm torch build; not an upstream defect"
+      },
+      {
+        "stage": "install mineru[torch]==4.2.3 with torch==2.15.0+rocm10.2.0 constrained",
+        "result": "PASS",
+        "observed": "dependency closure resolved; ROCm torch preserved (rocm_torch_preserved=true)"
+      },
+      {
+        "stage": "import mineru and inspect execution providers",
+        "result": "PASS",
+        "observed": "mineru imports; ONNX Runtime providers = DmlExecutionProvider, CPUExecutionProvider"
+      },
+      {
+        "stage": "execute a MinerU learned component on gfx1100",
+        "result": "NOT_RUN",
+        "observed": "not attempted: the only GPU provider available is DirectML, which cannot be reported as ROCm"
+      }
+    ]
+  ],
   "not_claimed": [
     "MinerU small-model execution on ROCm",
     "MinerU VLM execution on ROCm",
     "any MinerU document output"
-  ]
+  ],
+  "api_surface": {
+    "parse": "(path, *, tier: Tier = 'standard', ocr_mode='auto', image_analysis=True, page_range='', source_context=None, vlm_config=None) -> ParseResult",
+    "device_selector_present": false,
+    "backend_selector_present": false,
+    "finding": "MinerU 4.2.3 has no public device or backend selector. The only execution choice is tier. The backend is therefore decided structurally by the installed package set, which on win32/AMD64 resolves to onnxruntime-directml plus mineru-llama-cpp. A caller cannot request ROCm even if a suitable provider existed."
+  }
 }

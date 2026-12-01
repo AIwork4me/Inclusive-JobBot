@@ -174,7 +174,7 @@
       "is_learned_model": true,
       "gpu_execution_witness": [],
       "verdict": "BLOCKED",
-      "notes": "Released Windows GPU provider is onnxruntime-directml; no ROCm provider exists."
+      "notes": "Observed in the MinerU venv: mineru imports, torch 2.15.0+rocm10.2.0 reports gfx1100, but onnxruntime.get_available_providers() = [DmlExecutionProvider, CPUExecutionProvider]. No ROCm execution provider, and the parse API exposes no device or backend selector."
     },
     {
       "component_id": "mineru.vlm",
@@ -185,7 +185,7 @@
       "is_learned_model": true,
       "gpu_execution_witness": [],
       "verdict": "BLOCKED",
-      "notes": "VLM path is the project-packaged llama.cpp; no official Windows ROCm/HIP build is shipped."
+      "notes": "VLM engine is mineru-llama-cpp as declared by the package metadata; no official Windows ROCm/HIP build is published for it. Not executed."
     },
     {
       "component_id": "paddleocr.learned",
@@ -326,5 +326,6 @@
     "remote_inference_used": false,
     "synthetic_telemetry": false,
     "stale_cache_used": false
-  }
+  },
+  "mineru_probe": "evidence/FIN001/FIN01/HW/HW03_MINERU_ROCM_ATTEMPT.json"
 }
