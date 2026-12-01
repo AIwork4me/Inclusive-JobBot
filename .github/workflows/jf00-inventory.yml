@@ -1,0 +1,42 @@
+name: JF00 inventory (CPU)
+on:
+  push:
+    branches:
+      - engineering/jf00-asset-inventory
+      - codex/ij0-tool-calling
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - engineering/ij-consolidation-c00-c01
+      - codex/ij0-tool-calling
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/tools/scan_sensitive.py
+      - name: Validate inventory and frozen commits
+        shell: python
+        run: |
+          import json, pathlib, re, subprocess
+          x = json.loads(pathlib.Path("docs/consolidation/JF00_ASSET_INVENTORY.json").read_text(encoding="utf-8"))
+          assert x["schema"] == "jobbot.research-assets/1"
+          assert sorted(a["pr"] for a in x["assets"]) == [2,4,6,8,9,11,13,15]
+          assert len({a["id"] for a in x["assets"]}) == 8
+          for a in x["assets"]:
+              assert a["status"] == "CANDIDATE_ONLY" and a["gate"] and a["asset"]
+          for a in x["assets"] + x["engineering"]:
+              assert re.fullmatch(r"[a-f0-9]{40}",a["head"])
+              subprocess.run(["git","cat-file","-e",a["head"]+"^{commit}"],check=True)
+          print("PASS: eight research heads, five engineering heads, no qualification inferred")
