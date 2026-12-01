@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_F02_GOVERNANCE_EXCEPTIONS",
+ "generated_utc": "2026-12-02",
+ "f02_3_historical_authorization_finding": {
+  "question": "Did FIN01.1 B07 processing of FATURA/CONTRACTNLI/cn_voucher_standards artifacts have a valid authorization basis other than an approved registry record?",
+  "investigation": [
+   "src/fin01/authorization.py evaluate_use is fail-closed and was shipped in FIN01.1 (C01/C02), but the B07 entry points (b07_admission_direct.py, b07_admission_run.py, b07_child_parse.py, native validator path) never consumed it (F02 audit, WAVE0_HISTORICAL_AUDIT.json).",
+   "The committed registry is review_status=DRAFT_READY with 6/6 decisions PENDING_REVIEW and reviewer identity NOT_ASSIGNED; under the gate it authorizes nothing.",
+   "No other authorization instrument (owner directive, license-based exception, reviewer approval) exists in contracts/FIN001/authorization/ for those artifacts."
+  ],
+  "conclusion": "NO_VALID_BASIS. FIN01.1 B07 processing of real-dataset artifacts (FATURA 10, CONTRACTNLI 10 slots) and official cn_voucher_standards instances (6 slots) proceeded without an effective-use authorization decision. This is recorded as a governance exception; it is NOT retroactively authorized.",
+  "disposition": [
+   "Historical B07 results retain their labels (functional observations) and are caveated: unauthorized-data functional evidence, not qualified use.",
+   "The FIN01.2 engine (f02_admission_run.py) enforces the gate at the entry point; the SMOKE1 run demonstrates 5/5 FATURA slots BLOCKED_AUTHORIZATION with attempted=0.",
+   "Future runs require either independently reviewed APPROVED records (F10 owner decision pending) or independently authorized synthetic fixtures."
+  ]
+ },
+ "synthetic_fixture_policy": {
+  "basis": "Project-authored synthetic documents (dev_docs/synthetic) contain no third-party data rights and no personal data; generated under datasets/FIN001 governance with recorded generators.",
+  "engine_treatment": "dataset_id=synthetic maps to SYNTHETIC_FIXTURES_POLICY (AUTHORIZED) for technical debugging, per mission F02.3.",
+  "limitation": "This policy is a technical-debugging basis recorded here for independent review at F10/F11; it does not authorize public demonstration or redistribution of outputs as qualified results."
+ },
+ "engine_smoke_evidence": {
+  "gate_enforcement": "run FIN012-F02-SMOKE1: 5/5 FATURA slots BLOCKED_AUTHORIZATION, attempted=0, denominator preserved",
+  "authorized_execution": "run FIN012-F02-SMOKE2: 1 synthetic invoice, real MinerU child, FUNCTIONAL_OUTPUT, quality honestly NOT_ESTABLISHED (no oracle yet), summary FUNCTIONAL_ONLY_NOT_ESTABLISHED",
+  "ledger": "evidence/FIN001/FIN012/ledger/ATTEMPT_LEDGER.jsonl (append-only)"
+ },
+ "controls": "22 engine negative controls in tests/fin001/fin012/test_admission_engine_controls.py (fake child; ENGINE controls, not physical evidence)"
+}
