@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "state": "BLOCKED",
+  "runtime_configuration": "R1-strict-off-scalar",
+  "launch_policy": {
+    "attention": "off",
+    "environment": {
+      "GGML_VK_DISABLE_COOPMAT": "1"
+    },
+    "runtime": "R1-strict",
+    "cache_policy": {
+      "cache_ram": 0,
+      "ctx_checkpoints": 0,
+      "request_cache": false
+    },
+    "context_tokens": 8192,
+    "model_policy": "single fixed weight per server process and one SDK session per episode"
+  },
+  "arms": [
+    {
+      "id": "C4",
+      "weight": "Original"
+    },
+    {
+      "id": "C5",
+      "weight": "HA-P"
+    }
+  ],
+  "adds_to": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "semantic_task_roster_sha256": "53af1c49f4b362a1bf7538ba5dbd4f6022f7f071b9363e11ad5b2db0ad65f315",
+  "stability_task_roster_sha256": "934cd3dd8c6eed54bacd68cd595c12e957118674a7b3a1cb9f218008d70c5beb",
+  "sdk_policy": "CORRECTED provider JSON with fixed seed and fresh SDK session",
+  "additional_initial_episodes": 240,
+  "additional_stability_episodes": 300,
+  "actual_episodes": 0,
+  "evaluation_scope": "Requires independent evaluation and exact EAE authorization. No protected holdout access."
+}

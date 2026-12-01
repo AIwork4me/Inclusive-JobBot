@@ -1,0 +1,57 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -33,6 +33,7 @@
+ #include <random>
+ #include <utility>
+ #include <fstream>
++#include "ggml-backend.h"
+ 
+ // fix problem with std::min and std::max
+ #if defined(_WIN32)
+@@ -44,6 +45,35 @@
+ #endif
+ 
+ constexpr int HTTP_POLLING_SECONDS = 1;
++
++static bool ijslm_shortconv_eval(ggml_tensor * tensor, bool ask, void * user_data) {
++    const std::string_view name(tensor->name);
++    const bool recurrent = tensor->ne[0] == 12288 &&
++        (tensor->op == GGML_OP_GET_ROWS || tensor->op == GGML_OP_SCALE || tensor->op == GGML_OP_CPY);
++    const bool stage = name.find(".conv.") != std::string_view::npos ||
++        name.find("result_output") != std::string_view::npos;
++    const bool selected = (stage || recurrent) && ggml_is_contiguous(tensor) &&
++        tensor->type == GGML_TYPE_F32 && ggml_nbytes(tensor) > 0;
++    if (ask) {
++        return selected;
++    }
++
++    std::vector<uint8_t> data(ggml_nbytes(tensor));
++    ggml_backend_tensor_get(tensor, data.data(), 0, data.size());
++    uint64_t hash = UINT64_C(14695981039346656037);
++    for (const uint8_t value : data) {
++        hash = (hash ^ value) * UINT64_C(1099511628211);
++    }
++
++    std::ofstream output(static_cast<const char *>(user_data), std::ios::app);
++    output << json({
++        {"tensor", tensor->name}, {"operation", ggml_op_name(tensor->op)},
++        {"dtype", ggml_type_name(tensor->type)},
++        {"shape", std::vector<int64_t>{tensor->ne[0], tensor->ne[1], tensor->ne[2], tensor->ne[3]}},
++        {"fnv1a64", hash},
++    }).dump_safe() << '\n';
++    return static_cast<bool>(output);
++}
+ 
+ static common_speculative_output_limits server_output_limits(const common_params & params) {
+     if (!params.mmproj.path.empty()) {
+@@ -1308,6 +1338,10 @@
+             params_base.load_progress_callback_user_data = &load_progress_text;
+         }
+ 
++        if (const char * trace = getenv("IJSLM_SHORTCONV_TENSOR_TRACE")) {
++            params_base.cb_eval = ijslm_shortconv_eval;
++            params_base.cb_eval_user_data = const_cast<char *>(trace);
++        }
+         llama_init = common_init_from_params(params_base);
+ 
+         model_tgt = llama_init->model();

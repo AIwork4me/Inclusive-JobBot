@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "verification": "IJSLM14 P0.3 exact numerical candidate identity",
+  "performed_at": "2026-12-01",
+  "worktree_head": "426c13b499d2c509de68c22d030c60180dac23b1",
+  "runtime_binary_reconciliation": {
+    "source": "evidence/IJSLM/13/eae-scalar-engineering-request.json runtime_modules",
+    "engine_directory": ".scratch/ijslm-12-routing-strict-engine under the approved asset root",
+    "modules_checked": 9,
+    "modules_matching": 9,
+    "result": "PASS"
+  },
+  "weights_reconciliation": {
+    "original_Q8_0": {
+      "path": ".scratch/ij07-worktree/.runtime/ij07-candidates/LiquidAI__LFM3-1.7B-GGUF/LFM3-1.7B-Q8_0.gguf",
+      "sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+      "size_bytes": 1846238496,
+      "result": "MATCH"
+    },
+    "ha_p_merged_Q8_0": {
+      "path": ".runtime/lfm3-harness-adapters/ha11-merge-f21e959/HA-P-merged-Q8_0.gguf",
+      "sha256": "65c80350694541ef649eb8e680d151760f7ae4d24dcda565009b067c4d479b40",
+      "size_bytes": 1846238496,
+      "result": "MATCH"
+    }
+  },
+  "host_reconciliation": {
+    "retained_host_in_candidate_report": {"driver": "32.0.22018.5", "gpu": "AMD Radeon(TM) 8060S Graphics",
+                                           "installed_memory_bytes": 102838439936,
+                                           "processor": "AMD RYZEN AI MAX+ PRO 395 w/ Radeon 8060S"},
+    "live_query_2026_12_01": {"driver": "32.0.22018.5", "gpu": "AMD Radeon(TM) 8060S Graphics",
+                               "processor": "AMD RYZEN AI MAX+ PRO 395 w/ Radeon 8060S", "memory_gb_visible": 95.8},
+    "gpu_lease_check": "enforced at every launch by require_handoff and verify_launch",
+    "result": "PASS"
+  },
+  "per_arm_identity": {
+    "source": "evidence/IJSLM/13/coopmat-candidate-results.json stages.full.report",
+    "engine_binaries_equal_request_runtime_modules": true,
+    "arms": {
+      "Original": {"adapter_sha256": null, "loaded_modules_equal_pinned": true, "physical_gpu": "PASS"},
+      "HA-O": {"adapter_sha256": "5bd0ad64448be4eb52b8bd328955af5ae000903a39284f36927d9a6fc89ab517",
+                "loaded_modules_equal_pinned": true, "physical_gpu": "PASS"},
+      "HA-P": {"adapter_sha256": "d6b6229d3a4ad59a34a4e54b631a030fa82bb3f79290793522f6690f4aa61593",
+                "loaded_modules_equal_pinned": true, "physical_gpu": "PASS"},
+      "HA-H": {"adapter_sha256": "66f03073ac573cb0e2660ccd49e29bd883a54d1657564d172ecc814334708794",
+                "loaded_modules_equal_pinned": true, "physical_gpu": "PASS"}
+    },
+    "adapters_match_merge_artifacts": true,
+    "flags_include": ["--ctx-size 8192", "--parallel 1", "--cache-ram 0", "--ctx-checkpoints 0",
+                       "--flash-attn off", "--offline"],
+    "runtime_env_recorded": {"GGML_VK_DISABLE_COOPMAT": "1"},
+    "result": "PASS"
+  },
+  "numerical_predicate_recomputation": {
+    "basis": "raw retained per-position top-k logprob arrays in stages.full.report.arms[*].observed",
+    "independent_of": "reported PASS summaries and retained comparison rows",
+    "predicate": "prefix equality, generated token equality, per-position token-key equality with |delta logprob| <= 1e-5 (lfm3_ha_admission.equivalent)",
+    "per_arm": {
+      "Original": {"pairs": 120, "numeric_pass": 120, "token_pass": 120, "max_abs_logprob_delta": 0.0},
+      "HA-O": {"pairs": 120, "numeric_pass": 120, "token_pass": 120, "max_abs_logprob_delta": 0.0},
+      "HA-P": {"pairs": 120, "numeric_pass": 120, "token_pass": 120, "max_abs_logprob_delta": 0.0},
+      "HA-H": {"pairs": 120, "numeric_pass": 120, "token_pass": 120, "max_abs_logprob_delta": 0.0}
+    },
+    "total_pairs": 480,
+    "matches_seal_summary": true,
+    "result": "PASS"
+  },
+  "effective_environment": {
+    "retained_evidence": [
+      "loaded_runtime_module_sha256 per arm equals the pinned module set",
+      "runtime control cells (auto-baseline vs auto-scalar vs off-scalar) retain the behavioral separation: disabling cooperative matrix removes the paired differences",
+      "flags bind --flash-attn off and the scalar launch policy per process",
+      "runtime_env recorded in every arm and cell report"
+    ],
+    "verification_limits": [
+      "raw llama.cpp boot log lines proving device-level cooperative-matrix disablement are not retained in committed evidence; server logs remained in private run directories",
+      "fresh effective-environment verification requires a physical launch, which requires an authorized dispatch scope"
+    ],
+    "runner_obligation_added": "every future campaign launch must capture and retain the Vulkan device boot log lines and the server log digest in its launch evidence",
+    "result": "PASS_WITH_STATED_LIMITS"
+  },
+  "candidate_disposition": "DIAGNOSTIC_ONLY",
+  "gate": "IJSLM14_RUNTIME_AND_EXECUTION_INTEGRITY_GO",
+  "gate_status": "PASS"
+}

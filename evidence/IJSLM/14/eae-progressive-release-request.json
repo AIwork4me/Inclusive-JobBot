@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "request_kind": "progressive independent release request",
+  "authority": "IJEVAL PR #13",
+  "requesting_lane": "IJ-SLM PR #9",
+  "branch": "codex/ij-slm-1.0",
+  "source_commit": "a518f72633aacdd8ed04bf8768680e80c8d1bda7",
+  "request_document": "docs/IJSLM_14_EAE_PROGRESSIVE_RELEASE_REQUEST.md",
+  "pending_prior_requests": [
+    {
+      "profile": "C1",
+      "comment": "https://github.com/AIwork4me/Inclusive-JobBot/pull/13#issuecomment-7279786618",
+      "status": "PENDING"
+    },
+    {
+      "profile": "C4-one-hour-engineering",
+      "comment": "https://github.com/AIwork4me/Inclusive-JobBot/pull/13#issuecomment-7280581858",
+      "proposal_sha256": "d3b82ccc7af6658f5ae3a43328c9224d90ef1535717fbb955e042768baf76faf",
+      "status": "PENDING"
+    }
+  ],
+  "common_bindings": {
+    "platform": {
+      "os": "Windows native",
+      "cpu": "AMD Ryzen AI MAX+ PRO 395",
+      "gpu": "Radeon 8060S",
+      "gpu_arch": "gfx1151",
+      "unified_memory_gb": 128
+    },
+    "runtime": "llama.cpp b12359 Vulkan",
+    "runtime_configuration": "R1-strict-off-scalar",
+    "runtime_modules_sha256_source": "evidence/IJSLM/13/eae-scalar-engineering-request.json",
+    "attention": "off",
+    "environment": {"GGML_VK_DISABLE_COOPMAT": "1"},
+    "environment_verification": "effective in child process, not the string alone",
+    "context_tokens": 8192,
+    "cache_policy": {"cache_ram": 0, "ctx_checkpoints": 0, "request_cache": false},
+    "seed": 7107,
+    "temperature": 0,
+    "model_policy": "single fixed weight per server process, one fresh SDK session per episode",
+    "episode_budget": {"max_model_calls": 4, "max_tool_calls": 4, "max_completion_tokens": 768},
+    "sdk_policy": "CORRECTED provider JSON with fixed seed and fresh SDK session",
+    "weights": {
+      "C4": {
+        "id": "Original",
+        "filename": "LFM3-1.7B-Q8_0.gguf",
+        "sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+        "revision": "1cea5e3e72a50bd4aed8525478d95ed970219d12",
+        "size_bytes": 1846238496
+      },
+      "C5": {
+        "id": "HA-P",
+        "filename": "HA-P-merged-Q8_0.gguf",
+        "sha256": "65c80350694541ef649eb8e680d151760f7ae4d24dcda565009b067c4d479b40",
+        "size_bytes": 1846238496,
+        "adapter_source": {
+          "filename": "LFM3-1.7B-harbor-pi-lora-F16.gguf",
+          "sha256": "d6b6229d3a4ad59a34a4e54b631a030fa82bb3f79290793522f6690f4aa61593",
+          "merged_artifacts": "evidence/IJSLM/lfm3-ha-1.1/high-precision-merge-artifacts.json",
+          "merged_artifacts_sha256": "cb345d16b64c5aa5cb71d5d002b5fec043365657c8ea2aefb7cc6a4019817413"
+        }
+      }
+    },
+    "rosters": {
+      "development_tasks": 120,
+      "development_families": 12,
+      "task_roster_sha256": "53af1c49f4b362a1bf7538ba5dbd4f6022f7f071b9363e11ad5b2db0ad65f315",
+      "stability_tasks": 30,
+      "stability_roster_sha256": "934cd3dd8c6eed54bacd68cd595c12e957118674a7b3a1cb9f218008d70c5beb",
+      "panel_evidence_sha256": "f67861f22fb50937c96e8c58892b9015a9289a889aa3d0c758f73c4797a09466"
+    }
+  },
+  "scopes": [
+    {
+      "id": "S1",
+      "name": "exact C4 one-hour synthetic engineering",
+      "status": "PENDING",
+      "already_requested_as": "evidence/IJSLM/13/eae-scalar-engineering-request.json",
+      "weight": "C4",
+      "frozen_tasks": 4,
+      "minimum_duration_seconds": 3600,
+      "sdk_dispatch_ceiling": 60,
+      "provider_dispatch_ceiling": 240,
+      "scope_limit": "engineering scope only; no C5, no semantic ranking, no soak credit",
+      "exhaustion_policy": "stop dispatch, preserve actual workload time, report partial coverage, request exact extension"
+    },
+    {
+      "id": "S2",
+      "name": "matched C4/C5 initial semantic evaluation",
+      "weight": ["C4", "C5"],
+      "sdk_episodes_nominal": 240,
+      "provider_dispatch_ceiling": 960,
+      "population": "120 frozen development tasks x 2 profiles, one episode per task per profile",
+      "identical_across_profiles": ["task worlds", "public information", "SDK implementation", "corrected provider JSON", "inference policy", "sampling policy", "context budget", "tool contracts", "model-call limit", "tool-call limit", "independent evaluation semantics"],
+      "evaluation": "actual world state evaluated independently; model self-reports never accepted"
+    },
+    {
+      "id": "S3",
+      "name": "matched C4/C5 repeated stability evaluation",
+      "weight": ["C4", "C5"],
+      "sdk_episodes_nominal": 300,
+      "provider_dispatch_ceiling": 1200,
+      "population": "30-task frozen stability subset x 5 repeats x 2 profiles",
+      "reporting_rules": [
+        "within-task repeatability reported separately from independent-task accuracy",
+        "exact token equality never equated with semantic correctness",
+        "different valid action sequences may achieve the same professional goal"
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "representative resource characterization",
+      "weight": ["C4", "C5"],
+      "basis": "evidence/IJSLM/13/resource-panel.json",
+      "basis_sha256": "8a5d9daed55b25a2b7bd64f93a012da91f1e2985ca0c13a4eab9f8d5cdbb93ea",
+      "bands": {"short": [256, 512], "medium": [2048, 3072], "long": [6144, 7168]},
+      "generation_ceilings": {"short": 128, "medium": 384, "long": 768},
+      "scored_direct_provider_requests": 216,
+      "sustained_decode_measurement_requests": 12,
+      "provider_dispatch_ceiling": 228,
+      "sdk_episodes": 0,
+      "freezing": "tokenized prefixes and exact synthetic workloads frozen before dispatch"
+    },
+    {
+      "id": "S5",
+      "name": "C4/C5 extended engineering soak 8h and 24h",
+      "weight": ["C4-first", "C5-conditionally"],
+      "continuous_segments_hours": [8, 24],
+      "ceiling_policy": "exact episode and provider ceilings derived from the measured S1 one-hour rate and preregistered in a short exact extension request before any S5 dispatch",
+      "continuity_rule": "a restart breaks the continuous-duration claim; segments reported separately and never summed into a continuous soak",
+      "status": "PENDING-CONDITIONAL"
+    },
+    {
+      "id": "S6",
+      "name": "C0-C3 historical numerical-risk research controls",
+      "weight": ["C0", "C1", "C2", "C3"],
+      "arms": [
+        {"id": "C0", "weight": "Original", "attention": "auto"},
+        {"id": "C1", "weight": "Original", "attention": "off"},
+        {"id": "C2", "weight": "HA-P", "attention": "auto"},
+        {"id": "C3", "weight": "HA-P", "attention": "off"}
+      ],
+      "sdk_episodes_nominal": 1080,
+      "provider_dispatch_ceiling": 4320,
+      "population": "480 initial (120 x 4 arms) + 600 stability (30 x 5 x 4 arms)",
+      "numerical_risk_status": "known-risk research controls; ordinary Off retains historical numerical FAIL",
+      "scope_limit": "research control only; never production qualification, commercial selection or protected confirmation"
+    }
+  ],
+  "release_policy": {
+    "progressive": true,
+    "recommended_order": ["S1", "S2", "S3", "S4", "S5", "S6"],
+    "independent_grant_or_refusal": true,
+    "bundling_required": false,
+    "c4_authorization_reuse": "the C4 one-hour authorization is not reusable for C5, formal semantic rankings or extended soak"
+  },
+  "consumer_obligations": [
+    "verify release record and authorization checksum against the live authority",
+    "recheck revocation of the active and all supporting certificates before each dispatch window",
+    "enforce all scope ceilings with cross-process cumulative accounting",
+    "continuous canaries with a persistent circuit breaker",
+    "preserve every raw provider response and callback record",
+    "stop and quarantine affected evidence on any critical canary failure",
+    "report planned, authorized, completed, failed, quarantined, blocked and reused slots separately",
+    "report actual physical provider calls separately from SDK episode counts",
+    "no protected holdout or oracle access; private evaluator information stays out of score-blind optimization context"
+  ]
+}

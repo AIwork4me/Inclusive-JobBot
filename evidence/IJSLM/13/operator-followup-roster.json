@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "scope": "Reconstructed non-fused Vulkan reference and isolated per-operand K/V interventions",
+  "attention": "auto",
+  "capture_mode_order": [
+    "short-initial",
+    "short-repeat",
+    "warm-initial",
+    "warm-repeat"
+  ],
+  "backends": [
+    "Vulkan0",
+    "CPU"
+  ],
+  "treatments": [
+    "captured",
+    "masked-kv-zeroed",
+    "captured-restored"
+  ],
+  "repeats_per_isolated_process": 3,
+  "processes_per_backend": 12,
+  "expected_if_padding_causal": "Vulkan captured initial/repeat outputs differ, zeroed outputs agree, and restoring each original byte span restores the recorded isolated output; CPU ignores all-mask-negative-infinity rows.",
+  "replay_acceptance": "same-output hashes for repeats and controls, finite element-wise max absolute output differences and comparison to captured graph output digests",
+  "limits": "Synthetic standalone backend replay can change tensor-buffer ownership and dispatch. A negative operator replay cannot close the internal gate.",
+  "scalar_controls": {
+    "backends": [
+      "Vulkan0"
+    ],
+    "environment": {
+      "GGML_VK_DISABLE_COOPMAT": "1"
+    }
+  },
+  "profile_controls": {
+    "backends": [
+      "Vulkan0"
+    ],
+    "environment": {
+      "GGML_VK_PERF_LOGGER": "1"
+    }
+  },
+  "followups": {
+    "non-fused": {
+      "backends": [
+        "Vulkan0",
+        "CPU"
+      ],
+      "executable_sha256": "d0e67ed1e2c218c8853ff283f7ce79938404c385cee106eba7cfe7336e657f01"
+    },
+    "kv-role": {
+      "backends": [
+        "Vulkan0"
+      ],
+      "treatments": [
+        "captured",
+        "masked-k-zeroed",
+        "masked-v-zeroed",
+        "captured-restored"
+      ],
+      "payloads": {
+        "masked-k-zeroed": "052cf44811e0fa8cbf1a0572783a42db5979ff0a67d8fdc0eff9e3be00bc5edd",
+        "masked-v-zeroed": "7c0eb164c0fea5ffc80d5640be76dc252504d367c5554ff1459b4d193153cfed"
+      }
+    }
+  },
+  "supersedes_roster_sha256": "4c827aa893397dd9d65eb175d4e2f81463677b86c96b981550d97e96c71b6bd0"
+}

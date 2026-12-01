@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "disposition": "DIAGNOSTIC_ONLY",
+  "scope": "R1-strict Off scalar process-level candidate on 8060S only",
+  "attention": "off",
+  "environment": {
+    "GGML_VK_DISABLE_COOPMAT": "1"
+  },
+  "strict_manifest_sha256": "a4db339bc8e1d679c312feb8924e608e5a334b5944698723364dc74d076465d3",
+  "target_roster_sha256": "d9e76f35ddcb27431eea92e97d1b24f41b14c5ffba49e4a0bcf83491c23f1447",
+  "historical_dataset_sha256": "5dfd2b4062090b90e6e1e1f4feae98b5683e1062f526a1d59ae40ce1859a6782",
+  "backend_test_sha256": "be285450e766e59ff204bc7c7d28d21a2b7d58dadbe41b6829ee3730b9ed47af",
+  "weights": [
+    "Original",
+    "HA-O",
+    "HA-P",
+    "HA-H"
+  ],
+  "seed": 7107,
+  "repeats": 4,
+  "numeric_tolerance": 1e-05,
+  "full_diagnostic_completions": 600,
+  "full_pairs": 480,
+  "routing_controls": 46,
+  "telemetry_probe_limit_per_process": 32,
+  "stage_order": [
+    "targeted",
+    "backend",
+    "routing",
+    "full"
+  ],
+  "backend_commands": [
+    {
+      "id": "attention-f16-view",
+      "arguments": [
+        "test",
+        "-b",
+        "Vulkan0",
+        "-o",
+        "FLASH_ATTN_EXT",
+        "-p",
+        "hsk=128.*hsv=128.*kv=512.*nb=8"
+      ]
+    },
+    {
+      "id": "mul-mat-f16",
+      "arguments": [
+        "test",
+        "-b",
+        "Vulkan0",
+        "-o",
+        "MUL_MAT",
+        "-p",
+        "type_a=f16.*m=128.*n=45.*k=64"
+      ]
+    }
+  ]
+}

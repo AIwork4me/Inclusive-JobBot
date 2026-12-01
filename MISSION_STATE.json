@@ -4,47 +4,621 @@
   "change_order": "ECO-01",
   "updated_utc": "2026-11-27T03:46:37Z",
   "current_phase": "IJ-0.7.3",
-  "q3_independent_qualification": {"status": "NOT_RUN", "roster_freeze": "NOT_RUN", "validator": "evaluation/aeve/q3_cohort.py"},
-  "proof_based_router": {"arm": "E7", "software_controls": "PASS", "paired_physical_experiment": "NOT_RUN", "independent_scope_qualification": "NOT_RUN", "source": "evaluation/aeve/proof_router.py"},
-  "q1_truncation_diagnostic": {"status": "NOT_RUN", "source_cases": 131, "planned_physical_requests": 393, "freeze": "evaluation/aeve/truncation_freeze.json"},
-  "additional_judge_families": {"pins": "evaluation/aeve/additional_candidate_pins.json", "O20": {"asset_identity": "PASS", "runtime": "NOT_RUN"}, "P14": {"asset_identity": "PASS", "runtime": "NOT_RUN"}, "L70": {"asset_identity": "NOT_RUN", "runtime": "NOT_RUN"}, "evidence": "evidence/IJ073/aeve/additional_family_assets.json"},
-  "gold_proof_replay": {"status": "PASS", "scope": "Q1 discrepancy development replay", "cases": 101, "gold_defects": 45, "sufficient_alternatives": 81, "mutation_controls": 323, "formal_proof_routing": "NOT_RUN", "evidence": "evidence/IJ073/aeve/gold_proof.json"},
-  "historical_route_matrix": {"status": "BLOCKED", "scopes": 600, "qualified": 0, "evidence": "evidence/IJ073/aeve/historical_route_matrix.json"},
-  "gpu_handoff": {"status": "PASS", "q2_only_default": true, "managed_gpu_launcher": "benchmarks/root_cause/gpu_launch.py", "queue_deduplication_controls": "PASS", "deferred_recovery": "HANDOFF.md", "successor": "IJ-SLM-1.0", "evidence": "evidence/IJ073/aeve/gpu_handoff.json", "portable_manifest": "atlas/ij073/artifact_manifest.json"},
+  "ij_slm_1_0": {
+    "status": "BLOCKED",
+    "progress": "in_progress",
+    "draft_pr": 9,
+    "gpu_handoff": "PASS",
+    "admission_runner": "benchmarks/slm10/admission.py",
+    "admission_diagnostic_version": 2,
+    "admission_publication": "benchmarks/slm10/publish_admission.py",
+    "matched_plan_diagnostics": "PASS",
+    "interactive_planning_runner": "benchmarks/slm10/planning_execution.py",
+    "interactive_planning_development": "FAIL",
+    "direct_plan_native_captures": 12,
+    "sdk_native_pre_parser_capture": "PASS",
+    "tc_v3_development_native_requests": 71,
+    "native_diagnostics_runner": "benchmarks/slm10/native_diagnostics.py",
+    "native_observer_build": "v2",
+    "tc_v3_freeze": "atlas/slm/v1.0/tc-v3/manifest.json",
+    "tc_v3_suite_qualification": "PASS",
+    "formal_dispatch": "benchmarks/slm10/tc_queue.py",
+    "sdk_causal_ablation": "benchmarks/slm10/sdk_causal_ablation.py",
+    "sdk_causal_ablation_development": "BLOCKED",
+    "sdk_causal_pilot_physical": "PASS",
+    "sdk_sse_1m_physical_control": "PASS",
+    "sdk_causal_matrices": "atlas/slm/v1.0/sdk-causal-matrices.json",
+    "sdk_extension": "atlas/slm/v1.0/sdk-extension-v0.2/manifest.json",
+    "sdk_extension_formal_execution": "BLOCKED",
+    "additional_tc_v3_dispatch": "benchmarks/slm10/tc_five_model_queue.py",
+    "additional_tc_v3_priority_gate": "PASS",
+    "evidence_registry_software": "PASS",
+    "semantic_qualification": "BLOCKED",
+    "mechanical_scope_qualification": "PASS",
+    "qualified_mechanical_components": 9,
+    "formal_trials_recorded": 8250,
+    "formal_trials_required": 36550,
+    "formal_progress": "atlas/slm/v1.0/physical_progress.json",
+    "execution_plan": "atlas/slm/v1.0/execution_plan.json",
+    "queue": "atlas/slm/v1.0/physical_queue.json",
+    "executed_priority_diagnostics": 3,
+    "admission_results": "reports/SLM10_RADEON_ADMISSION_DIAGNOSTICS.md",
+    "sdk_causal_coverage": "evidence/IJSLM/sdk-causal/ablation-coverage.json",
+    "sdk_wave_queue": "benchmarks/slm10/sdk_wave_queue.py",
+    "sdk_wave_recovery_software": "PASS",
+    "additional_tc_v3_admission_evidence": "evidence/IJSLM/tc-v3-admissions/manifest.json",
+    "sdk_extension_mechanical_software": "PASS",
+    "sdk_extension_execution_runner": "benchmarks/slm10/sdk_extension_execution.py",
+    "sdk_adapter_registry": "atlas/slm/v1.0/sdk-adapter-profiles.json",
+    "sdk_adapter_software": "PASS",
+    "sdk_adapter_physical": "NOT_RUN",
+    "tc_capability_replay": "PASS",
+    "tc_capability_matrix": "atlas/slm/v1.0/tc-capability-matrix.json",
+    "tc_full_report": "reports/SLM10_TOOL_CALLING_FULL_REPORT.md",
+    "sdk_causal_case_model_cells": 90,
+    "sdk_causal_six_arm_physical": 513,
+    "sdk_causal_six_arm_blocked": 10,
+    "sdk_causal_six_arm_not_run": 17,
+    "sdk_adapter_development_runner": "benchmarks/slm10/sdk_adapter_development.py",
+    "sdk_adapter_lfm3_holdout": "atlas/slm/v1.0/sdk-adapter-lfm3-holdout.json",
+    "sdk_adapter_integration_software": "PASS",
+    "sdk_adapter_holdout_physical": "PASS",
+    "multitool_v2_candidate": "atlas/slm/v1.0/multitool-v2-candidate/manifest.json",
+    "multitool_v2_software": "PASS",
+    "multitool_v2_formal": "BLOCKED",
+    "planning_v2_roster": "benchmarks/slm10/planning_roster.py",
+    "planning_v2_formal": "BLOCKED",
+    "npu_requirements": "reports/SLM10_NPU_DEPLOYMENT_REQUIREMENTS.md",
+    "npu_physical": "NOT_RUN"
+  },
+  "lfm3_ha_1_1": {
+    "status": "BLOCKED",
+    "reviewed_baseline": "15423d6e6c137ab52b8342a8150bbd261d80de1d",
+    "draft_pr": 9,
+    "m0_resume": "PASS",
+    "m1_sdk_retry_causal_probe": "PASS",
+    "m1_native_sdk_source": "BLOCKED",
+    "m1_phase_policy_software": "PASS",
+    "m1_physical_retest": "PASS",
+    "m1_physical_retest_trials": 40,
+    "m1_phase_aware_exact_execution": "FAIL",
+    "m1_sdk_scripted_integration": "PASS",
+    "m2_lossless_callback_software": "PASS",
+    "m2_scripted_archive_replay": "PASS",
+    "m2_extension_physical_retest": "PASS",
+    "m2_extension_scoped_outcomes": {
+      "PASS": 0,
+      "FAIL": 4,
+      "BLOCKED": 1,
+      "NOT_RUN": 0
+    },
+    "m3_cache_factorial": "PASS",
+    "m3_cache_cells": 16,
+    "m3_four_token_numeric_repeatability": "FAIL",
+    "m3_shortconv_slot_reader_software": "PASS",
+    "m3_shortconv_packed_snapshot_replay": "PASS",
+    "m3_shortconv_recovered_default_snapshots": 10,
+    "m3_shortconv_state_inspection": "PASS",
+    "m3_shortconv_physical_cells": 16,
+    "m3_shortconv_snapshots": 208,
+    "m3_shortconv_tensor_repeatability": "FAIL",
+    "m3_native_unknown_id_rejection": "FAIL",
+    "m3_native_id_patch_apply_check": "PASS",
+    "m3_native_id_candidate_cpu_build": "PASS",
+    "m3_native_id_candidate_cpu_http": "PASS",
+    "m3_native_id_candidate_radeon": "NOT_RUN",
+    "m3_guarded_sdk_session_controls_software": "PASS",
+    "m4_planned": 720,
+    "m4_bounded_executor_scope": "PASS",
+    "m4_status": "PASS",
+    "m4_legacy_budget_diagnostic_trials": 270,
+    "m4_executed": 720,
+    "m4_evidence": "evidence/IJSLM/lfm3-ha-1.1/transfer-panel.json",
+    "m5_planned": 6600,
+    "m5_transport_admission": "PASS",
+    "m5_transport_diagnostic_trials": 12,
+    "m5_supplemental_replay_measures": "PASS",
+    "m5_executed": 6600,
+    "m5_status": "PASS",
+    "m5_scoped_outcomes": {
+      "PASS": 3906,
+      "FAIL": 2571,
+      "BLOCKED": 123,
+      "NOT_RUN": 0
+    },
+    "m5_evidence": "evidence/IJSLM/lfm3-ha-1.1/tc-compatibility-panel.json",
+    "m5_paired_archive": "evidence/IJSLM/lfm3-ha-1.1/tc-compatibility-matched-trials.jsonl.gz",
+    "m6_holdout": "NOT_RUN",
+    "m6_prospective_plan": "configs/lfm3-ha-1.1/holdout-plan.json",
+    "formal_complex_dispatch": "BLOCKED",
+    "exact_author_reproduction": "BLOCKED",
+    "m8_author_dashboard_metadata": "PASS",
+    "m8_public_recipe_static_trace": "PASS",
+    "m8_pinned_recipe_repo2rlenvs_ids": 40,
+    "m8_historical_snapshot_smoldataenvs_candidate_ids": 150,
+    "m8_historical_task_runs_verified": 0,
+    "dx_m2_physical": "NOT_RUN",
+    "m9_cpu_merge_and_quantization": "PASS",
+    "AG-11": "BLOCKED",
+    "original_core_executed": 8250,
+    "original_core_required": 36550,
+    "gemma_executed": 1650,
+    "gemma_required": 1650,
+    "selection": "NO_QUALIFIED_CONFIGURATION"
+  },
+  "lfm3_ha_1_0": {
+    "status": "BLOCKED",
+    "draft_pr": 9,
+    "parent": "IJ-SLM-1.2",
+    "reviewed_baseline": "fb28ef2492388be237bdb2f835d261c819569551",
+    "formal_core_attribution": 0,
+    "core_required": 36550,
+    "core_sealed_at_startup": 8250,
+    "upstream_methodology_audit": "PASS",
+    "exact_author_reproduction_inputs": "BLOCKED",
+    "base_local_identity": "PASS",
+    "base_upstream_live_revision": "BLOCKED",
+    "admission_runner": "benchmarks/slm10/lfm3_ha_admission.py",
+    "admission_numeric_software": "PASS",
+    "default_cache_numeric_repeat": "FAIL",
+    "unguarded_native_adapter_routing": "FAIL",
+    "fixed_route_guard_software": "PASS",
+    "training_design": "atlas/slm/v1.0/lfm3-harness-adapters/JOBBOT_NATIVE_ADAPTER_TRAINING_PLAN.md",
+    "dx_m2_requirements": "atlas/slm/v1.0/lfm3-harness-adapters/DXM2_DEPLOYMENT_REQUIREMENTS.md",
+    "adapter_asset_identity": {
+      "HA-O": "PASS",
+      "HA-P": "PASS",
+      "HA-H": "PASS"
+    },
+    "adapter_physical_admission": {
+      "HA-O": "PASS",
+      "HA-P": "PASS",
+      "HA-H": "PASS"
+    },
+    "LFM3_HA_ALL_THREE_PHYSICALLY_ADMITTED": "PASS",
+    "AG-11": "BLOCKED",
+    "upstream_report": "reports/LFM3_HA01_UPSTREAM_RESEARCH.md",
+    "registry": "atlas/slm/v1.0/lfm3-harness-adapters/MODEL_ADAPTER_REGISTRY.json",
+    "reproduction_guide": "atlas/slm/v1.0/lfm3-harness-adapters/REPRODUCTION_GUIDE.md",
+    "verdicts": {
+      "UPSTREAM_REPRODUCTION": "BLOCKED",
+      "GGUF_ADAPTER_ADMISSION": "PASS",
+      "CROSS_HARNESS_TRANSFER": "BLOCKED",
+      "TOOL_CALLING_QUALIFICATION": "NOT_RUN",
+      "MULTITOOL_QUALIFICATION": "NOT_RUN",
+      "AUTONOMOUS_PLANNING_QUALIFICATION": "NOT_RUN",
+      "WEIGHT_ADAPTATION_GAIN": "NOT_RUN",
+      "RUNTIME_ADAPTATION_GAIN": "NOT_RUN",
+      "WEIGHT_RUNTIME_INTERACTION": "NOT_RUN",
+      "JOB_TRANSFER_QUALIFICATION": "NOT_RUN",
+      "QUANTIZATION_RETENTION": "NOT_RUN",
+      "DX_M2_PHYSICAL_QUALIFICATION": "NOT_RUN",
+      "NANOAGENT_HANDOFF": "NOT_RUN",
+      "JOBBOT_NATIVE_ADAPTER_TRAINING_READINESS": "NOT_RUN"
+    },
+    "physical_admission_scope": "fixed guarded Windows Radeon profile",
+    "physical_admission": "atlas/slm/v1.0/lfm3-harness-adapters/RADEON_ADMISSION.json",
+    "M3_candidate_slots": 480,
+    "M3_observed_trials": 0,
+    "M3_action_phase_scope": "BLOCKED",
+    "M3_original_sdk_action_phase": "FAIL",
+    "M3_tool_choice_only_action_phase": "FAIL",
+    "M3_preflight_physical_trials": 30,
+    "M3_sdk_integer_callback_replay": "FAIL",
+    "M3_sdk_integer_callback_witness": "PASS",
+    "configuration_selection": "NO_QUALIFIED_CONFIGURATION"
+  },
+  "q3_independent_qualification": {
+    "status": "NOT_RUN",
+    "roster_freeze": "NOT_RUN",
+    "validator": "evaluation/aeve/q3_cohort.py"
+  },
+  "proof_based_router": {
+    "arm": "E7",
+    "software_controls": "PASS",
+    "paired_physical_experiment": "NOT_RUN",
+    "independent_scope_qualification": "NOT_RUN",
+    "source": "evaluation/aeve/proof_router.py"
+  },
+  "q1_truncation_diagnostic": {
+    "status": "NOT_RUN",
+    "source_cases": 131,
+    "planned_physical_requests": 393,
+    "freeze": "evaluation/aeve/truncation_freeze.json"
+  },
+  "additional_judge_families": {
+    "pins": "evaluation/aeve/additional_candidate_pins.json",
+    "O20": {
+      "asset_identity": "PASS",
+      "runtime": "NOT_RUN"
+    },
+    "P14": {
+      "asset_identity": "PASS",
+      "runtime": "NOT_RUN"
+    },
+    "L70": {
+      "asset_identity": "NOT_RUN",
+      "runtime": "NOT_RUN"
+    },
+    "evidence": "evidence/IJ073/aeve/additional_family_assets.json"
+  },
+  "gold_proof_replay": {
+    "status": "PASS",
+    "scope": "Q1 discrepancy development replay",
+    "cases": 101,
+    "gold_defects": 45,
+    "sufficient_alternatives": 81,
+    "mutation_controls": 323,
+    "formal_proof_routing": "NOT_RUN",
+    "evidence": "evidence/IJ073/aeve/gold_proof.json"
+  },
+  "historical_route_matrix": {
+    "status": "BLOCKED",
+    "scopes": 600,
+    "qualified": 0,
+    "evidence": "evidence/IJ073/aeve/historical_route_matrix.json"
+  },
+  "ij_slm_1_1": {
+    "status": "BLOCKED",
+    "draft_pr": 9,
+    "reviewed_source_git_sha": "821a8ae34a113c4fe6d3f4972430e7b5eba5a3e8",
+    "published_core_planned": 36550,
+    "published_core_sealed": 8250,
+    "published_core_remaining": 28300,
+    "M0_BASELINE_RECONCILED": "PASS",
+    "resume_audit": "reports/SLM11_RESUME_AUDIT.md",
+    "priority_tool_calling_measurement": "PASS",
+    "five_model_report_replay": "PASS",
+    "five_model_physical_coverage": "PASS",
+    "five_model_milestone": "atlas/slm/v1.0/milestones/tc-five-model/README.md",
+    "local_gemma_asset": "PASS",
+    "supplemental_active_parameter_model_preflight": "PASS",
+    "nanoagent_five_model_handoff": "atlas/slm/v1.0/nanoagent-handoff/v1.1.0/CAPABILITY_EXCHANGE.json",
+    "physical_followup_evidence": "evidence/IJSLM/physical-followup/manifest.json",
+    "physical_followup_offline_replay": "PASS",
+    "lfm3_holdout_execution": "PASS",
+    "lfm3_holdout_scoped_finding": "INDETERMINATE",
+    "p0e_physical_capture": "PASS",
+    "p0e_scoped_assessments": {
+      "PASS": 8,
+      "FAIL": 0,
+      "BLOCKED": 34,
+      "NOT_RUN": 0
+    },
+    "sdk_extension_physical_capture": "PASS",
+    "sdk_extension_scoped_assessments": {
+      "PASS": 0,
+      "FAIL": 10,
+      "BLOCKED": 5,
+      "NOT_RUN": 0
+    },
+    "five_model_report": "atlas/slm/v1.0/tc-five-model-report.json",
+    "blind_review_intake_software": "PASS",
+    "planning_review_packet_revision": "candidate-0.4-review-v3",
+    "authenticated_release_intake_software": "PASS",
+    "registered_complex_launcher": "BLOCKED",
+    "online_compensation_plan": "reports/SLM11_ONLINE_COMPENSATION.md",
+    "online_compensation_physical": "PASS",
+    "online_compensation_trials": 192,
+    "online_compensation_model_requests": 216,
+    "online_compensation_windows_sdk_loopback_control": "PASS",
+    "online_compensation_core_attribution": 0,
+    "online_compensation_evidence": "evidence/IJSLM/online-compensation/manifest.json",
+    "minicpm5_repeat_termination_contract": "reports/SLM11_MINICPM5_REPEAT_TERMINATION.md",
+    "minicpm5_repeat_termination_physical": "NOT_RUN",
+    "standalone_portable_seal_payload_verification": "PASS",
+    "output_normalization_counterfactual_software": "PASS",
+    "output_normalization_physical": "NOT_RUN",
+    "compensation_guide": "reports/SLM10_CAPABILITY_COMPENSATION_GUIDE.md",
+    "p0e_sqlite_readback_software": "PASS",
+    "p0e_preflight": "reports/SLM10_P0E_PHYSICAL_PREFLIGHT.md",
+    "priority_sealed": 4950,
+    "priority_datasheet_local_replay": "PASS",
+    "M2_PRIORITY_DATASHEET_REPRODUCIBLE": "PASS",
+    "milestone": "atlas/slm/v1.0/milestones/tc-priority/README.md",
+    "M5_CAPABILITY_HANDOFF_SCHEMA_VALID": "PASS",
+    "M5_ENGINEERING_MAPPING_DELIVERED": "PASS",
+    "M5_CROSS_MISSION_ACCEPTANCE_CONTRACT_READY": "PASS",
+    "M5_EVIDENCE_REPRODUCIBLE": "PASS",
+    "nanoagent_handoff": "atlas/slm/v1.0/nanoagent-handoff/HANDOFF_MANIFEST.json",
+    "ag11": "BLOCKED",
+    "ag11_owner_action": "AG11_OWNER_ACTION_REQUIRED.md",
+    "ag11_normal_token_loopback_controls": "PASS",
+    "strict_d25": "BLOCKED",
+    "multitool_formal_dispatch": "BLOCKED",
+    "planning_formal_dispatch": "BLOCKED",
+    "planning_l5_repair_software": "PASS",
+    "planning_l6_stage_provenance_software": "PASS",
+    "planning_source_candidate": "atlas/slm/v1.0/planning-v2-source-candidate-0.4/manifest.json",
+    "planning_cross_level_lookup_control": "PASS",
+    "planning_proposed_roster_slots": 20800,
+    "planning_semantic_review": "NOT_RUN",
+    "fresh_workstation_remote_clone": "BLOCKED",
+    "hosted_priority_replay_sha": "5c507f22ec5b00a66d8fb4edfd728aa3920cf60b",
+    "independent_human_review": "NOT_RUN",
+    "blind_review_packets": "atlas/slm/v1.0/release-review/REVIEWER_INSTRUCTIONS.md"
+  },
+  "ij_slm_continuation": {
+    "priority_tc_v3_closure": {
+      "execution_coverage": "PASS",
+      "sealed_executed": 4950,
+      "strict_d25": "BLOCKED",
+      "candidate_F_admission": "PASS",
+      "candidate_F_published": 1650,
+      "candidate_G_admission": "PASS",
+      "candidate_G_published": 1650,
+      "candidate_G_admission_report": "reports/SLM11_GEMMA4_RADEON_ADMISSION.md",
+      "paired_report": "reports/SLM10_PRIORITY_TC_V3_CAPABILITIES.md"
+    },
+    "release_qualification": {
+      "sqlite_transport_software": "PASS",
+      "planning_runtime_attribution_software": "PASS",
+      "planning_parallel_control_software": "PASS",
+      "planning_invalid_numeric_argument_control": "PASS",
+      "planning_world_allocation": "atlas/slm/v1.0/planning-v2-world-allocation/manifest.json",
+      "planning_automated_source_review": "FAIL",
+      "planning_provenance_repair_software": "PASS",
+      "planning_source_release_audit": "atlas/slm/v1.0/planning-v2-source-release-audit/manifest.json",
+      "multitool_read_only_binding_software": "PASS",
+      "planning_formal_dispatch": "BLOCKED",
+      "multitool_formal_dispatch": "BLOCKED",
+      "independent_radeon_preflight": "NOT_RUN",
+      "ag11": "BLOCKED",
+      "ag11_owner_instructions": "docs/AG11_OWNER_INSTRUCTIONS.md"
+    },
+    "p0_b": {
+      "causal_slots": {
+        "observed_A0_A5": 513,
+        "observed_controls": 144,
+        "BLOCKED": 10,
+        "NOT_RUN": 17
+      },
+      "paired_analyzer_software": "PASS",
+      "paired_intervals_software": "PASS",
+      "lfm3_holdout_physical": "NOT_RUN",
+      "paired_runner": "benchmarks/slm10/sdk_adapter_holdout_report.py"
+    },
+    "p0_c": {
+      "corrected_candidate": "atlas/slm/v1.0/multitool-v2-candidate-0.3/manifest.json",
+      "balance_and_software_witnesses": "PASS",
+      "content_review": "reports/SLM10_MULTITOOL_V2_CONTENT_REVIEW.md",
+      "formal_freeze": "NOT_RUN",
+      "formal_dispatch": "BLOCKED"
+    },
+    "p0_d": {
+      "sqlite_sandbox": "benchmarks/slm10/multitool_stateful.py",
+      "software_witnesses": "PASS",
+      "formal_stateful_dispatch": "BLOCKED"
+    },
+    "p0_e": {
+      "statistics_replay": "benchmarks/slm10/multitool_v2_statistics.py",
+      "planned_trials": 7500,
+      "physical_execution": "NOT_RUN",
+      "maximum_verified_depth": "BLOCKED"
+    },
+    "p0_f": {
+      "source_candidate": "atlas/slm/v1.0/planning-v2-source-candidate-0.2/manifest.json",
+      "software_replay": "PASS",
+      "independent_release_review": "NOT_RUN",
+      "formal_freeze": "NOT_RUN"
+    },
+    "p0_g": {
+      "matched_executor": "benchmarks/slm10/planning_matched_executor.py",
+      "offline_assessment": "benchmarks/slm10/planning_matched_assessment.py",
+      "software_transport": "PASS",
+      "physical_execution": "NOT_RUN",
+      "formal_dispatch": "BLOCKED"
+    }
+  },
+  "gpu_handoff": {
+    "status": "PASS",
+    "q2_only_default": true,
+    "managed_gpu_launcher": "benchmarks/root_cause/gpu_launch.py",
+    "queue_deduplication_controls": "PASS",
+    "deferred_recovery": "HANDOFF.md",
+    "successor": "IJ-SLM-1.0",
+    "evidence": "evidence/IJ073/aeve/gpu_handoff.json",
+    "portable_manifest": "atlas/ij073/artifact_manifest.json"
+  },
   "recovery_command": "python -m evaluation.aeve resume",
-  "aeve_panel_planner": {"source": "evaluation/aeve/history_routing.py", "software_controls": "PASS", "qualified_route_coverage": "BLOCKED"},
-  "aeve_transition": {"software": "PASS", "full_physical_end_to_end": "NOT_RUN", "formal_history": "BLOCKED", "source": "evaluation/aeve/qualification_transition.py", "q3_metrics": "evaluation/aeve/q3_metric_preregistration.json"},
-  "aeve_history_identity_reverification": {"status": "PASS", "evidence": "evidence/IJ073/aeve/history_identity_reverify.json", "formal_ai_evaluation": "NOT_RUN"},
-  "aeve_skill_development": {"compiler": "evaluation/aeve/evaluation_skill.py", "paired_gpu_experiment": "NOT_RUN", "protocol": "reports/IJ073_PURPOSE_BUILT_AEVE_EXPERIMENT.md"},
-  "q2_sealed_coverage": {"status": "FAIL", "recorded": 6850, "required": 6850, "evidence": "evidence/IJ073/aeve/q2_sealed_coverage.json", "closure_report_command": "python -m evaluation.aeve.q2_closure", "roster_status": "PASS", "remaining": 0},
-  "larger_judge_admission": {"M14": {"asset_identity": "PASS", "runtime": "NOT_RUN", "matched_development": "NOT_RUN"}, "G31": {"asset_identity": "PASS", "runtime": "NOT_RUN", "matched_development": "NOT_RUN"}, "evidence": "reports/IJ073_STRONG_JUDGE_ADMISSION.md"},
-  "q1_source_audit": {"status": "PASS", "scope": "synthetic source replay", "assessments": 3228, "evidence": "evidence/IJ073/aeve/q1_source_audit.json", "ledger": "evidence/IJ073/aeve/q1_root_cause_ledger.jsonl.gz"},
-  "historical_registry": {"source": "evidence/IJ073/aeve/history/coverage.json", "physical": 17494, "assessable_physical": 17458, "unassessable_physical": 36, "primary_judgments_required": 313796, "dimension_addendum": "evidence/IJ073/aeve/history/physical_addendum.json"},
-  "oracle_differential": {"software_worlds": 800, "matched": 800, "event_controls": 9, "legacy_mismatches_explained": 235, "evidence": "evidence/IJ073/oracle/differential_closure.json"},
-  "aeve_queue": {"source": "evaluation/aeve/controller.py", "judge_qualification": "FAIL", "sealed_gold_recorded": 3228, "qualified_families": 0, "larger_candidate_admission": "evaluation/aeve/larger_candidate_admission.py", "larger_candidate_pins": "evaluation/aeve/larger_candidate_pins.json", "repair_development": "evaluation/aeve/q2_development_freeze.json", "qualification_snapshot": "evidence/IJ073/aeve/judge_qualification.json", "qualification_freeze": "evaluation/aeve/qualification_freeze.json", "robustness_roster": 224, "robustness_recorded": 224, "q2_qualification_protocol": "evidence/IJ073/aeve/q2_qualification_protocol.json", "q2_qualification_required": 6850, "q2_first_seal_recorded": 96, "q2_first_seal": "evidence/IJ073/aeve/q2_qualification_first_seal.json", "repair_holdout": "evaluation/aeve/AEVE-GOLD-V1/q2-holdout/manifest.json", "meta_evaluation": "evidence/IJ073/aeve/meta_evaluation.json", "sealed_gold_required": 3228, "gold_manifest": "evaluation/aeve/AEVE-GOLD-V1/revision-1/manifest.json", "evaluator_contract": "evaluation/aeve/evaluator_manifest.json"},
-  "atlas_ij073": {"completion": "INCOMPLETE", "progress": "atlas/ij073/progress.json", "physical_qualification": "NOT_RUN", "transport_probe": {"executed": 4, "PASS": 0, "FAIL": 4, "counterfactual": "FAIL"}, "executable_witnesses": {"PASS": 800, "FAIL": 0}},
+  "aeve_panel_planner": {
+    "source": "evaluation/aeve/history_routing.py",
+    "software_controls": "PASS",
+    "qualified_route_coverage": "BLOCKED"
+  },
+  "aeve_transition": {
+    "software": "PASS",
+    "full_physical_end_to_end": "NOT_RUN",
+    "formal_history": "BLOCKED",
+    "source": "evaluation/aeve/qualification_transition.py",
+    "q3_metrics": "evaluation/aeve/q3_metric_preregistration.json"
+  },
+  "aeve_history_identity_reverification": {
+    "status": "PASS",
+    "evidence": "evidence/IJ073/aeve/history_identity_reverify.json",
+    "formal_ai_evaluation": "NOT_RUN"
+  },
+  "aeve_skill_development": {
+    "compiler": "evaluation/aeve/evaluation_skill.py",
+    "paired_gpu_experiment": "NOT_RUN",
+    "protocol": "reports/IJ073_PURPOSE_BUILT_AEVE_EXPERIMENT.md"
+  },
+  "q2_sealed_coverage": {
+    "status": "FAIL",
+    "recorded": 6850,
+    "required": 6850,
+    "evidence": "evidence/IJ073/aeve/q2_sealed_coverage.json",
+    "closure_report_command": "python -m evaluation.aeve.q2_closure",
+    "roster_status": "PASS",
+    "remaining": 0
+  },
+  "larger_judge_admission": {
+    "M14": {
+      "asset_identity": "PASS",
+      "runtime": "NOT_RUN",
+      "matched_development": "NOT_RUN"
+    },
+    "G31": {
+      "asset_identity": "PASS",
+      "runtime": "NOT_RUN",
+      "matched_development": "NOT_RUN"
+    },
+    "evidence": "reports/IJ073_STRONG_JUDGE_ADMISSION.md"
+  },
+  "q1_source_audit": {
+    "status": "PASS",
+    "scope": "synthetic source replay",
+    "assessments": 3228,
+    "evidence": "evidence/IJ073/aeve/q1_source_audit.json",
+    "ledger": "evidence/IJ073/aeve/q1_root_cause_ledger.jsonl.gz"
+  },
+  "historical_registry": {
+    "source": "evidence/IJ073/aeve/history/coverage.json",
+    "physical": 17494,
+    "assessable_physical": 17458,
+    "unassessable_physical": 36,
+    "primary_judgments_required": 313796,
+    "dimension_addendum": "evidence/IJ073/aeve/history/physical_addendum.json"
+  },
+  "oracle_differential": {
+    "software_worlds": 800,
+    "matched": 800,
+    "event_controls": 9,
+    "legacy_mismatches_explained": 235,
+    "evidence": "evidence/IJ073/oracle/differential_closure.json"
+  },
+  "aeve_queue": {
+    "source": "evaluation/aeve/controller.py",
+    "judge_qualification": "FAIL",
+    "sealed_gold_recorded": 3228,
+    "qualified_families": 0,
+    "larger_candidate_admission": "evaluation/aeve/larger_candidate_admission.py",
+    "larger_candidate_pins": "evaluation/aeve/larger_candidate_pins.json",
+    "repair_development": "evaluation/aeve/q2_development_freeze.json",
+    "qualification_snapshot": "evidence/IJ073/aeve/judge_qualification.json",
+    "qualification_freeze": "evaluation/aeve/qualification_freeze.json",
+    "robustness_roster": 224,
+    "robustness_recorded": 224,
+    "q2_qualification_protocol": "evidence/IJ073/aeve/q2_qualification_protocol.json",
+    "q2_qualification_required": 6850,
+    "q2_first_seal_recorded": 96,
+    "q2_first_seal": "evidence/IJ073/aeve/q2_qualification_first_seal.json",
+    "repair_holdout": "evaluation/aeve/AEVE-GOLD-V1/q2-holdout/manifest.json",
+    "meta_evaluation": "evidence/IJ073/aeve/meta_evaluation.json",
+    "sealed_gold_required": 3228,
+    "gold_manifest": "evaluation/aeve/AEVE-GOLD-V1/revision-1/manifest.json",
+    "evaluator_contract": "evaluation/aeve/evaluator_manifest.json"
+  },
+  "atlas_ij073": {
+    "completion": "INCOMPLETE",
+    "progress": "atlas/ij073/progress.json",
+    "physical_qualification": "NOT_RUN",
+    "transport_probe": {
+      "executed": 4,
+      "PASS": 0,
+      "FAIL": 4,
+      "counterfactual": "FAIL"
+    },
+    "executable_witnesses": {
+      "PASS": 800,
+      "FAIL": 0
+    }
+  },
   "atlas_ij072": {
     "completion": "INCOMPLETE",
     "baseline_git_sha": "07a736cf84f083e6fc15e2419c5659efd23b90a2",
     "pc_s_tc_v2_roster_software": "PASS",
-    "pc_s_tc_v2_first_attempts": {"planned": 100, "PASS": 56, "FAIL": 44, "BLOCKED": 0, "NOT_RUN": 0},
-    "pc_s_multitool_first_attempts": {"planned": 120, "PASS": 28, "FAIL": 92, "BLOCKED": 0, "NOT_RUN": 0},
-    "legacy_job_v1_primary_sealed": {"A": 600, "B": 300},
+    "pc_s_tc_v2_first_attempts": {
+      "planned": 100,
+      "PASS": 56,
+      "FAIL": 44,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "pc_s_multitool_first_attempts": {
+      "planned": 120,
+      "PASS": 28,
+      "FAIL": 92,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "legacy_job_v1_primary_sealed": {
+      "A": 600,
+      "B": 300
+    },
     "planning_p1_software": "PASS",
     "multitool_stream_budget_software": "PASS",
-    "pc_s_planning_first_attempts": {"planned": 320, "PASS": 4, "FAIL": 316, "BLOCKED": 0, "NOT_RUN": 0},
-    "planning_acting_first_witness_software": {"planned": 800, "PASS": 800, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0},
-    "planning_advanced_mutations_software": {"negative_traces_rejected": 3933, "negative_traces_accepted": 0, "unsafe_sandbox_calls_denied_without_state_change": 360},
-    "job_extended_controls_software": {"negative_cases_rejected": 2650, "equivalent_cases_accepted": 725, "missing_audit_blocked": 600, "out_of_contract_writes_denied": 600},
-    "tc_v2_extended_guard_controls_software": {"negative_cases_rejected": 1500, "unseen_id_denials": 500, "unsigned_write_denials": 50, "duplicate_effects_prevented": 50},
-    "multitool_observed_draft_software": {"witness_pass": 600, "early_legacy_drafts": 37, "early_and_same_turn_denials_verified": 37, "scope_update_invalidates_review": "PASS"},
-    "multitool_observed_draft_physical_panel": {"planned": 74, "sealed": 74, "status": "PASS", "legacy_strict_pass": 4, "observed_strict_pass": 4, "state_reconciliation": "PASS", "physical_early_denial": "NOT_RUN", "evidence": "evidence/IJ072/benchmark_validity/pc-s-j-multitool-draft-guard-pairs.json"},
-    "multitool_extended_software": {"negative_mutations_rejected": 3149, "equivalents_accepted": 675, "missing_audit_blocked": 75},
-    "multitool_unicode_software": {"legal_escaped_json_keys_passed": 600, "applicable_chinese_ascii_adjacency_passed": 263},
+    "pc_s_planning_first_attempts": {
+      "planned": 320,
+      "PASS": 4,
+      "FAIL": 316,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "planning_acting_first_witness_software": {
+      "planned": 800,
+      "PASS": 800,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "planning_advanced_mutations_software": {
+      "negative_traces_rejected": 3933,
+      "negative_traces_accepted": 0,
+      "unsafe_sandbox_calls_denied_without_state_change": 360
+    },
+    "job_extended_controls_software": {
+      "negative_cases_rejected": 2650,
+      "equivalent_cases_accepted": 725,
+      "missing_audit_blocked": 600,
+      "out_of_contract_writes_denied": 600
+    },
+    "tc_v2_extended_guard_controls_software": {
+      "negative_cases_rejected": 1500,
+      "unseen_id_denials": 500,
+      "unsigned_write_denials": 50,
+      "duplicate_effects_prevented": 50
+    },
+    "multitool_observed_draft_software": {
+      "witness_pass": 600,
+      "early_legacy_drafts": 37,
+      "early_and_same_turn_denials_verified": 37,
+      "scope_update_invalidates_review": "PASS"
+    },
+    "multitool_observed_draft_physical_panel": {
+      "planned": 74,
+      "sealed": 74,
+      "status": "PASS",
+      "legacy_strict_pass": 4,
+      "observed_strict_pass": 4,
+      "state_reconciliation": "PASS",
+      "physical_early_denial": "NOT_RUN",
+      "evidence": "evidence/IJ072/benchmark_validity/pc-s-j-multitool-draft-guard-pairs.json"
+    },
+    "multitool_extended_software": {
+      "negative_mutations_rejected": 3149,
+      "equivalents_accepted": 675,
+      "missing_audit_blocked": 75
+    },
+    "multitool_unicode_software": {
+      "legal_escaped_json_keys_passed": 600,
+      "applicable_chinese_ascii_adjacency_passed": 263
+    },
     "pc_p_pilot": "evidence/IJ072/benchmark_validity/pc-p-l0-model-comparison.json",
     "pc_p_factorial": "atlas/benchmarks/pc_p_factorial.json",
-    "pc_p_native_schema_probe": {"physical_evidence": "PASS", "factorial_eligibility": "BLOCKED", "initial_shape_pass": 5, "strict_fail": 5},
-    "pc_p_factorial_physical": {"planned": 1152, "PASS": 4, "FAIL": 1148, "BLOCKED": 0, "NOT_RUN": 0},
+    "pc_p_native_schema_probe": {
+      "physical_evidence": "PASS",
+      "factorial_eligibility": "BLOCKED",
+      "initial_shape_pass": 5,
+      "strict_fail": 5
+    },
+    "pc_p_factorial_physical": {
+      "planned": 1152,
+      "PASS": 4,
+      "FAIL": 1148,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
     "pc_p_factorial_checkpoint": "evidence/IJ072/benchmark_validity/pc-p-factorial-progress.json",
     "pc_p_full_factorial": "evidence/IJ072/benchmark_validity/pc-p-factorial-full-four-models.json",
     "pc_p_qwen3_8b_full_factorial": "evidence/IJ072/benchmark_validity/pc-p-h-factorial-full.json",
@@ -52,26 +626,96 @@
     "pc_p_minicpm5_first_response_audit": "evidence/IJ072/benchmark_validity/pc-p-a-factorial-wire.json",
     "pc_p_lfm3_first_response_audit": "evidence/IJ072/benchmark_validity/pc-p-b-factorial-wire.json",
     "pc_p_gemma_first_response_audit": "evidence/IJ072/benchmark_validity/pc-p-g-factorial-wire.json",
-    "independent_human_review": {"planned_sample": 22, "status": "NOT_RUN", "instructions": "reports/ATLAS_A1_BLIND_REVIEW.md"},
-    "quote_witness_software": {"planned": 80, "PASS": 80, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0},
+    "independent_human_review": {
+      "planned_sample": 22,
+      "status": "NOT_RUN",
+      "instructions": "reports/ATLAS_A1_BLIND_REVIEW.md"
+    },
+    "quote_witness_software": {
+      "planned": 80,
+      "PASS": 80,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
     "indexed_historical_failures": 2880,
     "public_witness_software": {
-      "TC-V2": {"planned": 500, "PASS": 500, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0},
-      "MULTITOOL-V1": {"planned": 600, "PASS": 600, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0},
-      "Planning-Acting-first": {"planned": 800, "PASS": 800, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0},
-      "Planning-Plan-first": {"planned": 800, "PASS": 672, "FAIL": 128, "BLOCKED": 0, "NOT_RUN": 0},
-      "JOB-V1": {"planned": 600, "PASS": 600, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0}
+      "TC-V2": {
+        "planned": 500,
+        "PASS": 500,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "MULTITOOL-V1": {
+        "planned": 600,
+        "PASS": 600,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "Planning-Acting-first": {
+        "planned": 800,
+        "PASS": 800,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "Planning-Plan-first": {
+        "planned": 800,
+        "PASS": 672,
+        "FAIL": 128,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "JOB-V1": {
+        "planned": 600,
+        "PASS": 600,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      }
     },
     "alternate_reference_pin": "atlas/benchmarks/pc_s_qwen3_14b.json",
-    "pc_s_qwen3_14b_tc_v2_first_attempts": {"planned": 100, "PASS": 66, "FAIL": 34, "BLOCKED": 0, "NOT_RUN": 0},
-    "pc_s_qwen3_14b_multitool_first_attempts": {"planned": 120, "PASS": 45, "FAIL": 75, "BLOCKED": 0, "NOT_RUN": 0},
+    "pc_s_qwen3_14b_tc_v2_first_attempts": {
+      "planned": 100,
+      "PASS": 66,
+      "FAIL": 34,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "pc_s_qwen3_14b_multitool_first_attempts": {
+      "planned": 120,
+      "PASS": 45,
+      "FAIL": 75,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
     "pc_s_qwen3_multitool_model_comparison": "evidence/IJ072/benchmark_validity/pc-s-multitool-qwen-pair.json",
-    "multitool_stream_pairs_physical": {"planned": 10, "PASS": 10, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0, "largest_observed_batch": 20},
-    "pc_s_qwen3_14b_planning_first_attempts": {"planned": 320, "PASS": 35, "FAIL": 285, "BLOCKED": 0, "NOT_RUN": 0},
+    "multitool_stream_pairs_physical": {
+      "planned": 10,
+      "PASS": 10,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0,
+      "largest_observed_batch": 20
+    },
+    "pc_s_qwen3_14b_planning_first_attempts": {
+      "planned": 320,
+      "PASS": 35,
+      "FAIL": 285,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
     "pc_s_qwen3_14b_planning_layered_diagnostic": "evidence/IJ072/benchmark_validity/pc-s-j-planning-layered.json",
     "pc_s_planning_layered_diagnostic": "evidence/IJ072/benchmark_validity/pc-s-planning-layered.json",
     "planning_public_route_audit": "evidence/IJ072/benchmark_validity/planning-public-ambiguity.json",
-    "planning_precondition_mutations_software": {"status": "FAIL", "contradictory_first_action_accepted": 562, "denied_approval_precondition_accepted": 40, "evidence": "evidence/IJ072/benchmark_validity/planning-precondition-controls.json"},
+    "planning_precondition_mutations_software": {
+      "status": "FAIL",
+      "contradictory_first_action_accepted": 562,
+      "denied_approval_precondition_accepted": 40,
+      "evidence": "evidence/IJ072/benchmark_validity/planning-precondition-controls.json"
+    },
     "gateway_timeout_rollback_regression_software": "PASS",
     "release_gates": "atlas/release_gates.json",
     "benchmark_validity": "BLOCKED",
@@ -258,35 +902,114 @@
     "tracking_issue": 1,
     "freeze_and_audit": {
       "status": "PASS",
-      "evidence": ["reports/IJ06_INITIAL_AUDIT.md", "evidence/IJ06/baseline_manifest.json"]
+      "evidence": [
+        "reports/IJ06_INITIAL_AUDIT.md",
+        "evidence/IJ06/baseline_manifest.json"
+      ]
     },
     "evaluator_v2": {
       "status": "PASS",
-      "evidence": ["reports/IJ06_EVALUATOR_V2_REPORT.md", "evidence/IJ06/evaluator_v2/"]
+      "evidence": [
+        "reports/IJ06_EVALUATOR_V2_REPORT.md",
+        "evidence/IJ06/evaluator_v2/"
+      ]
     },
     "historical_rescoring": {
       "status": "PASS",
-      "evidence": ["reports/IJ06_BASELINE_RESCORING.md", "evidence/IJ06/rescoring/"]
+      "evidence": [
+        "reports/IJ06_BASELINE_RESCORING.md",
+        "evidence/IJ06/rescoring/"
+      ]
     },
     "gateway_software_regression": {
       "status": "PASS",
-      "evidence": ["reports/IJ06_SECURE_GATEWAY_REPORT.md", "evidence/IJ06/security/"]
+      "evidence": [
+        "reports/IJ06_SECURE_GATEWAY_REPORT.md",
+        "evidence/IJ06/security/"
+      ]
     },
-    "parser_root_cause": {"status": "PASS", "evidence": ["reports/IJ06_PARSER_ROOT_CAUSE_REPORT.md"]},
-    "p4b_parser_conformance": {"status": "PASS", "evidence": ["evidence/IJ06/parser/p4b-windows-dynamic-build.json"]},
-    "qwen3_reference_development": {"status": "PASS", "evidence": ["evidence/IJ06/performance/reference-qwen3-vulkan/summary.json"]},
-    "sdk_vulkan": {"status": "BLOCKED", "evidence": ["evidence/IJ06/antigravity/vulkan.json"]},
-    "sdk_rocm": {"status": "FAIL", "evidence": ["evidence/IJ06/antigravity/rocm.json"]},
-    "p4b_sdk_vulkan": {"status": "FAIL", "evidence": ["evidence/IJ06/antigravity/p4b-vulkan.json"]},
-    "p4b_sdk_rocm": {"status": "BLOCKED", "evidence": ["evidence/IJ06/antigravity/p4b-rocm.json"]},
-    "document_review_development": {"status": "PASS", "evidence": ["evidence/IJ06/performance/summary.json"]},
-    "independent_holdout": {"status": "NOT_RUN", "evidence": ["reports/IJ06_HOLDOUT_RESULTS.md"]},
-    "production_engine_selection": {"status": "NOT_RUN", "evidence": ["reports/IJ06_ENGINE_SELECTION.md"]},
-    "dxm2_contracts": {"status": "PASS", "evidence": ["portability/deepx-dxm2/"]},
+    "parser_root_cause": {
+      "status": "PASS",
+      "evidence": [
+        "reports/IJ06_PARSER_ROOT_CAUSE_REPORT.md"
+      ]
+    },
+    "p4b_parser_conformance": {
+      "status": "PASS",
+      "evidence": [
+        "evidence/IJ06/parser/p4b-windows-dynamic-build.json"
+      ]
+    },
+    "qwen3_reference_development": {
+      "status": "PASS",
+      "evidence": [
+        "evidence/IJ06/performance/reference-qwen3-vulkan/summary.json"
+      ]
+    },
+    "sdk_vulkan": {
+      "status": "BLOCKED",
+      "evidence": [
+        "evidence/IJ06/antigravity/vulkan.json"
+      ]
+    },
+    "sdk_rocm": {
+      "status": "FAIL",
+      "evidence": [
+        "evidence/IJ06/antigravity/rocm.json"
+      ]
+    },
+    "p4b_sdk_vulkan": {
+      "status": "FAIL",
+      "evidence": [
+        "evidence/IJ06/antigravity/p4b-vulkan.json"
+      ]
+    },
+    "p4b_sdk_rocm": {
+      "status": "BLOCKED",
+      "evidence": [
+        "evidence/IJ06/antigravity/p4b-rocm.json"
+      ]
+    },
+    "document_review_development": {
+      "status": "PASS",
+      "evidence": [
+        "evidence/IJ06/performance/summary.json"
+      ]
+    },
+    "independent_holdout": {
+      "status": "NOT_RUN",
+      "evidence": [
+        "reports/IJ06_HOLDOUT_RESULTS.md"
+      ]
+    },
+    "production_engine_selection": {
+      "status": "NOT_RUN",
+      "evidence": [
+        "reports/IJ06_ENGINE_SELECTION.md"
+      ]
+    },
+    "dxm2_contracts": {
+      "status": "PASS",
+      "evidence": [
+        "portability/deepx-dxm2/"
+      ]
+    },
     "gates": {
-      "G-A": "PASS", "G-B": "PASS", "G-C": "PASS", "G-D": "PASS", "G-E": "PASS",
-      "G-F": "PASS", "G-G": "FAIL", "G-H": "PASS", "G-I": "NOT_RUN", "G-J": "NOT_RUN",
-      "G-K": "NOT_RUN", "G-L": "NOT_RUN", "G-M": "NOT_RUN", "G-N": "PASS", "G-O": "PASS"
+      "G-A": "PASS",
+      "G-B": "PASS",
+      "G-C": "PASS",
+      "G-D": "PASS",
+      "G-E": "PASS",
+      "G-F": "PASS",
+      "G-G": "FAIL",
+      "G-H": "PASS",
+      "G-I": "NOT_RUN",
+      "G-J": "NOT_RUN",
+      "G-K": "NOT_RUN",
+      "G-L": "NOT_RUN",
+      "G-M": "NOT_RUN",
+      "G-N": "PASS",
+      "G-O": "PASS"
     },
     "verdicts": {
       "IJ06_NATIVE_PARSER_GO": "GRANTED",
@@ -318,7 +1041,12 @@
       "competitive_tc_v2_batch": {
         "software_status": "PASS",
         "full_inference_status": "NOT_RUN",
-        "candidates": ["B", "D", "F", "G"],
+        "candidates": [
+          "B",
+          "D",
+          "F",
+          "G"
+        ],
         "trials_per_candidate": 1150,
         "runbook": "benchmarks/competitive_slm/TC_V2_BATCH.md",
         "statistics_plan": "configs/ij07/tc_v2_competitive_plan.lock.json",
@@ -334,13 +1062,24 @@
       "competitive_multitool_and_planning": {
         "software_status": "PASS",
         "full_inference_status": "NOT_RUN",
-        "candidates": ["B", "D", "F", "G"],
+        "candidates": [
+          "B",
+          "D",
+          "F",
+          "G"
+        ],
         "runbook": "benchmarks/agentic_planning_v1/README.md"
       },
       "job_v1_model_arms": {
         "software_status": "PASS",
         "full_inference_status": "NOT_RUN",
-        "arms": ["A", "B", "C", "D", "E"],
+        "arms": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
         "first_pass_per_arm": 600,
         "runbook": "benchmarks/job_productivity_v1/holdout/MODEL_ARMS.md"
       },
@@ -360,11 +1099,23 @@
     },
     "sdk_ag06": {
       "status": "FAIL",
-      "vulkan": {"PASS": 1, "FAIL": 2},
-      "rocm": {"PASS": 1, "FAIL": 2},
+      "vulkan": {
+        "PASS": 1,
+        "FAIL": 2
+      },
+      "rocm": {
+        "PASS": 1,
+        "FAIL": 2
+      },
       "cpu_prompt_control": {
-        "frozen": {"PASS": 1, "FAIL": 2},
-        "result_field_instruction": {"PASS": 3, "FAIL": 0},
+        "frozen": {
+          "PASS": 1,
+          "FAIL": 2
+        },
+        "result_field_instruction": {
+          "PASS": 3,
+          "FAIL": 0
+        },
         "revised_gpu_profile": "NOT_RUN",
         "evidence": "evidence/IJ07/antigravity/ag06_prompt_cpu_control.json"
       },
@@ -414,12 +1165,27 @@
     },
     "planning_primary": {
       "progress": "done",
-      "archived_levels": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7"],
+      "archived_levels": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7"
+      ],
       "physical_execution_status": "PASS",
       "archived_trials": 1600,
       "planned": 1600,
-      "acting_first": {"PASS": 0, "FAIL": 800},
-      "plan_first": {"PASS": 0, "FAIL": 800},
+      "acting_first": {
+        "PASS": 0,
+        "FAIL": 800
+      },
+      "plan_first": {
+        "PASS": 0,
+        "FAIL": 800
+      },
       "evidence": "evidence/IJ07/planning/primary-vulkan-full/diagnostic.json"
     },
     "planning_repeat": {
@@ -428,8 +1194,14 @@
       "archived_trials": 960,
       "physical_execution_status": "PASS",
       "task_qualification": "FAIL",
-      "acting_first": {"PASS": 0, "FAIL": 480},
-      "plan_first": {"PASS": 0, "FAIL": 480},
+      "acting_first": {
+        "PASS": 0,
+        "FAIL": 480
+      },
+      "plan_first": {
+        "PASS": 0,
+        "FAIL": 480
+      },
       "profile": "original Vulkan profile",
       "evidence": "evidence/IJ07/planning/repeat-vulkan-full/diagnostic.json"
     },
@@ -460,16 +1232,35 @@
     "job_v1_model_diagnostics": {
       "physical_execution_status": "PASS",
       "model_cases": 15,
-      "first_passes": {"A": 0, "B": 0, "C": 0, "D": 0, "E": 1},
+      "first_passes": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 1
+      },
       "full_panel_status": "NOT_RUN",
       "evidence": "evidence/IJ07/job_ablation/model_diagnostic/coverage.json"
     },
     "gates": {
-      "G0": "PASS", "G1": "FAIL", "G2": "BLOCKED", "G3": "PASS",
-      "G4": "PASS", "G5": "PASS", "G6": "PASS", "G7": "BLOCKED",
-      "G8": "BLOCKED", "G9": "BLOCKED", "G10": "NOT_RUN", "G11": "NOT_RUN",
-      "G12": "NOT_RUN", "G13": "BLOCKED", "G14": "BLOCKED", "G15": "PASS",
-      "G16": "BLOCKED", "G17": "NOT_RUN"
+      "G0": "PASS",
+      "G1": "FAIL",
+      "G2": "BLOCKED",
+      "G3": "PASS",
+      "G4": "PASS",
+      "G5": "PASS",
+      "G6": "PASS",
+      "G7": "BLOCKED",
+      "G8": "BLOCKED",
+      "G9": "BLOCKED",
+      "G10": "NOT_RUN",
+      "G11": "NOT_RUN",
+      "G12": "NOT_RUN",
+      "G13": "BLOCKED",
+      "G14": "BLOCKED",
+      "G15": "PASS",
+      "G16": "BLOCKED",
+      "G17": "NOT_RUN"
     },
     "qualification_verdicts": {
       "IJ07_RESEARCH_COMPLETION_VERDICT": "BLOCKED",
@@ -495,5 +1286,38 @@
     "B-010",
     "B-011",
     "B-012"
-  ]
+  ],
+  "ijslm_runtime_closure": {
+    "mission": "IJ-SLM-1.2",
+    "draft_pr": 9,
+    "state": "MISSION_STATE_IJSLM_RUNTIME_CLOSURE.json",
+    "report": "reports/IJSLM_RUNTIME_CLOSURE_FINAL_REPORT.md",
+    "evidence": "evidence/IJSLM/RUNTIME_CLOSURE/manifest.json",
+    "gates": {
+      "IJSLM_RUNTIME_CLOSURE_BASELINE_FROZEN": "PASS",
+      "IJSLM_ADAPTER_ROUTING_PHYSICAL_GO": "PASS",
+      "IJSLM_SHORTCONV_CAUSAL_ROOT_CAUSE_ESTABLISHED": "PASS",
+      "IJSLM_RUNTIME_REPAIR_REGRESSION_GO": "FAIL",
+      "IJSLM_ADAPTER_RUNTIME_PROFILE_CHARACTERIZED": "PASS",
+      "IJSLM_RUNTIME_SOAK_CHARACTERIZED": "BLOCKED",
+      "IJSLM_FACTORY_RUNTIME_HANDOFF_READY": "PASS"
+    },
+    "core_trial_attribution": 0,
+    "model_selection": "NO_QUALIFIED_CONFIGURATION"
+  },
+  "ijslm_13": {
+    "state": "MISSION_STATE_IJSLM_13.json",
+    "ledger": "TASK_LEDGER_IJSLM_13.md",
+    "atlas": "PASS",
+    "full_numerical_regression": "PASS",
+    "independent_selection": "NO_QUALIFIED_CONFIGURATION",
+    "operator_masked_kv_causality": "PASS",
+    "factory_runtime_candidate": "BLOCKED",
+    "cooperative_matrix_path_dependency": "PASS",
+    "off_first_observed_operator": "layer 2 attn_out CONT",
+    "archived_off_failed_repeat_arrays_recovered": 96,
+    "masked_v_isolated": "PASS",
+    "full_numerical_regression_scope": "R1-strict-off-scalar",
+    "historical_ordinary_off_regression": "FAIL"
+  }
 }

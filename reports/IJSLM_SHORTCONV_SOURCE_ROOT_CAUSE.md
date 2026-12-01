@@ -1,0 +1,24 @@
+# IJ-SLM-1.2 ShortConv source causal analysis
+
+The measured repeated-request ShortConv drift depends on the Vulkan Flash Attention execution path in the pinned LFM3 runtime. The first divergence captured by the expanded observer was layer 2's `FLASH_ATTN_EXT` output in both prompt modes. The immediately preceding observed Q, K, V and normalization outputs matched. The ShortConv-only observer first saw the downstream difference in the input projection at layer 7 for the short prompt and layer 11 for the warm prefix.
+
+| Same-runtime intervention | Short identical layers | Warm identical layers | First observed differing operation |
+|---|---:|---:|---|
+| Flash Attention auto | 2/13 | 2/13 | Layer 2 `FLASH_ATTN_EXT` |
+| Flash Attention off | 13/13 | 13/13 | Later `CONT` outputs |
+| Flash Attention auto restored | 2/13 | 2/13 | Same layer 2 operation and hashes |
+| Uninstrumented R0 with Flash Attention off | 13/13 | 13/13 | Operation observer disabled |
+| CPU R0 with zero offload | 13/13 | NOT_RUN | Operation observer disabled |
+
+With automatic attention, the first stage mismatches were F32 shapes [128, 16, 13, 1] and [128, 16, 333, 1]. At restoration both mismatch hashes recurred exactly. Ranked top-32 log probabilities at tolerance 1e-5 failed both automatic witnesses and passed both off witnesses. All four sampled token IDs repeated throughout. Off-mode graph traces still had later bitwise differences, while the serialized recurrent rows and tested native distribution passed. The off-mode intervention also restored all 13 saved rows after explicit slot erase, unrelated input and request-cache changes on the tested Original arm. [Auto](../evidence/IJSLM/RUNTIME_CLOSURE/attention-trace-auto.json) · [Off](../evidence/IJSLM/RUNTIME_CLOSURE/attention-trace-off.json) · [Restoration](../evidence/IJSLM/RUNTIME_CLOSURE/attention-trace-restore.json) · [CPU](../evidence/IJSLM/RUNTIME_CLOSURE/r0-cpu-shortconv-retest.json)
+
+The previous archive contained 208 saves with invariant consecutive-save controls. The new independent fresh short and warm processes reproduced the corresponding first-request rows. In the same process, explicit slot erase, cache RAM off, checkpoint disable and per-request cache disable left residual drift under auto. Independently disabling llama graph reuse, Vulkan fusion, graph optimization and asynchronous execution also left 11 of 13 rows differing. Fusion and graph optimization changed some magnitudes. The evidence supports request-history-dependent drift within the selected attention path on this host. [State archive](../evidence/IJSLM/lfm3-ha-1.1/shortconv-state-panel.json) · [Fresh/reuse/reset](../evidence/IJSLM/RUNTIME_CLOSURE/r0-shortconv-reference.json)
+
+## Runtime lifecycle
+
+- The process builds a hybrid LFM3 graph with attention and recurrent layers. The server holds prompt state by slot. Prefix reuse, RAM prompt caching and checkpoint restore are distinct runtime paths. Erase removes sequence membership and invalidates the slot's prompt history.
+- The recurrent memory owns the F32 state rows. Allocation clears backing buffers and `find_slot` chooses an unreferenced source row for zero initialization. `build_rs` zeroes that row and gathers the active sequences. `build_lfm_shortconv` projects the incoming hidden state through the LoRA-aware input matrix, prepends the gathered state, stores the new tail in the recurrent row, runs `SSM_CONV` and projects its output. This creates a path for an upstream attention difference to propagate into later state snapshots.
+- `llm_graph_context::build_attn` selects `ggml_flash_attn_ext` in the enabled branch and separate attention graph operations in the disabled branch. The scheduler dispatches the fused operation on Vulkan for the measured configuration. With the same weights, runner, backend and sequence, the single attention-policy intervention removes the measured recurrent-state failure and restoration returns it.
+- The synchronous observer can affect scheduling and covers selected tensors. Matching uninstrumented state deltas support its localization. The active post-RoPE Q/K data, KV-cache padding, mask inputs, shader variant and driver arithmetic remain possible contributors to the first mismatching attention output. Those causes are **INCONCLUSIVE** below the operation boundary. A shader source repair requires input-level equality, backend dispatch details and an isolated failing kernel control.
+
+[Recurrent memory](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/src/llama-memory-recurrent.cpp#L515) · [LFM ShortConv graph](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/src/models/lfm-base.cpp#L8) · [Attention branch](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/src/llama-graph.cpp#L3099)

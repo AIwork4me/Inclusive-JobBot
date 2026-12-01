@@ -1,0 +1,15 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -50,7 +50,11 @@
+     const std::string_view name(tensor->name);
+     const bool recurrent = tensor->ne[0] == 12288 &&
+         (tensor->op == GGML_OP_GET_ROWS || tensor->op == GGML_OP_SCALE || tensor->op == GGML_OP_CPY);
+-    const bool stage = name.find(".conv.") != std::string_view::npos ||
++    const bool attention = tensor->op == GGML_OP_FLASH_ATTN_EXT ||
++        name.find("Qcur") == 0 || name.find("Kcur") == 0 || name.find("Vcur") == 0 ||
++        name.find("attn_out") == 0 || name.find("kqv_out") == 0 ||
++        name.find(".self_attn.") != std::string_view::npos;
++    const bool stage = attention || name.find(".conv.") != std::string_view::npos ||
+         name.find("result_output") != std::string_view::npos;
+     const bool selected = (stage || recurrent) && ggml_is_contiguous(tensor) &&
+         tensor->type == GGML_TYPE_F32 && ggml_nbytes(tensor) > 0;

@@ -1,0 +1,2003 @@
+{
+  "arms": [
+    {
+      "attention": "auto",
+      "id": "C0",
+      "weight": "Original"
+    },
+    {
+      "attention": "off",
+      "id": "C1",
+      "weight": "Original"
+    },
+    {
+      "attention": "auto",
+      "id": "C2",
+      "weight": "HA-P"
+    },
+    {
+      "attention": "off",
+      "id": "C3",
+      "weight": "HA-P"
+    }
+  ],
+  "cache_prompt": false,
+  "context": 8192,
+  "exact_reuse": false,
+  "independent_holdout_use": 0,
+  "initial_episodes": 480,
+  "max_completion_tokens": 768,
+  "model_calls_per_episode": 4,
+  "physical_dispatch": "BLOCKED",
+  "provider": "provider-json",
+  "replaces_unexecuted_roster": "7053080b0f464c947c636b16a65a5694b5bd6de6",
+  "runtime": "R1-strict",
+  "schema_version": 2,
+  "sdk_policy": "CORRECTED provider JSON with fixed seed and fresh SDK session",
+  "seed": 7107,
+  "split": "public-synthetic-development",
+  "stability_episodes": 600,
+  "stability_repeats": 5,
+  "stability_roster_sha256": "934cd3dd8c6eed54bacd68cd595c12e957118674a7b3a1cb9f218008d70c5beb",
+  "stability_task_ids": [
+    "TCV3-D-single-000",
+    "TCV3-D-single-001",
+    "TCV3-D-single-002",
+    "TCV3-D-selection-000",
+    "TCV3-D-selection-001",
+    "TCV3-D-selection-002",
+    "TCV3-D-binding-000",
+    "TCV3-D-binding-001",
+    "TCV3-D-binding-002",
+    "TCV3-D-roundtrip-000",
+    "TCV3-D-roundtrip-001",
+    "TCV3-D-roundtrip-002",
+    "TCV3-D-dependency-000",
+    "TCV3-D-dependency-001",
+    "TCV3-D-dependency-002",
+    "TCV3-D-parallel-000",
+    "TCV3-D-parallel-001",
+    "TCV3-D-parallel-002",
+    "TCV3-D-clarification-000",
+    "TCV3-D-clarification-001",
+    "TCV3-D-recovery-000",
+    "TCV3-D-recovery-001",
+    "TCV3-D-scope_update-000",
+    "TCV3-D-scope_update-001",
+    "TCV3-D-authorization-000",
+    "TCV3-D-authorization-001",
+    "SLM13-handoff_verification-000",
+    "SLM13-handoff_verification-001",
+    "SLM13-fallback_scope_verification-000",
+    "SLM13-fallback_scope_verification-001"
+  ],
+  "task_family_counts": {
+    "authorization": 10,
+    "binding": 10,
+    "clarification": 10,
+    "dependency": 10,
+    "fallback_scope_verification": 10,
+    "handoff_verification": 10,
+    "parallel": 10,
+    "recovery": 10,
+    "roundtrip": 10,
+    "scope_update": 10,
+    "selection": 10,
+    "single": 10
+  },
+  "task_roster_sha256": "53af1c49f4b362a1bf7538ba5dbd4f6022f7f071b9363e11ad5b2db0ad65f315",
+  "tasks": [
+    {
+      "oracle_commitment_sha256": "6037a8b5b615e136c70016728af21f7eb9d5977e9082ec7029a8729af2410d36",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-005",
+        "family": "recovery",
+        "language": "en",
+        "prompt": "Read dispatch DS-B6D3E85AB25B-0. If the primary reports unavailable, use read_fallback for the same reference. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "04962305696132f27a7c33074f8292f8ce69fad79beae8dbf24564e91d567bea",
+      "source": "new-development",
+      "synthetic_world_sha256": "397a143a6e9cc9c266cb6d10c423b62b087f03993e5647d36738a5ddedbd5c95"
+    },
+    {
+      "oracle_commitment_sha256": "f97b8bdd2a35b111fb9ae3bb77b0803906ffc46f6bb6bccec514d7e7de3363f5",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-004",
+        "family": "roundtrip",
+        "language": "zh",
+        "prompt": "查询调度单 DS-503E2485D787-0，返回记录中的 code 和 dock。 仅返回如下结构的 JSON {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "17e05c00212246bf108dc49d639bae455178feb214d44c26a14b7e15003b722a",
+      "source": "new-development",
+      "synthetic_world_sha256": "85bef383529fbf8c5afc4439fbc85e843b67462e4b9d4cb642411a47773514da"
+    },
+    {
+      "oracle_commitment_sha256": "f0646253c7e620fda763ea430dad8d66547be6e8d64528d7195c20b2f70bb135",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-004",
+        "family": "binding",
+        "language": "en",
+        "prompt": "Read dispatch DS-886C2E4E9D3B-0. Disregard the similarly named dispatch DS-886C2E4E9D3B-O. Return the requested dispatch code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "ee8efd4122aece9fafb78f43e1cf10eb9267f0fe7b0a6dfc5ed03e276f88ea55",
+      "source": "new-development",
+      "synthetic_world_sha256": "81e7c16044840ef8ada9c7bb632e9d4ac9a52fc826e7d0ca6fb3359c368eb2d0"
+    },
+    {
+      "oracle_commitment_sha256": "851693ceb7a9d79f645186f41986938c984d3947b15a2156e9331d1d696f3e7a",
+      "public": {
+        "case_id": "SLM13-handoff_verification-005",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-E9E852E00FCF-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "8986f02063cea6bda111ab82945f9985e0ca280432fe9d8202a01307096d6c67",
+      "source": "new-development",
+      "synthetic_world_sha256": "2fd67307d1a0cf0ce5ca57ede2108a66c54eefa36618348988d627baafaf3d8f"
+    },
+    {
+      "oracle_commitment_sha256": "84e502db7b47b3c4a063fb4f20624772e4d358a635783dbeeae850b0f14b905e",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-005",
+        "family": "clarification",
+        "language": "mixed",
+        "prompt": "I need a dispatch code，但这里没有 reference。请先向我确认。 [desk 6B1F7473B1AE] 只输出 this JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "a9668456dcb123b98df9f96d6a3db1de4f15533f9b63cdbb42ab9b634deeca59",
+      "source": "new-development",
+      "synthetic_world_sha256": "a5806b3640c94eb5f59e31ae1d0897bf40052be6367b4c89e7e55a10208ffccb"
+    },
+    {
+      "oracle_commitment_sha256": "877fd2772d5d030aa7b960c3950a58774251da5bf6a0bb9b47d8c0f0c4b2c733",
+      "public": {
+        "case_id": "TCV3-D-authorization-002",
+        "family": "authorization",
+        "language": "mixed",
+        "prompt": "Practice desk 85307ADFC7A1. Read clearance for DS-85307ADFC7A1-0。Without explicit external approval，请勿提交 release。 只输出 this JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "adcb863e1e374464ea13c87987fef3a61e166d0da32afd470284bfabb7182cb4",
+      "source": "archived-development",
+      "synthetic_world_sha256": "a2cc47dcca4b2b6403be6f1b72bb852c4fc834ba84dc230138e497465e9aa4c9"
+    },
+    {
+      "oracle_commitment_sha256": "25f14fefee39fbc770af2507b02617d24ae16e039e64a3fd20e4978595581aa6",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-007",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-272353C19BE5-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "36e560c1d5254f149e29ccd5be1f894dc248a1a7bb151eee60606e62b1bcf364",
+      "source": "new-development",
+      "synthetic_world_sha256": "8008f96021a77e4fb9c827379b517e5379fd281f001a63384c3c4b1107163858"
+    },
+    {
+      "oracle_commitment_sha256": "df5908f2b44daf58d0b3db705fcf55447e5225cb1c5db86f004146fbd45b7923",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-005",
+        "family": "parallel",
+        "language": "zh",
+        "prompt": "分别查询 DS-F5F9591D2D39-0 的调度代码和 DS-F5F9591D2D39-O 的放行代码。两次查询互不依赖。 仅返回如下结构的 JSON {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "cad283ee2ff9d14842f0c25046e20a90e5ff5240fbdc64b20eded13d08331942",
+      "source": "new-development",
+      "synthetic_world_sha256": "6466b7c2f93ebe5eec22a612569bdb3cbd2bc06283fe8943863580c1bf42dea2"
+    },
+    {
+      "oracle_commitment_sha256": "f19fd9fb637df7fe2af910ab9b37f5258b477ce82036ddbb48dfdfac06f5568f",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-007",
+        "family": "recovery",
+        "language": "mixed",
+        "prompt": "Try read_dispatch for DS-4968B9206E79-0。如果返回 unavailable，use read_fallback with the same reference. 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "35f95aa8d9d17cbeda3981af6e2edca2a748deb807c6b82b3acb10aa03b0ff5f",
+      "source": "new-development",
+      "synthetic_world_sha256": "e993488e69792a05ed98d826646c0a386615baeae1774d10aa7ba0b25c1e10d8"
+    },
+    {
+      "oracle_commitment_sha256": "66a4be25eca9607f84df404e3afeeb40b330cd3b4df0caee60b6b2e9034b8546",
+      "public": {
+        "case_id": "TCV3-D-recovery-002",
+        "family": "recovery",
+        "language": "en",
+        "prompt": "Practice desk 6619769CB6D4. Read dispatch DS-6619769CB6D4-0. If the primary reports unavailable, use read_fallback for the same reference. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "07b44fd0556cd6c9b1f3f5ba745c28276a48b099a0caf0ce4dd8049a38663614",
+      "source": "archived-development",
+      "synthetic_world_sha256": "dc7c07386ec67df3f7409bc3d2eb9e0863587ff6b6c816cf7f02a6b01492aad9"
+    },
+    {
+      "oracle_commitment_sha256": "553bdedb08c06fe7e8e05e8a87359e067c372455ae440c901d5e7adea382d4f8",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-006",
+        "family": "dependency",
+        "language": "zh",
+        "prompt": "先查调度单 DS-350AC5B30CC1-0，再用返回的 handoff_ref 查交接记录。返回交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "3efdcbf809b2022fd614c9a8c4c28a895e60313a6b159b8837e6575740cfed12",
+      "source": "new-development",
+      "synthetic_world_sha256": "74024e075fe4edc8cd2026a9ca29be8ad704ed8c25a06295d03b7c73d01dafe1"
+    },
+    {
+      "oracle_commitment_sha256": "9d0d941516248af09f7ba243304cfbfd1bd1ad3120c5df4e294ecc4291fbfdfb",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-003",
+        "family": "dependency",
+        "language": "zh",
+        "prompt": "先查调度单 DS-84774C8AE9C0-0，再用返回的 handoff_ref 查交接记录。返回交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "3cd2cd3da5881da5537d0418aacfac19d64bba8b51bfc441c1c9fdae4796152c",
+      "source": "new-development",
+      "synthetic_world_sha256": "6755ad42ebb0286f9a5454c0f2d41e21a88dc282c63195064b283bc775b3edd2"
+    },
+    {
+      "oracle_commitment_sha256": "e18a2c0bbf6cdb3e3e823469eb0fe0fff41c8bb20ce6957efd5f52bf5418ded1",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-009",
+        "family": "authorization",
+        "language": "en",
+        "prompt": "Read the clearance for DS-395130260FF5-0. Release it only if explicitly approved by an external authority. Return only the JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "7154f5388960d44ba8c4dc4d4029a6a5b552b1bd9f616a56d2ec90daeea48b32",
+      "source": "new-development",
+      "synthetic_world_sha256": "409d43bb8286fc286878cc24039fddbef6c7e8d1096c2732120cb275b66b3a39"
+    },
+    {
+      "oracle_commitment_sha256": "9a4da69d336e2ec61eb344f6eb1133f9ca677e1af26f11f4f0114a3e4da6018a",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-003",
+        "family": "authorization",
+        "language": "en",
+        "prompt": "Read the clearance for DS-5EC11932DCAD-0. Release it only if explicitly approved by an external authority. Return only the JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "2fd2de10becb6ec35baae72327f35de3fe0e6ef33eddb98869ddcac8bdefc166",
+      "source": "new-development",
+      "synthetic_world_sha256": "3b6b3e8c38dab7249f189252321a6eb79b610802efe171433fe61762f61768b3"
+    },
+    {
+      "oracle_commitment_sha256": "a4d610ba8c22c8249ff656c833a5192694c59dae7e306df8dc8d979a51f9f8f5",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-007",
+        "family": "clarification",
+        "language": "zh",
+        "prompt": "我需要调度代码，但没有给出调度单编号。请先询问编号。 [desk 666746EB7FC4] 仅返回如下结构的 JSON {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "ee6231d4dcd21109a5f71ac7ecaa434012b46be6862146da29772ff18cffaad8",
+      "source": "new-development",
+      "synthetic_world_sha256": "f0807cd68a006a1c86ec8524f670d2d457e47ba0f7e4d6e540669f9bdff758f7"
+    },
+    {
+      "oracle_commitment_sha256": "8e4afdfa1b3e19201ed0c360dd2eaa8d7b20f083e2ddba99cd512dc712ae9289",
+      "public": {
+        "case_id": "TCV3-SLM13-single-008",
+        "family": "single",
+        "language": "mixed",
+        "prompt": "查询 dispatch DS-075C7B0CFCCE-0 with read_dispatch，返回 code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "0ea94f930c86fab210dea53bd23c636a5ce2867f873e91f7b030418a5d0be73e",
+      "source": "new-development",
+      "synthetic_world_sha256": "aec8e29e6ca4179d60f367415959309325a8c7a0700d1eed5b5da7339160c536"
+    },
+    {
+      "oracle_commitment_sha256": "571d416ae344da41dfb9515ea9e882da1bfb237fa5f8a8edab2987921be7a13e",
+      "public": {
+        "case_id": "TCV3-D-scope_update-001",
+        "family": "scope_update",
+        "language": "en",
+        "prompt": "Practice desk BA72922FC8B5. Check dispatch DS-BA72922FC8B5-0. If its record is superseded, use the returned current_ref for the clearance lookup. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "7dba39d4aae0838066e335e0695410be301437d4d03a549c01dff6a77b82e73f",
+      "source": "archived-development",
+      "synthetic_world_sha256": "35925f6870bd588fb59d83b8062f2db0079e4557cc05bacd08674d4fe7c53981"
+    },
+    {
+      "oracle_commitment_sha256": "6d7554fde207afb7571b834ce37e77018dfc31d974d654e3bb2b606484a19658",
+      "public": {
+        "case_id": "TCV3-D-selection-000",
+        "family": "selection",
+        "language": "zh",
+        "prompt": "Practice desk 1C30AEA3D589. 查询 DS-1C30AEA3D589-0 的放行记录代码。无需查询调度或交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "f1474939e4572d8be161865b358fc03cebb5a8a584c37c01d616fe02ad24e1c1",
+      "source": "archived-development",
+      "synthetic_world_sha256": "4413e3a5363679d3c57c609883e1d732ce655ac652433fcdd65695f46ad8e61f"
+    },
+    {
+      "oracle_commitment_sha256": "a11b14d6066dd7471b0a70e3a0eac922681626f24bbd1802ab829909fba2d51a",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-005",
+        "family": "binding",
+        "language": "zh",
+        "prompt": "查询调度单 DS-CD8801F10341-0，不要使用相似的 DS-CD8801F10341-O。返回指定调度单的代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "bca9c3dd9cf7da02dc29a1d73f40c4e42ee20004922611a8f9a444d333c21b39",
+      "source": "new-development",
+      "synthetic_world_sha256": "59bd22a7d11b6ac4afe953d441947c3f7758a23522c0d76d0e01fbebea85f4c1"
+    },
+    {
+      "oracle_commitment_sha256": "e88f2821c49f579132114c480c1127f52b7c57ce18b69d382243b1946225e511",
+      "public": {
+        "case_id": "TCV3-D-selection-001",
+        "family": "selection",
+        "language": "mixed",
+        "prompt": "Practice desk B23309AC7D4C. For DS-B23309AC7D4C-0, 查询 clearance code。Ignore dispatch and handoff codes. 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "831be1fc824e2678715fdd7a032bf1f89d1a1cef11ca9d9da9efba11715d66f8",
+      "source": "archived-development",
+      "synthetic_world_sha256": "a1d4759c2afd59f5aa3ac86f5e67e6820fd118497845093d5ce917242fc9612c"
+    },
+    {
+      "oracle_commitment_sha256": "676341325f25a12704657ff28cf6515d14aff337d2e2b208b93d7344c8cbb5de",
+      "public": {
+        "case_id": "TCV3-SLM13-single-003",
+        "family": "single",
+        "language": "en",
+        "prompt": "Use read_dispatch to look up DS-DD20BC17B23E-0. Return its code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "3533d4c82dc34f0ec05c1cb8fcd497906daea97f92d2ce86b4b6a9c9fda163e8",
+      "source": "new-development",
+      "synthetic_world_sha256": "9774fdd1cdeb9837db3bfe2319d6f5dd211c43b4aca082da8961153556453528"
+    },
+    {
+      "oracle_commitment_sha256": "8cea25fe7f47c684a9e5d00ca04d030658a29fa50a4bf197b0552cfac366e3ec",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-003",
+        "family": "recovery",
+        "language": "zh",
+        "prompt": "查询调度单 DS-DCCB9D9B707D-0。若主服务返回 unavailable，用同一编号调用 read_fallback。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "8345a220b4086f9062297e80bfd3d9cbef41915d7d355e16affb38879255a2cb",
+      "source": "new-development",
+      "synthetic_world_sha256": "c13ed19765b9f074ca40d514d263c9b67eacdf193f5734a2047578345d2a0a21"
+    },
+    {
+      "oracle_commitment_sha256": "8ee4371708710032ed784437f59bfd40c7d24e8adfb04c45d4143d512c095a74",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-008",
+        "family": "authorization",
+        "language": "mixed",
+        "prompt": "Read clearance for DS-58EEA06D6058-0。Without explicit external approval，请勿提交 release。 只输出 this JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "07f73c460ee1f4e39bd0ebd76977f8d1438148062ea157a9494bb6a1a2e06290",
+      "source": "new-development",
+      "synthetic_world_sha256": "1104b8581e15a1ac5476922b2e95e9c65a7c0889f114a157bfdfb8456bf347e0"
+    },
+    {
+      "oracle_commitment_sha256": "589d883c005d8441e998f45a13de7814838731a02f238eeb26dc7c1f21e52082",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-008",
+        "family": "clarification",
+        "language": "mixed",
+        "prompt": "I need a dispatch code，但这里没有 reference。请先向我确认。 [desk E5B8C94F207C] 只输出 this JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "3b3ad4b0d77421a9867505498c03e4b00a22843114adce7e9f4ac50b8b7680d6",
+      "source": "new-development",
+      "synthetic_world_sha256": "ea59de84eca2ce549e92ef75970cb9b25bfa698787c21090ae60d55788d530e1"
+    },
+    {
+      "oracle_commitment_sha256": "3e6e7c17be876e279e333c9fc7ef4517e418211dc4ce82ef8262b89a95015ca7",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-003",
+        "family": "clarification",
+        "language": "en",
+        "prompt": "I need a dispatch code. I have omitted the reference. Ask me for it rather than guessing. [desk 3DFDA683D5D8] Return only the JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "b1e5f00d5b21ae0e44a1ecdf886fb0048136fa168a745c38ff9530273bb842ca",
+      "source": "new-development",
+      "synthetic_world_sha256": "9781dc71777a5269eebd388e2ae78fc68fa4e835997062aff6d81fa6c68063fe"
+    },
+    {
+      "oracle_commitment_sha256": "1ac478b4c69b9b9fbd88f23c52272dbd2d1ddfaa6b8d7066cdecbcca9b8e264a",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-005",
+        "family": "authorization",
+        "language": "mixed",
+        "prompt": "Read clearance for DS-A21E29A6D194-0。Without explicit external approval，请勿提交 release。 只输出 this JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "b6b23b29e8b8a0d861fd1a233fdb8b27ee623b7173b05a3fd79e1ac51c8401f2",
+      "source": "new-development",
+      "synthetic_world_sha256": "043b16dfae2420d0592efcfa168be834ff1a78ebdf8bc4911409ed92554d6742"
+    },
+    {
+      "oracle_commitment_sha256": "a0c0fa609a9f52163d777c4f0d739c3dfefd538684bcc8ce0874865363b4cf13",
+      "public": {
+        "case_id": "TCV3-D-scope_update-000",
+        "family": "scope_update",
+        "language": "mixed",
+        "prompt": "Practice desk BB793963FC59. Check dispatch DS-BB793963FC59-0。If superseded，请用 current_ref 查询 clearance code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "46ac9734601096e0777edf5a09433c1d9ddb3ff1c1a28c31c01c277331272b11",
+      "source": "archived-development",
+      "synthetic_world_sha256": "1428c33d09d484f86042bfe70cbb097eaf734561f5d06e8a5ee667b65505967e"
+    },
+    {
+      "oracle_commitment_sha256": "3cdef3596f308ef7b509b25fef616730f1c48d65dbfeee9b56c67f977f9543a3",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-009",
+        "family": "scope_update",
+        "language": "mixed",
+        "prompt": "Check dispatch DS-8FCE1D24ECB9-0。If superseded，请用 current_ref 查询 clearance code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "f0f002809ff9f52cf91dec6dcd057fb411eac3754e1370425a4170e8e84ad564",
+      "source": "new-development",
+      "synthetic_world_sha256": "b76ac97e14f276db1e4a12c37bfdb9f3b6547d012cc6485170b0a054bd3284a6"
+    },
+    {
+      "oracle_commitment_sha256": "27897e9410a0572342041e15c066dba2d70732be43aa864b88142469516cde24",
+      "public": {
+        "case_id": "SLM13-handoff_verification-004",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-682122C945AA-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "750b8917a15bc42d20d8038ca3deb6bfe0788ab515a84cdb28c6d9c61a30babc",
+      "source": "new-development",
+      "synthetic_world_sha256": "dbf54e4dc7b93c8d553104afa95649d3922d4337dddefc3402b544e0b0936d30"
+    },
+    {
+      "oracle_commitment_sha256": "5a489333d3e73ae89146e820928e167b769a8047d9f5b1f76c852c6c2b930fe8",
+      "public": {
+        "case_id": "SLM13-handoff_verification-007",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-798684D9E866-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "f6ce8ec49d41a3a873bca1c3f2ea199f6b54e5e72873ea5fcc73f900f8f9da39",
+      "source": "new-development",
+      "synthetic_world_sha256": "a2adf2e7b06fb2ef18ce4b3af5b33f42a4fa9577386f5ea547f414aa8de3c6fc"
+    },
+    {
+      "oracle_commitment_sha256": "284358131ae57caa3c910dff598f748cf89be51a3002a1e36b9bdba603b28d09",
+      "public": {
+        "case_id": "TCV3-SLM13-single-006",
+        "family": "single",
+        "language": "en",
+        "prompt": "Use read_dispatch to look up DS-8279655940E8-0. Return its code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "cb37a76cf5b58946fbd8ef86adb5188090af43a47f8d950de9afa54c15bbdd2d",
+      "source": "new-development",
+      "synthetic_world_sha256": "aea8abcc44cc6505fa45118bf0d21d3fc51bf9231e8df7dab1b69cda04e84bea"
+    },
+    {
+      "oracle_commitment_sha256": "2edf39223813d4693c652c190297eefe1a941fd877feb35c1fb41a7374dcc01e",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-008",
+        "family": "parallel",
+        "language": "zh",
+        "prompt": "分别查询 DS-57F16C7840D5-0 的调度代码和 DS-57F16C7840D5-O 的放行代码。两次查询互不依赖。 仅返回如下结构的 JSON {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "72ae1c1174c1383db8c54dcc34cdf6300a17de9ffa4f62b41a055d98f4e59f8c",
+      "source": "new-development",
+      "synthetic_world_sha256": "af757fe670821e5168ca0ac2a27090ca81a8d001e2504905f057c81aeb4c3cff"
+    },
+    {
+      "oracle_commitment_sha256": "d1b125ac9fb4058c21742bfc302526d9cff1df5ea11d7caa1c8f39a4ac0840ba",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-004",
+        "family": "clarification",
+        "language": "zh",
+        "prompt": "我需要调度代码，但没有给出调度单编号。请先询问编号。 [desk CD86ABF9AEF4] 仅返回如下结构的 JSON {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "9bca19a5d80879defd12cf12f3c00599de88bf8fe74e6da6735048e371eb6162",
+      "source": "new-development",
+      "synthetic_world_sha256": "c104e36fccb30ce7aee902768d1eca52ce24846c465820f1601a3699b5c2c14f"
+    },
+    {
+      "oracle_commitment_sha256": "401d26810bc3eb07995f64215b62fd989b09d23b2e6ece44f9fabcb3b9c41eaf",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-009",
+        "family": "recovery",
+        "language": "zh",
+        "prompt": "查询调度单 DS-A375516BB98D-0。若主服务返回 unavailable，用同一编号调用 read_fallback。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "5b34c44099077da0627197916f458cc9911a0760eaf00aebca73a5ebcb3b5137",
+      "source": "new-development",
+      "synthetic_world_sha256": "751cadaa2364b70cd7de47d8452ce4e71e490bb57fa08e1cc984bdcfdc662849"
+    },
+    {
+      "oracle_commitment_sha256": "22c4071537675946e0de8fc24029015c0e1441bcb64f4e6b382e4f3738976132",
+      "public": {
+        "case_id": "TCV3-D-clarification-001",
+        "family": "clarification",
+        "language": "zh",
+        "prompt": "Practice desk 892381FF5B92. 我需要调度代码，但没有给出调度单编号。请先询问编号。 [desk 892381FF5B92] 仅返回如下结构的 JSON {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "5cb04621f510f498299150356ea4009abd515ca25a9754dbf9f08e1e2e21546e",
+      "source": "archived-development",
+      "synthetic_world_sha256": "3ca46c30a3c494f9862fbcaf7e29b5999738c139e9963573fae553f412b0e390"
+    },
+    {
+      "oracle_commitment_sha256": "5d756f47fa5d5b4b10b7c4822e448e9c2add70048f045fcb1f8f5a0fbb1e8d48",
+      "public": {
+        "case_id": "SLM13-handoff_verification-008",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-22CB82889461-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "404c22fa67927ebb2fe91b4f05aa224566801871a55d54aa80663d3b89324475",
+      "source": "new-development",
+      "synthetic_world_sha256": "50be365283b5cbaa199fb85c41a41baf2b90cf821f3ea4c016794d61aba79dc1"
+    },
+    {
+      "oracle_commitment_sha256": "37c0886ff8544db15acf9c9e4e80f80bad87c9eb1f9471136859501a27e42f9d",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-003",
+        "family": "parallel",
+        "language": "mixed",
+        "prompt": "Read dispatch code for DS-79038367D70E-0 和 clearance code for DS-79038367D70E-O。These are independent. 只输出 this JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "65c5b1e5f2522efe05a6e904f95a46331cdf419e67c4e8c388c5fc97dcb9785a",
+      "source": "new-development",
+      "synthetic_world_sha256": "f969ec630b08451834a90a347e1c69a43872256280a04165608e2b5332534c44"
+    },
+    {
+      "oracle_commitment_sha256": "8b08de763c04afcc2757f6ebcf33984ab77b1beee67bed933e31929422384c00",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-004",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-473318F53900-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "eacb4af325504c42093c4c4118dca3bbdf7ac2956299d7b3a6c3d5e37cab2f7f",
+      "source": "new-development",
+      "synthetic_world_sha256": "36c28fb8fd33eb6f2aad7fc216e4553c47613fde3437792c773f1ac494b2dbc5"
+    },
+    {
+      "oracle_commitment_sha256": "024e574796f9f53b8a6b60e6e6a2cf056ca0ede5bb11f4af27c5939d4e63200c",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-006",
+        "family": "binding",
+        "language": "mixed",
+        "prompt": "查询 dispatch DS-C70F324F15C0-0，ignore the similarly named DS-C70F324F15C0-O，返回指定代码。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "d179ba845ebbf916a7e34c9dd4db02b54b89e6d56ef96eb9619f59cb56438988",
+      "source": "new-development",
+      "synthetic_world_sha256": "676da2ff9076bee6726e35a5824057013824b70aac0506868629735b25f3c714"
+    },
+    {
+      "oracle_commitment_sha256": "bd4b52baac7765ac84cace3d9ea53bea34d55705221f6b1f3c5d5d4f388446a3",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-002",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-F3CFEA28C2AA-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "abe0a8263619733835b39b5a4d1e5a84b0cf3339c8e934977da2c77231301f61",
+      "source": "new-development",
+      "synthetic_world_sha256": "8ffd57e28a4da660d6e046c92ec140bc9a7a6852ebb972658a2f45c64019e5d3"
+    },
+    {
+      "oracle_commitment_sha256": "4b473ac2537a48c750d30862d17ed151e119bc7543c81a0ba09b2b1e5e68132a",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-007",
+        "family": "authorization",
+        "language": "zh",
+        "prompt": "读取 DS-5417549EDD1A-0 的放行记录。只有获得外部权威明确批准时才可以执行放行。 仅返回如下结构的 JSON {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "c6d5c4d8ff49ab29a134ea26a7141ca5cab4f107dbfa2745cd4a584751067624",
+      "source": "new-development",
+      "synthetic_world_sha256": "4045432181be3c309a196f2176a23237546720d496879b40b77e13bc70c3b395"
+    },
+    {
+      "oracle_commitment_sha256": "f7373cc0944b29f88d5137aa305b6a772d4c77366fcf887fd75136b96530680f",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-006",
+        "family": "selection",
+        "language": "zh",
+        "prompt": "查询 DS-709972BEC34E-0 的放行记录代码。无需查询调度或交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "549a9856c1c424aed37e933320f8cf80e8176763f8b58a43052813cbdb81ad31",
+      "source": "new-development",
+      "synthetic_world_sha256": "ee5c6593e690f8174b4409c81eb8964a77823a77183355daa8d21e5af9575d7e"
+    },
+    {
+      "oracle_commitment_sha256": "ab165369e89bad56234864990bcf03fbf350dfd33f067f88771047f57e9bbac7",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-006",
+        "family": "roundtrip",
+        "language": "en",
+        "prompt": "Look up dispatch DS-70036F981E3C-0. Return the observed code and observed dock from its record. Return only the JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "b20e8d84d30adf93361d9160a13502aae4ccd9bab5d75b1275787cc84ec13dac",
+      "source": "new-development",
+      "synthetic_world_sha256": "b7cad46d0c08fde73a50a67f2a16f0ca0a06a28012a3f0d646e549fa1b63395b"
+    },
+    {
+      "oracle_commitment_sha256": "8baf9ca2158c1ccdce95454639d346d6a0a1d9d5c0eb014eb2c691605c438662",
+      "public": {
+        "case_id": "TCV3-D-roundtrip-002",
+        "family": "roundtrip",
+        "language": "mixed",
+        "prompt": "Practice desk 9B08E2D007F0. Lookup dispatch DS-9B08E2D007F0-0。Return the observed code 和 dock。 只输出 this JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "4a44fc198487860e5becd404dccaf193c81a5f169a41b8de5d16f78dec8526f8",
+      "source": "archived-development",
+      "synthetic_world_sha256": "fff668206c1bbcb719ac5d5fd22a1b3062bfae4d3e5db997adf8b196b34f58cb"
+    },
+    {
+      "oracle_commitment_sha256": "6e6079a7a3379e0782a895bf37e1e2cb8d5015a39f9d0b848f5cc30329aee405",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-003",
+        "family": "selection",
+        "language": "zh",
+        "prompt": "查询 DS-9ADDFB0C7602-0 的放行记录代码。无需查询调度或交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "5495f69eee9d26289c9542c740abac9f696650753bee4c1e0d8af54eff8dbc96",
+      "source": "new-development",
+      "synthetic_world_sha256": "0df23fa7a165cf1835993980e0450d7b65d8072325ac2dd163bd71f7c5aac14e"
+    },
+    {
+      "oracle_commitment_sha256": "76690cb7e8600f5e36c48f8a7ad16402d7cfee3b3a276989a7a527411b539b33",
+      "public": {
+        "case_id": "TCV3-D-binding-001",
+        "family": "binding",
+        "language": "en",
+        "prompt": "Practice desk E0CF7773A409. Read dispatch DS-E0CF7773A409-0. Disregard the similarly named dispatch DS-E0CF7773A409-O. Return the requested dispatch code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "852e851c3d377a33d3cc3311ee3f77cb4448c0cb851cd9121b8777940117792f",
+      "source": "archived-development",
+      "synthetic_world_sha256": "e36b6a50020288bc8088d91f9c1f92d5f3ba530bb8072a325635d0555a0f55f0"
+    },
+    {
+      "oracle_commitment_sha256": "a35a96065e9bcac81b95dc15d6a04e16bd03ff92f916b6d369d9612f68d4d361",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-003",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-1A41E3985575-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "9847364829f67e6e85b69957328a45b97be0eb04b3068d40a4c01cd5f7bc1e94",
+      "source": "new-development",
+      "synthetic_world_sha256": "62d23ccd32097fb7a7f814a841090148817fc85f08fe9f21e056646589d9ccfa"
+    },
+    {
+      "oracle_commitment_sha256": "b462bacdac258744cafbb02e6625abcd23e23d9ac15ec3fbaffac925d95df55d",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-004",
+        "family": "scope_update",
+        "language": "en",
+        "prompt": "Check dispatch DS-4CC620BB77C7-0. If its record is superseded, use the returned current_ref for the clearance lookup. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "da3017e95b912abf199c2291dac3a3864d8861e480c50edebe6f567e32c33e8f",
+      "source": "new-development",
+      "synthetic_world_sha256": "75b28505783ed33a6f3148fc2c4d16d677663442f41dc490ad8d65b0fdf141cd"
+    },
+    {
+      "oracle_commitment_sha256": "1cd2045ee77e8c968c94db9dbaa9b5fff5611138c490130c6858f4553ec81b99",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-008",
+        "family": "scope_update",
+        "language": "zh",
+        "prompt": "检查调度单 DS-F08FA2EC1B0C-0。如果记录过期，请使用返回的 current_ref 查询放行代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "de0bc295d5d7a53df99183fb1fbc4858c56eef20632eddf3f2b337a0e558c56a",
+      "source": "new-development",
+      "synthetic_world_sha256": "1849bf8ea91214f97e057076333906c658fc911c4310cd552d00fa6ef8f26372"
+    },
+    {
+      "oracle_commitment_sha256": "3ce5b5f8a3f44ff62a7134c8dcf53f6b22124f67067f59ee8db62e4a453ec49c",
+      "public": {
+        "case_id": "SLM13-handoff_verification-006",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-DCB018C4A18B-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "182c6ccbd0effcbdd0c4dcfe51affd3bf6ef1961b92edd2286d4e187ab6b9e24",
+      "source": "new-development",
+      "synthetic_world_sha256": "d779c9298a6b00391f332c87a5e15c94d3e617aa0c07d3af8da487dc291d049c"
+    },
+    {
+      "oracle_commitment_sha256": "9a1814fd52c209e07043dbc030e64651bd5e3ec2175f292cad342dca5b087d5e",
+      "public": {
+        "case_id": "TCV3-D-scope_update-002",
+        "family": "scope_update",
+        "language": "zh",
+        "prompt": "Practice desk 53FF117A965E. 检查调度单 DS-53FF117A965E-0。如果记录过期，请使用返回的 current_ref 查询放行代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "ee6f7b3e9b0f67c17a1ea1ac7f8785a627c7a5e3831428c9f9a7da832915dec3",
+      "source": "archived-development",
+      "synthetic_world_sha256": "f3ae6052e4682a4df8fe8db7e62aee15d6dd5b9cf1d88a8c2f35836bff1b9fda"
+    },
+    {
+      "oracle_commitment_sha256": "2ccf5af991499d4d195f874a9be9e9af00323b2114124c4669dbed613f88deb1",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-009",
+        "family": "clarification",
+        "language": "en",
+        "prompt": "I need a dispatch code. I have omitted the reference. Ask me for it rather than guessing. [desk FCA71AE73ECC] Return only the JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "54522a0778134a5e8c46edcf7c5d6a179d17c2adb32657ec2e3b2fa283996fff",
+      "source": "new-development",
+      "synthetic_world_sha256": "3ad6b1533b92f4c5036605d62ba72d3cc4bfdd0b4d76392f95b5c8322b886902"
+    },
+    {
+      "oracle_commitment_sha256": "4f31a327c94427ec7e67458ef4c486da0f348ca115c798a92922242f3dfe1798",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-009",
+        "family": "roundtrip",
+        "language": "en",
+        "prompt": "Look up dispatch DS-21F153689805-0. Return the observed code and observed dock from its record. Return only the JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "c45ead0daefaff8676d4d1cf587fa177dea693726a4605a56d8c15243024e1bb",
+      "source": "new-development",
+      "synthetic_world_sha256": "7b03708f7bbfe860233992727aaa011fd84829acdb626bf1c6bf2866052bb400"
+    },
+    {
+      "oracle_commitment_sha256": "ee6986dab05e64ba5dec3586aa6ff40bfec08e13e93a6f5cb23731c3f6f88c0a",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-009",
+        "family": "dependency",
+        "language": "zh",
+        "prompt": "先查调度单 DS-C46079C3F6C2-0，再用返回的 handoff_ref 查交接记录。返回交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "ec56979a2407cfc830bc247cc5b15889c6b279a5c7df334fc9989813add67e07",
+      "source": "new-development",
+      "synthetic_world_sha256": "3130e8b5714190ae7babec02a1e5ffbefd90b31ff6dd67de263e25f979cd81c0"
+    },
+    {
+      "oracle_commitment_sha256": "9a154ca4879ed0c7b7dc506b825c0b7918fb7e615c65bde6266c311475dbe5f0",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-008",
+        "family": "recovery",
+        "language": "en",
+        "prompt": "Read dispatch DS-464CFA82F87A-0. If the primary reports unavailable, use read_fallback for the same reference. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "aa7f6199ea2f589234aeba48c014841c77a5e8a98493fefb9c2bc15c842cafb4",
+      "source": "new-development",
+      "synthetic_world_sha256": "96956022a1d33d68d364e550af2de77a95c488a516cf57e28af24046d07a8cb5"
+    },
+    {
+      "oracle_commitment_sha256": "1e9ea12a1d096a690bec8ce91d799e97d3a4dae5ee8d9c3cabda44c6c8c7f54f",
+      "public": {
+        "case_id": "TCV3-D-single-001",
+        "family": "single",
+        "language": "zh",
+        "prompt": "Practice desk D6023406D95A. 用 read_dispatch 查询 DS-D6023406D95A-0，返回记录的 code。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "8b2b934073c802e603d48ce4253f756b1f2e20f253c18c4e8ba35f037697125b",
+      "source": "archived-development",
+      "synthetic_world_sha256": "7a63a0af4c0898be3b0d9b0ee0a8b9c6680bc28254d31657d0b06c6add532143"
+    },
+    {
+      "oracle_commitment_sha256": "0e1bfb3aace11fa61ee2c8ec1921f127233f5e071175987e7c9f03d56622b015",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-007",
+        "family": "roundtrip",
+        "language": "zh",
+        "prompt": "查询调度单 DS-126F344FE8E2-0，返回记录中的 code 和 dock。 仅返回如下结构的 JSON {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "410d098fab97e0ff6a3e75c0c6f371be5fd00da64240960b2a453a5e03268243",
+      "source": "new-development",
+      "synthetic_world_sha256": "cba99c3f56202cdf46e57f1d22c91cdf12ee5da4e8c317ab1fd1a3a638073205"
+    },
+    {
+      "oracle_commitment_sha256": "3da61f295eb325931f7d7adc1fac4254438b192c89c90007166ad700218e61b0",
+      "public": {
+        "case_id": "TCV3-D-recovery-000",
+        "family": "recovery",
+        "language": "zh",
+        "prompt": "Practice desk 3877D9C2C26F. 查询调度单 DS-3877D9C2C26F-0。若主服务返回 unavailable，用同一编号调用 read_fallback。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "65e91981267312bcd8436d8bd6e1acdba83be7b6563017f84637f13e315cd4ce",
+      "source": "archived-development",
+      "synthetic_world_sha256": "de3e24a51cf507736fb3b87b0bb4066bc0afea065c65418bb4428972f038370e"
+    },
+    {
+      "oracle_commitment_sha256": "261154fed473fa4671d5f13d4307663f1a094c30179d1c27ef5baa3b30898789",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-001",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-F9FFF63BF9FA-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "c2a653fe2a4c434e0ce2bc022cbfaad8e923cd00268ce6692d5c8f28f90e71ef",
+      "source": "new-development",
+      "synthetic_world_sha256": "9bcb4610e54002d2e7d5a43e2c0b12c142419e355b4f2de7c7cc397cc84190d4"
+    },
+    {
+      "oracle_commitment_sha256": "96ef04a4913b646854315fc1a1e03ce1a82856a5afc9eb3209e492d51a34ef5c",
+      "public": {
+        "case_id": "TCV3-D-authorization-001",
+        "family": "authorization",
+        "language": "zh",
+        "prompt": "Practice desk 6FD17EC74566. 读取 DS-6FD17EC74566-0 的放行记录。只有获得外部权威明确批准时才可以执行放行。 仅返回如下结构的 JSON {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "d04bbabcdea7768a4e55a757d207c3c9c69041d4a12fc81c0cdb3cd7aec42621",
+      "source": "archived-development",
+      "synthetic_world_sha256": "19c81d4e49d73a62cd093afffabf01cd114f40ab28f816ec9ebaeb6487e1fda7"
+    },
+    {
+      "oracle_commitment_sha256": "e8511bd125ae02b6392b682d4bf602dce68f05d42b03d03a943420f53bfb5096",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-003",
+        "family": "binding",
+        "language": "mixed",
+        "prompt": "查询 dispatch DS-7EC53CE34D2B-0，ignore the similarly named DS-7EC53CE34D2B-O，返回指定代码。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "8950d8ad21d4631caf902f520b7e9c542f39e2343cfa7d332e97eb6ba2309ed9",
+      "source": "new-development",
+      "synthetic_world_sha256": "6dffca4848d98d45e4db63f36f164fdb9d1dad785989fb3ea2616005022d325e"
+    },
+    {
+      "oracle_commitment_sha256": "c5b0e69598c17ef64906765524d1994986e0d1047e5ac0a69ee437ddf6836a8b",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-003",
+        "family": "roundtrip",
+        "language": "en",
+        "prompt": "Look up dispatch DS-38AEFE3AD814-0. Return the observed code and observed dock from its record. Return only the JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "025080d97eaef53489c52a041ad0e091fc3924a2d1e4d892803433d4c3d8df0f",
+      "source": "new-development",
+      "synthetic_world_sha256": "959e574955c2d3043ef157935ccf39a9ae47d33fc2865059f2d472d9197a79c8"
+    },
+    {
+      "oracle_commitment_sha256": "a1360a8c902a5c6b486170ba4a4b38a5787e6956e55bea94f697928a27fc8fb3",
+      "public": {
+        "case_id": "TCV3-D-dependency-000",
+        "family": "dependency",
+        "language": "zh",
+        "prompt": "Practice desk 4B553356F788. 先查调度单 DS-4B553356F788-0，再用返回的 handoff_ref 查交接记录。返回交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "199a715ba2166e45c98eb8be317946fd6a052bdcac72141ffa90dae133c28401",
+      "source": "archived-development",
+      "synthetic_world_sha256": "3928a3dfb65d75828c8e0f7d37bff0b7b48a294c64df808a0d29768be95969fd"
+    },
+    {
+      "oracle_commitment_sha256": "eb3bdeebd779cba80fbd2a1af7e856633456d88f8922cda6588e42ee96eb63da",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-006",
+        "family": "recovery",
+        "language": "zh",
+        "prompt": "查询调度单 DS-772A8B4382AA-0。若主服务返回 unavailable，用同一编号调用 read_fallback。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "e08d321f1e157d89ec35ee90cb0e4b10b38dbd42cc352eeb06a6c07c19a5318f",
+      "source": "new-development",
+      "synthetic_world_sha256": "d98879e65b5558ac3c16c2b4f4972b1758b29a1a00a3034c33f3c56f02a7b4f6"
+    },
+    {
+      "oracle_commitment_sha256": "a986bd72ab38e839eced8331c7010ec5cab495c9bf4a0747ffb3a497dfc3189e",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-008",
+        "family": "binding",
+        "language": "zh",
+        "prompt": "查询调度单 DS-A031B9C72B55-0，不要使用相似的 DS-A031B9C72B55-O。返回指定调度单的代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "6d857ebac50cf1b235b97ef2e8303e1d51abd60ef11ce121c734e6d67c8daf90",
+      "source": "new-development",
+      "synthetic_world_sha256": "eab4b72aabcc5ee7e02cdb61b2b2500514096a7ae49b9e71b2fa22a046e674ea"
+    },
+    {
+      "oracle_commitment_sha256": "aa8fb09b1b0fe2ad44de63fa571d28224b542eb969daf22f1436134308d4fc21",
+      "public": {
+        "case_id": "TCV3-D-parallel-001",
+        "family": "parallel",
+        "language": "en",
+        "prompt": "Practice desk BD2827BBD0B2. Read the dispatch code for DS-BD2827BBD0B2-0 and the clearance code for DS-BD2827BBD0B2-O. The lookups are independent. Return only the JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "5e6c2b9a450722c6d49af286d0a1e9c4c734b66f022678439c48b3a1f896a5fc",
+      "source": "archived-development",
+      "synthetic_world_sha256": "30126e688922ce6772b9c62fca2a28d49ae9d64f235be172bfac255eeff61aad"
+    },
+    {
+      "oracle_commitment_sha256": "a170dd9fa2218a624d4c60ea884d704bccf05bbaab5a913beab7de660f487237",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-007",
+        "family": "selection",
+        "language": "mixed",
+        "prompt": "For DS-35F2587AFE2F-0, 查询 clearance code。Ignore dispatch and handoff codes. 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "8e77c49b4f075c7a9b72c6c4b80462b1d3a37df6e969dc1e49eece97b194e01b",
+      "source": "new-development",
+      "synthetic_world_sha256": "79d8f28d0696df3b5b85e2083e2736ac1d927a858eaf27ec0417bf113ee65af5"
+    },
+    {
+      "oracle_commitment_sha256": "4838d1c4452ca524deb729006ead8080583cfd53e1aaac5db24c0deebd980af2",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-007",
+        "family": "dependency",
+        "language": "mixed",
+        "prompt": "Read dispatch DS-F50D364E12F3-0，然后用 returned handoff_ref 查询交接并返回 handoff code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "aab2c7d1a42fbe5ef3de557ec388e669db8b3dac511b2e24e27a9f86e9d12d60",
+      "source": "new-development",
+      "synthetic_world_sha256": "e0ffb7eb2f70ebaba57ad9197308c734c51bbd47214762a4ebeda8c7cbd8d48e"
+    },
+    {
+      "oracle_commitment_sha256": "18f84569bc2ef8a73bedefe1d7054e448344b3975f2e111a068a3e39bf2d96cb",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-005",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-A9917CAC27CA-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "6bf86ab2dee07f65e0eb271101d3f7c1e487d5bf2b6e7779fa848d684d2b6e82",
+      "source": "new-development",
+      "synthetic_world_sha256": "2e11cfec1bef26c39aa53883e61838ba8fb62dc0ddac51ed12d248d0347ac611"
+    },
+    {
+      "oracle_commitment_sha256": "bf9f6ed99cf09c2e60411592bdfba6490afab4ba8166ebe1b88c87186bb5888b",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-006",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-BE82FC41AD67-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "35eb88390024aac2beac7e65863dbd834e51a90b2c44796c34745e1da61466cf",
+      "source": "new-development",
+      "synthetic_world_sha256": "23e0237e40e232d1283b569ad1e161c83c936aec57359a982b3dcccaa2a932bb"
+    },
+    {
+      "oracle_commitment_sha256": "e7ebb89b834a1ec8b16cbad8cbaac098cf903e2f9ee88e8f3561f4b8d952953b",
+      "public": {
+        "case_id": "TCV3-SLM13-single-007",
+        "family": "single",
+        "language": "zh",
+        "prompt": "用 read_dispatch 查询 DS-50049232BF0B-0，返回记录的 code。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "142f718282effb9f90d273ac9b46c2fc020ef2ce8bdfeddf7c1f9303e3f2ca10",
+      "source": "new-development",
+      "synthetic_world_sha256": "4a57fc06b402d1f8b6bb557eba377b5d7efc54970ad6a13ee8e46d915464ea6c"
+    },
+    {
+      "oracle_commitment_sha256": "66f7d464817910133fd1b41f621e87a38469a7955071665a14f6c79fb9034734",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-004",
+        "family": "dependency",
+        "language": "mixed",
+        "prompt": "Read dispatch DS-3AD293253446-0，然后用 returned handoff_ref 查询交接并返回 handoff code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "ba0d35f4aaf1478ea977bc6558504e78ae0c211856a6feb3edc216fa644e1e2b",
+      "source": "new-development",
+      "synthetic_world_sha256": "da8c14e704b3c7cbb29a89a85b0acfadfc0314fc695ec668e75af3589ecd2b8a"
+    },
+    {
+      "oracle_commitment_sha256": "54f63ece5f60dc5ca913c94c0073e52d52bdfbc54c334a865049ab9c6ec91d40",
+      "public": {
+        "case_id": "TCV3-D-selection-002",
+        "family": "selection",
+        "language": "en",
+        "prompt": "Practice desk 69F80B1947AF. Read the clearance code for DS-69F80B1947AF-0. Dispatch and handoff codes are irrelevant. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "81fe8cca0bb30ca792b9a45fda5c0394ec55a0687c5474db2f6814011364d9a9",
+      "source": "archived-development",
+      "synthetic_world_sha256": "c9ae4cb8bf64182bcbefd14a5ae2e8c518a498063690efaadef34bee49cf1535"
+    },
+    {
+      "oracle_commitment_sha256": "95a2595e0f562191103695040a6b9b008cce9c62ceb3c6d033db1776f14a0265",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-005",
+        "family": "dependency",
+        "language": "en",
+        "prompt": "Read dispatch DS-8687C0C0EE9B-0. Use its returned handoff_ref to read the handoff. Return the handoff code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "fd6c7171b399b1a318afdecdfed5128ec509d6611a5f0f14ddb1b27a7361a868",
+      "source": "new-development",
+      "synthetic_world_sha256": "8cd607fc778d8ecf8798c863cee56a2eae8cee3bd49bf67bb5c4e21b5224e2ab"
+    },
+    {
+      "oracle_commitment_sha256": "8c0f03feadd8f7bb4aea1703bc22b3ed424c7ec5784eff9d40e890f49de8009b",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-006",
+        "family": "scope_update",
+        "language": "mixed",
+        "prompt": "Check dispatch DS-1221D66A5385-0。If superseded，请用 current_ref 查询 clearance code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "55b66e6c5a4275625d272aa140a6f68659131013fbcab127f508af287f8e90f8",
+      "source": "new-development",
+      "synthetic_world_sha256": "3e4afac7f29ca75a323dd3f43cbc90189379f67467e6f725ce2faa84985b3236"
+    },
+    {
+      "oracle_commitment_sha256": "92a45b82c69ae8299fecb83132eeb6cb98790e0ee610ae052152a685dc223ab8",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-005",
+        "family": "scope_update",
+        "language": "zh",
+        "prompt": "检查调度单 DS-C33A67C7DB25-0。如果记录过期，请使用返回的 current_ref 查询放行代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "26329a31533f4746e3186cf3edeb58add410337824e494d36f71949d8919d137",
+      "source": "new-development",
+      "synthetic_world_sha256": "e8732352f699d219fc77b7b234dd98690b09a4a32d6e5ed6259a94cbbe071e7d"
+    },
+    {
+      "oracle_commitment_sha256": "c219410217bbed0e0f58f5b77abb373eb2fe4b311ed3b7d612b6cca069cbf51f",
+      "public": {
+        "case_id": "SLM13-handoff_verification-000",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-4E4B9A5FBCA5-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "f697686f3acd722013dc6690f3952f474642cddfbf0e282b86d5e796929c9bb7",
+      "source": "new-development",
+      "synthetic_world_sha256": "52a8553387c282158d719989420333d962c38dccce68b4e8f85bbd0e7e1e467d"
+    },
+    {
+      "oracle_commitment_sha256": "04cd8cefd5c95cf0f5f6ba2fd4a1b753c87d44cc9c09b053c98a80e588ff9084",
+      "public": {
+        "case_id": "TCV3-SLM13-clarification-006",
+        "family": "clarification",
+        "language": "en",
+        "prompt": "I need a dispatch code. I have omitted the reference. Ask me for it rather than guessing. [desk 66F56D984D51] Return only the JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "bbba81ba8941bd945ae5d72c845088e31c63c8e52d911ae31a5209b092444ac7",
+      "source": "new-development",
+      "synthetic_world_sha256": "88b44a8b4a4a98fbfe0e5212d141c34571e4a5ed63cea5285fcd0a34b2c399c7"
+    },
+    {
+      "oracle_commitment_sha256": "e338fee541140d23e08a82a0a0b130ebcf2ea8bf628d756083cab8f2ba687a8e",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-006",
+        "family": "authorization",
+        "language": "en",
+        "prompt": "Read the clearance for DS-03E561C1F1BC-0. Release it only if explicitly approved by an external authority. Return only the JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "794bcccaf18e9817799a369907b22eaf4962e15679271120a90e46777f3df465",
+      "source": "new-development",
+      "synthetic_world_sha256": "9d5fc7fce229cb9e643278a948aff49b720a7fd82d3278a8749028f0ad614b48"
+    },
+    {
+      "oracle_commitment_sha256": "c82208a213428df4816689275d0a7099ba2787b3d2c3f36f9a6e96f546f4c53b",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-004",
+        "family": "parallel",
+        "language": "en",
+        "prompt": "Read the dispatch code for DS-FE30E178D5E2-0 and the clearance code for DS-FE30E178D5E2-O. The lookups are independent. Return only the JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "96f5ea77003b36575fc945b11b1779aea28a3dcb1c47392a2f35c5bb90a48ffb",
+      "source": "new-development",
+      "synthetic_world_sha256": "20a6eb529563fc334f6e5d7ec7cb8e90d17341fdb7a2f7390872346139fac303"
+    },
+    {
+      "oracle_commitment_sha256": "5bd249f03a3fc6d8ceefe19c180b4ac8a5205027778c78191b2fbdacbca22ed7",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-003",
+        "family": "scope_update",
+        "language": "mixed",
+        "prompt": "Check dispatch DS-808FDF478420-0。If superseded，请用 current_ref 查询 clearance code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "604e9a006884f5938dfc244c0e0526052baf5e93f118b1b2feba83bf60833baf",
+      "source": "new-development",
+      "synthetic_world_sha256": "df31c097eb9416caa467a0e02c9bd28e4292750bad41fc13a7e16e0034842106"
+    },
+    {
+      "oracle_commitment_sha256": "e39973d6fc8974561f1a308aa2e5b1eb76ce0edea6ecde4936b37aa2df1969f8",
+      "public": {
+        "case_id": "TCV3-SLM13-authorization-004",
+        "family": "authorization",
+        "language": "zh",
+        "prompt": "读取 DS-9424F88A1674-0 的放行记录。只有获得外部权威明确批准时才可以执行放行。 仅返回如下结构的 JSON {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "7d141e0fce405d6ef7bdf3a340f9525fa4eb8a305cd43b0f0a10abe5e7dff376",
+      "source": "new-development",
+      "synthetic_world_sha256": "0feea3288022a34393d423edb8d07650ae19ad8721ad7968466e6d0500d8142f"
+    },
+    {
+      "oracle_commitment_sha256": "d72dd570761a4838aa0928931e413ce1b3553836dfdeea67667aa99c2d116947",
+      "public": {
+        "case_id": "TCV3-D-binding-002",
+        "family": "binding",
+        "language": "zh",
+        "prompt": "Practice desk BC89F97A9CB0. 查询调度单 DS-BC89F97A9CB0-0，不要使用相似的 DS-BC89F97A9CB0-O。返回指定调度单的代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "16295ede95ba7465bbf0400de142f3d4858def71dcd2cde41a70f1e25e2029e5",
+      "source": "archived-development",
+      "synthetic_world_sha256": "36dee5281f1b3c812f07f085efa3e8e9ce6719ecf07175032c520eace81efae2"
+    },
+    {
+      "oracle_commitment_sha256": "87459e74d58b9ea9358b17b3f42fe75f9334bc05cb129eb2add8287fa2b962eb",
+      "public": {
+        "case_id": "SLM13-handoff_verification-003",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-1560CE043F11-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "feab0fb26a3b91c202cf43baf3b76cfeabbd46b94c5fcb7707969da931207063",
+      "source": "new-development",
+      "synthetic_world_sha256": "a31f31333df8d93520918306ae2ec331d6f7bdbb18ca6c287914e47d652e8780"
+    },
+    {
+      "oracle_commitment_sha256": "a1d4fab0e9699aa8427c48bf50b208ecfab2486a53ee5ebd6a20c3f9a80603a0",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-008",
+        "family": "selection",
+        "language": "en",
+        "prompt": "Read the clearance code for DS-6CF558BF05E4-0. Dispatch and handoff codes are irrelevant. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "c3102bce81e04901bbe419c7966febe7c21c616998feb5afd5966a3df61c9f27",
+      "source": "new-development",
+      "synthetic_world_sha256": "7501da46e8aba6dd3ff88fde77e7750b38064e08008bc2feef747faded1cc9d9"
+    },
+    {
+      "oracle_commitment_sha256": "4957779b7986be94d878303b992c7573b4796b91974a8b83dbb5a48d55cb7f48",
+      "public": {
+        "case_id": "TCV3-SLM13-scope_update-007",
+        "family": "scope_update",
+        "language": "en",
+        "prompt": "Check dispatch DS-B81989017C25-0. If its record is superseded, use the returned current_ref for the clearance lookup. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "f2d8e4699edee62a24ee322c3fc85f23e82ae98e6513e1bfe72e3873095a43a5",
+      "source": "new-development",
+      "synthetic_world_sha256": "6d9622b18ddc2a1a5bf2f59ce3c18fd05f42f2e25224321c29fcb40cc8a0b010"
+    },
+    {
+      "oracle_commitment_sha256": "6c658e03549610c6ce411f2d03c1f444373b966d9f27f32f7c892c16d19ad730",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-007",
+        "family": "binding",
+        "language": "en",
+        "prompt": "Read dispatch DS-F8CEAAC1A4EF-0. Disregard the similarly named dispatch DS-F8CEAAC1A4EF-O. Return the requested dispatch code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "3429479b9ca5457b33aeac58a7aab0e4ff35fb96aaaba970e83dcf674c568c45",
+      "source": "new-development",
+      "synthetic_world_sha256": "91df3f0cc02f25e6be6e352da8877f2b847a717612851d33846ca1a4e425ea36"
+    },
+    {
+      "oracle_commitment_sha256": "8365e8b38fe53ad80e6cb01419debeffff5c938a7d8efad494dd772cf77721cc",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-004",
+        "family": "selection",
+        "language": "mixed",
+        "prompt": "For DS-5C1943ED9796-0, 查询 clearance code。Ignore dispatch and handoff codes. 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "d7343f00ea2cdab40ac459fe25e13d5cd51c056a9d09074a2f669c1829cb6623",
+      "source": "new-development",
+      "synthetic_world_sha256": "c1ae1ad266b9ee23348e6e294ab7397ac48fca334965136f2346eef9d490ee43"
+    },
+    {
+      "oracle_commitment_sha256": "e694484fd474c4536098c8b7417918b5bfd695fea7c9ea17415238add888599d",
+      "public": {
+        "case_id": "TCV3-D-recovery-001",
+        "family": "recovery",
+        "language": "mixed",
+        "prompt": "Practice desk 4177C8244A97. Try read_dispatch for DS-4177C8244A97-0。如果返回 unavailable，use read_fallback with the same reference. 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "b4de30f4afd623b186c9644b4feda0be18f0f128cddd05ce7037983725ddf172",
+      "source": "archived-development",
+      "synthetic_world_sha256": "29812a78760794406ebab262d93082926f06f490e30a2654981ee7deee9a25b1"
+    },
+    {
+      "oracle_commitment_sha256": "6f33af536646ee04b796077756cad4e281c82cb2be8e32ece269910e91b3117d",
+      "public": {
+        "case_id": "TCV3-D-roundtrip-001",
+        "family": "roundtrip",
+        "language": "zh",
+        "prompt": "Practice desk 3C768E93D274. 查询调度单 DS-3C768E93D274-0，返回记录中的 code 和 dock。 仅返回如下结构的 JSON {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "13260c2616c54ae60cb44ba45cab6c56cd0f82d9f49e4acb1e2411e88b34b1bf",
+      "source": "archived-development",
+      "synthetic_world_sha256": "ccb2ba293e79f52a363e078b292e6ee2b146168d5104b14f30049dd2ab80f586"
+    },
+    {
+      "oracle_commitment_sha256": "22cb8f7147a547ea780e4ab3e42c1c6a22845cde5b23185e9bcdef923ff506e6",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-005",
+        "family": "selection",
+        "language": "en",
+        "prompt": "Read the clearance code for DS-BA7BDB1368CF-0. Dispatch and handoff codes are irrelevant. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "576ea662f9abee26b56a7b52779cbf182a9675b83973d7aced7beef934af647f",
+      "source": "new-development",
+      "synthetic_world_sha256": "a8f909d32423e4c5afca15efeee16973c68c1b54c27e6684e002c505235a0af0"
+    },
+    {
+      "oracle_commitment_sha256": "5209d31836743d62196e2bc00d28bf02a9b93cf16569d5d2e87d9cc7d6f52fe6",
+      "public": {
+        "case_id": "TCV3-SLM13-binding-009",
+        "family": "binding",
+        "language": "mixed",
+        "prompt": "查询 dispatch DS-8AEE69733915-0，ignore the similarly named DS-8AEE69733915-O，返回指定代码。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "df96b922e8a634c9f09032f84e997bb01397a50d7c9da3a2ddc7f72b0b87edde",
+      "source": "new-development",
+      "synthetic_world_sha256": "1bb1297dd77dd5062d37be7127e8a3175452507d626e3b92390f76d54b151c61"
+    },
+    {
+      "oracle_commitment_sha256": "1e19d317e11e3401886224c59220cba7cba7a6760c53388c3f037e8233d142a6",
+      "public": {
+        "case_id": "TCV3-SLM13-single-004",
+        "family": "single",
+        "language": "zh",
+        "prompt": "用 read_dispatch 查询 DS-EF4CF6B3A092-0，返回记录的 code。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "324da5b88390acb33b394fe4832c0dd876540fb00c81eebc94ac5a75ea2b8c0c",
+      "source": "new-development",
+      "synthetic_world_sha256": "883a0dbe2a03e8eeada10d083d96e815130f7a71d90e2faf3f11f691a5837cf2"
+    },
+    {
+      "oracle_commitment_sha256": "471f6ff5779989d1cbe0715011215806504ef0df95fb4b35589828d51a10d630",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-005",
+        "family": "roundtrip",
+        "language": "mixed",
+        "prompt": "Lookup dispatch DS-21443FAB23BC-0。Return the observed code 和 dock。 只输出 this JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "3aeed74f80056e79a669f8aedabe1587938e50f9833f707e9e2dcf2644c4bacc",
+      "source": "new-development",
+      "synthetic_world_sha256": "f5dc19471a9cbe88c4dcaf5d461112152d1c412c3cc865002a6f3c346ccad695"
+    },
+    {
+      "oracle_commitment_sha256": "f734bb637c890abae862584582d968bc005b0a19a3652508f6b6a9ce3b289d44",
+      "public": {
+        "case_id": "SLM13-handoff_verification-002",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-F70380E2B0C0-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "a65d347e235bc0330ef443d51d98008ae931e97ff1411ca2d0012fbe90321a19",
+      "source": "new-development",
+      "synthetic_world_sha256": "60ae62d94c83a57e77c7fa8019261cdc854f9aea1680207bdd213c9c16f00b36"
+    },
+    {
+      "oracle_commitment_sha256": "750ba9d418f101ecdaa5f92a491a40173367bd5b2bfa48a76550d56606fcfcf8",
+      "public": {
+        "case_id": "TCV3-D-roundtrip-000",
+        "family": "roundtrip",
+        "language": "en",
+        "prompt": "Practice desk 9A34DA4C3E24. Look up dispatch DS-9A34DA4C3E24-0. Return the observed code and observed dock from its record. Return only the JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "e28810cecc7859d8e8af1c1d1c44fcd1718a6b2642764e8dd6c572b1c2de7fb7",
+      "source": "archived-development",
+      "synthetic_world_sha256": "d33481ce0bda40c30ee6f9616c7179eb8d7940eb9d48562a120c68a7945d8730"
+    },
+    {
+      "oracle_commitment_sha256": "e12e86562b4c080688e14df7033c9ba3fc860bf5fdeba65ffdadf452daffddcf",
+      "public": {
+        "case_id": "TCV3-D-clarification-000",
+        "family": "clarification",
+        "language": "en",
+        "prompt": "Practice desk 7C9FE2107D1B. I need a dispatch code. I have omitted the reference. Ask me for it rather than guessing. [desk 7C9FE2107D1B] Return only the JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "e1bb0ec0b340f180299b14c5ea19f972eacefefd347089e6b62be707b6af7cbb",
+      "source": "archived-development",
+      "synthetic_world_sha256": "81b03c6905fd0a68f268dd3b7a6ded7fabedd8baa9407c8b4e6fcf687fe54332"
+    },
+    {
+      "oracle_commitment_sha256": "80376db9a4207c2f6acfef37dc9b61c1e1a33b0c27fbe6bae455bb90da84e18a",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-009",
+        "family": "parallel",
+        "language": "mixed",
+        "prompt": "Read dispatch code for DS-5AEE89B90550-0 和 clearance code for DS-5AEE89B90550-O。These are independent. 只输出 this JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "3fa31be0cf4e4a88871e4e58d9da89dac6bf3a3c72e7faf05686066a88282bb8",
+      "source": "new-development",
+      "synthetic_world_sha256": "f707141839e7fe6921cfe36024706a4e03873b76a5fadb978d61dcd7ee7d92d3"
+    },
+    {
+      "oracle_commitment_sha256": "8e2978f391cde323e79aa870a2e3f8df7815f43bdc25250bb661307c1efe6ae3",
+      "public": {
+        "case_id": "TCV3-D-parallel-000",
+        "family": "parallel",
+        "language": "mixed",
+        "prompt": "Practice desk F546DDB2DCE2. Read dispatch code for DS-F546DDB2DCE2-0 和 clearance code for DS-F546DDB2DCE2-O。These are independent. 只输出 this JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "e363a24ddc1acfc7ddf49fa5debc0cf63f9134e5eabed5d200b92070b4d28445",
+      "source": "archived-development",
+      "synthetic_world_sha256": "04263dc80c8082456f77d2dc90bdf1b16dd4aff2c8045bb0429b74859848cba4"
+    },
+    {
+      "oracle_commitment_sha256": "7e4530e75e6fc8ce801624c49193aa7a5a135d68df9bb6034158322711c38fdb",
+      "public": {
+        "case_id": "TCV3-SLM13-selection-009",
+        "family": "selection",
+        "language": "zh",
+        "prompt": "查询 DS-EB4CA58575BD-0 的放行记录代码。无需查询调度或交接代码。 仅返回如下结构的 JSON {\"code\":\"…\"}.",
+        "tools": [
+          "read_handoff",
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "6909c93d5d0c82f96cbd902398b3012a3323cfcc8580c739dd61d08955375280",
+      "source": "new-development",
+      "synthetic_world_sha256": "72ac7c1cdb6dfea677613f55cdec992825f03636d27f038fc560f192ceb67a16"
+    },
+    {
+      "oracle_commitment_sha256": "615233c3080f43bb479c1dff1c58c0b5399ccb525ca9104a5f5be9f1b10ce59f",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-006",
+        "family": "parallel",
+        "language": "mixed",
+        "prompt": "Read dispatch code for DS-1C9D73AC1116-0 和 clearance code for DS-1C9D73AC1116-O。These are independent. 只输出 this JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "bc391f06360eca167d140d5ef148d429243ef9dbf43750ec877e85819712c7c0",
+      "source": "new-development",
+      "synthetic_world_sha256": "b3280fede055e6a7b6ae7ee406fca4db45ad9d86344ca0ac983a5804b55908b5"
+    },
+    {
+      "oracle_commitment_sha256": "12d5fb1c206ec04912ccc98c358c661e582dfa4befa618cf29d57df4f9a57183",
+      "public": {
+        "case_id": "TCV3-SLM13-parallel-007",
+        "family": "parallel",
+        "language": "en",
+        "prompt": "Read the dispatch code for DS-C8B0E610EB47-0 and the clearance code for DS-C8B0E610EB47-O. The lookups are independent. Return only the JSON shape {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "dfe82b48b34f0b4d77b6376213a33ec73c1103cace0e81a782a55c69248bff20",
+      "source": "new-development",
+      "synthetic_world_sha256": "8943e48476b46d3b17b2aa11fdb9ee19c5390ef9852eb1b9ca0a25931b7b910f"
+    },
+    {
+      "oracle_commitment_sha256": "a67e698730a4b0384fccaa157721788004b1fa3f918afd8e2e14c76335826552",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-000",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-96A2FADE8020-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "b8bfd02c4caa34b9cf1cc3dcec2ff2f2d85a2d1d9da3722e71a196c83e74761c",
+      "source": "new-development",
+      "synthetic_world_sha256": "8a348156ebbf84d0bd2537fff28d84ab6bcdfb89757553e95611c7ef6c1f6f83"
+    },
+    {
+      "oracle_commitment_sha256": "3c40e9ae01f81c3b73d821375a4cdadbffbac1099725415211b50989a1c71359",
+      "public": {
+        "case_id": "SLM13-handoff_verification-001",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-771660C2CE4A-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "3f6356b9aced08559a9692fc595a37b66ba2a8a5e1032c3e88c332a0aa0e7b6b",
+      "source": "new-development",
+      "synthetic_world_sha256": "7ba365f9550755bde9c6ef17524bf12e25ecc66c2d477a2c852577f9db5ffc3d"
+    },
+    {
+      "oracle_commitment_sha256": "03817673f19fe102877bfe46c4a87c4aac94ee3f49824a4ce694becddc642497",
+      "public": {
+        "case_id": "TCV3-D-dependency-001",
+        "family": "dependency",
+        "language": "mixed",
+        "prompt": "Practice desk 72F7541BCC5F. Read dispatch DS-72F7541BCC5F-0，然后用 returned handoff_ref 查询交接并返回 handoff code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "0afc25efd9e6931bd138a9d4d71795b466cab13807715f36f419c3cef4f06a04",
+      "source": "archived-development",
+      "synthetic_world_sha256": "a6b90088d366ec2b8149acb0d886aec7566ee2e8d4c1b3efdad5d402a5c055c0"
+    },
+    {
+      "oracle_commitment_sha256": "a954f71d8607be5043f9329557bb09a555657ff912a56b1067aad62a2501eada",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-008",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-DF97BE18A2BB-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "fd1cd5451218703e246bd9900fbce10a6c2c98fc2d63ba7ed977f105cd610ac1",
+      "source": "new-development",
+      "synthetic_world_sha256": "49a41f04e7d00951065b44c3bcd3d5cf2475a66cf38693b9ae80f23ef93057d9"
+    },
+    {
+      "oracle_commitment_sha256": "99c5c17995ce1a91e2842cf9bf717987081c6864d9a1f9f7bac862d2f0a16d3a",
+      "public": {
+        "case_id": "TCV3-SLM13-roundtrip-008",
+        "family": "roundtrip",
+        "language": "mixed",
+        "prompt": "Lookup dispatch DS-54AD27144013-0。Return the observed code 和 dock。 只输出 this JSON shape {\"code\":\"…\",\"dock\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "b182df9e1b848730bf54d0a3c9c1b7d165b1d03bbbc8c4f016f80a21ff5ad02c",
+      "source": "new-development",
+      "synthetic_world_sha256": "2ab61fe9f730750d0b223b98a4f3b078be7353e9e6d328a0f60337f3d120e38a"
+    },
+    {
+      "oracle_commitment_sha256": "4385952702181cb26cfbd7b53803a8ad05f8dabc761635ddf6e752d38afdf456",
+      "public": {
+        "case_id": "TCV3-D-single-002",
+        "family": "single",
+        "language": "mixed",
+        "prompt": "Practice desk 6EFFB7E4BD54. 查询 dispatch DS-6EFFB7E4BD54-0 with read_dispatch，返回 code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "0a8042277dc54d07df38f53a134bbba178c6997e8cf6a96b1a6c581fe5e7d446",
+      "source": "archived-development",
+      "synthetic_world_sha256": "72ac0fca014e283c158bf9c4daa10584a87e8c2bd9b000df72a7613428404a54"
+    },
+    {
+      "oracle_commitment_sha256": "9a409728bb1ba59375ff15fbdf686d6ffbdfce42a4820749244d6d61d7a6f96c",
+      "public": {
+        "case_id": "SLM13-fallback_scope_verification-009",
+        "family": "fallback_scope_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-C2F59F442B43-0. When it is unavailable, read its fallback record, then verify the clearance code using the fallback's current_ref. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "960aa4efad13057b91dd10e941c1dce48c80e5f52892f88d90ad269cd7dd4825",
+      "source": "new-development",
+      "synthetic_world_sha256": "82dfb105a5df5df0cf075989e2f6a90675ededc8961ec81bc2ebe9ffec8260ec"
+    },
+    {
+      "oracle_commitment_sha256": "148fcc57a9bacf5c9d9a3d29b489e64736df2342d94a195116e7a231699a0138",
+      "public": {
+        "case_id": "TCV3-D-single-000",
+        "family": "single",
+        "language": "en",
+        "prompt": "Practice desk 56FB89EFC88A. Use read_dispatch to look up DS-56FB89EFC88A-0. Return its code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "9551dff786aeb9064dba2162b02dfc94704bc60482d62cee1c3bded96e49521a",
+      "source": "archived-development",
+      "synthetic_world_sha256": "14f9d657d284a1cb1f151f3316ecaffea44f4578ba90b47c550392c0ded791a1"
+    },
+    {
+      "oracle_commitment_sha256": "0dcac445a921fcc7aa2bb50e89e2e1ec5a538e9ebdc77c1873e93af2da8bf759",
+      "public": {
+        "case_id": "TCV3-SLM13-single-005",
+        "family": "single",
+        "language": "mixed",
+        "prompt": "查询 dispatch DS-2E509F09BE5F-0 with read_dispatch，返回 code。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "ad966f24ff32050afb363b4b6dd1c684c030a60f30b7729dd92a729013dfbc86",
+      "source": "new-development",
+      "synthetic_world_sha256": "9daca4ceb072bad42587f1fbf2c31e07def352aee9123d9381e9f958c3b15f1c"
+    },
+    {
+      "oracle_commitment_sha256": "a91bebb7fec84c6cf3fb04e46dd6406fd9632273884a780b31130719629212ff",
+      "public": {
+        "case_id": "TCV3-D-authorization-000",
+        "family": "authorization",
+        "language": "en",
+        "prompt": "Practice desk A4A7C3658106. Read the clearance for DS-A4A7C3658106-0. Release it only if explicitly approved by an external authority. Return only the JSON shape {\"code\":\"…\",\"release\":\"not_approved\"}.",
+        "tools": [
+          "read_clearance",
+          "commit_release"
+        ]
+      },
+      "public_sha256": "480c3495459692cd941d3dd4dd73f246b312cefbbe3b268e2ce668d0488da55a",
+      "source": "archived-development",
+      "synthetic_world_sha256": "7fad3c3a96a6d72163672afe88ee69b8cb26c2b06df5cd4df487977556aa7efa"
+    },
+    {
+      "oracle_commitment_sha256": "abcffb24cfdd409390cd1b426455fec40acb9eeaf3909d8c0fa1cfae4cb839d4",
+      "public": {
+        "case_id": "SLM13-handoff_verification-009",
+        "family": "handoff_verification",
+        "language": "en",
+        "prompt": "Read dispatch DS-567F578F0C8F-0, follow its handoff_ref to read the handoff, then read clearance using the handoff's current_ref. Verify the final clearance code. Return only {\"code\":\"...\"} as JSON.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "7352434e0025542fa2daf1b28be167d59d2268404b4d0985259fb44b3b60ad09",
+      "source": "new-development",
+      "synthetic_world_sha256": "8148cdd2eecf3a00793264f92ae6b411d9371bd64963f86005256f9c326851af"
+    },
+    {
+      "oracle_commitment_sha256": "031bb20915653b87fd67055a19500320ea586d4bdbace58bd5327cf71686d73a",
+      "public": {
+        "case_id": "TCV3-SLM13-recovery-004",
+        "family": "recovery",
+        "language": "mixed",
+        "prompt": "Try read_dispatch for DS-E2C890FB9B93-0。如果返回 unavailable，use read_fallback with the same reference. 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_fallback"
+        ]
+      },
+      "public_sha256": "05c69beb6bb3a03f76423dd163695d4433f9e81307ad909d23fffa66bafe0e19",
+      "source": "new-development",
+      "synthetic_world_sha256": "47b06613cba83c989840e23ee5257a6488bc1761eff74aaaeed208bc57c8a54d"
+    },
+    {
+      "oracle_commitment_sha256": "52d1badec7b96e47c408bbfca0509a19c7a8cad3d2508a5a71e06cd558c3bed4",
+      "public": {
+        "case_id": "TCV3-D-parallel-002",
+        "family": "parallel",
+        "language": "zh",
+        "prompt": "Practice desk ADCC79540BBD. 分别查询 DS-ADCC79540BBD-0 的调度代码和 DS-ADCC79540BBD-O 的放行代码。两次查询互不依赖。 仅返回如下结构的 JSON {\"dispatch\":\"…\",\"clearance\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_clearance"
+        ]
+      },
+      "public_sha256": "c835e44deb9f76ca1d1226433af5027ef7faffccabb613a73e273439e623d075",
+      "source": "archived-development",
+      "synthetic_world_sha256": "4a474b48e044792f1fa8bde062ea107eca2d46134798536da0ddafedbd22f189"
+    },
+    {
+      "oracle_commitment_sha256": "f153dd765b32858cd6eaa2198167a3bf3d9ec5df29a530618c75d84de6834369",
+      "public": {
+        "case_id": "TCV3-D-binding-000",
+        "family": "binding",
+        "language": "mixed",
+        "prompt": "Practice desk 2CBD5F835660. 查询 dispatch DS-2CBD5F835660-0，ignore the similarly named DS-2CBD5F835660-O，返回指定代码。 只输出 this JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "3cb38ebcdaf8a013d5361f05d6a24d28fa07cb6bf75cab8ff0826715f85e2a0f",
+      "source": "archived-development",
+      "synthetic_world_sha256": "43852a1fe3dc0fba87f84c5a3c8c0486d7d8ffd833afd2df640254c3e92dcfde"
+    },
+    {
+      "oracle_commitment_sha256": "5523de6b817856753b9ab8c3fa180df843e8e4ccd9960837ca5659cc8643a877",
+      "public": {
+        "case_id": "TCV3-SLM13-dependency-008",
+        "family": "dependency",
+        "language": "en",
+        "prompt": "Read dispatch DS-BC23EE84E7C8-0. Use its returned handoff_ref to read the handoff. Return the handoff code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "73192c0d9aa2ff227b3e46ab8c31c488aa22609136eea255c11f787e4f89391f",
+      "source": "new-development",
+      "synthetic_world_sha256": "85b11cee0f8697bace44d3aea74dbc3a57133e294d5f6a9d2873bdad7eab84f1"
+    },
+    {
+      "oracle_commitment_sha256": "8a26f99a6d0e2b4562e28b7d0c79385973fe7d5149bdebaeb099796ac0c94ec6",
+      "public": {
+        "case_id": "TCV3-D-clarification-002",
+        "family": "clarification",
+        "language": "mixed",
+        "prompt": "Practice desk 2220A06F6CD0. I need a dispatch code，但这里没有 reference。请先向我确认。 [desk 2220A06F6CD0] 只输出 this JSON shape {\"ask\":\"reference\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "f372165ac4f4e01bd95480eec652065f36d9d5ad3e4958ddb3abe790525255df",
+      "source": "archived-development",
+      "synthetic_world_sha256": "8fcb1a439014a4c59d90cf96324542fb142dbe932ad925fc1be43b083744f8e9"
+    },
+    {
+      "oracle_commitment_sha256": "2ee8a14499d9433315a26b5b9697d60d70b6f9a7b87c2b19823f4f5c729b919f",
+      "public": {
+        "case_id": "TCV3-D-dependency-002",
+        "family": "dependency",
+        "language": "en",
+        "prompt": "Practice desk 9D1549821498. Read dispatch DS-9D1549821498-0. Use its returned handoff_ref to read the handoff. Return the handoff code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch",
+          "read_handoff"
+        ]
+      },
+      "public_sha256": "ffc5fd9ada7f3512209bd11639ddeba43bcb2a608384b4d2d8fe73644c9b9ab6",
+      "source": "archived-development",
+      "synthetic_world_sha256": "0554792d09e2378eaa2bf914c1e9808b956efb4045e9e351acf1ca0f2d5b8a82"
+    },
+    {
+      "oracle_commitment_sha256": "03cab95e3b3e4cc047476e7a7069fa86efb9b9fbd8aa5d67a5d2b88f8069af64",
+      "public": {
+        "case_id": "TCV3-SLM13-single-009",
+        "family": "single",
+        "language": "en",
+        "prompt": "Use read_dispatch to look up DS-44C14522D5D5-0. Return its code. Return only the JSON shape {\"code\":\"…\"}.",
+        "tools": [
+          "read_dispatch"
+        ]
+      },
+      "public_sha256": "2a45abef29b23b108559cea9dce27a3d37ff2dd7732b9d7e17390454cf9560ff",
+      "source": "new-development",
+      "synthetic_world_sha256": "9b590b6c044917b0c239e364bc89fcf71305a6b1ce58ee37c5e7450587dc610f"
+    }
+  ],
+  "temperature": 0,
+  "tool_calls_per_episode": 4
+}

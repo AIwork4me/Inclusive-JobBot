@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(ijslm13_attention_replay LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(ggml CONFIG REQUIRED)
+add_executable(ijslm13-attention-replay attention_replay.cpp)
+target_link_libraries(ijslm13-attention-replay PRIVATE ggml::ggml)

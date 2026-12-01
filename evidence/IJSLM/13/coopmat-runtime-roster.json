@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scope": "Uninstrumented R1-strict Vulkan runtime diagnostic, Original short/warm and targeted Off witnesses",
+  "short_warm_prompts_sha256": "e4e8af03f33f7f47ef213e8219ce701ec25946cca8e362c929e1d6285586b9af",
+  "off_roster_sha256": "0dddee58d63e97dae4d535bc358746452a5332974a3207d3516cb75cddc36db2",
+  "strict_manifest_sha256": "a4db339bc8e1d679c312feb8924e608e5a334b5944698723364dc74d076465d3",
+  "cells": {
+    "auto-baseline": {
+      "weights": [
+        "Original"
+      ],
+      "attention": "auto",
+      "environment": {},
+      "completions": 12
+    },
+    "auto-scalar": {
+      "weights": [
+        "Original"
+      ],
+      "attention": "auto",
+      "environment": {
+        "GGML_VK_DISABLE_COOPMAT": "1"
+      },
+      "completions": 12
+    },
+    "off-scalar": {
+      "weights": [
+        "Original",
+        "HA-O"
+      ],
+      "attention": "off",
+      "environment": {
+        "GGML_VK_DISABLE_COOPMAT": "1"
+      },
+      "completions": 20
+    }
+  },
+  "telemetry_probe_limit_per_process": 32,
+  "acceptance": "Separate short/warm recurrent-row controls and frozen native 1e-5 comparisons; no source repair or qualification promotion."
+}
