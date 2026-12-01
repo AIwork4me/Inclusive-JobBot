@@ -95,12 +95,12 @@ def synth_image(h: int, w: int, seed: int) -> np.ndarray:
 
 def preprocess(img: np.ndarray):
     """Mirror TextDetectorONNX._preprocess (limit 960 max, /32 rounding)."""
-    import cv2
+    from docvortex.image import resize_image
     src_h, src_w = img.shape[:2]
     ratio = min(960 / max(src_h, src_w), 1.0)
     resize_h = max(int(round(src_h * ratio / 32) * 32), 32)
     resize_w = max(int(round(src_w * ratio / 32) * 32), 32)
-    resized = cv2.resize(img, (resize_w, resize_h), interpolation=cv2.INTER_LINEAR)
+    resized = resize_image(img, (resize_w, resize_h))
     norm = resized.astype(np.float32) / 255.0
     norm = (norm - np.array([0.485, 0.456, 0.406], np.float32)) / \
         np.array([0.229, 0.224, 0.225], np.float32)
