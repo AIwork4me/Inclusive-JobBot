@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "artifact_id": "FIN011_B08_ABC_RETRIEVAL_FEASIBILITY",
+  "generated_utc": "2026-12-01T13:50:34Z",
+  "label": "RETRIEVAL_FEASIBILITY (no SLM authorized; deterministic checks only)",
+  "preregistration": {
+    "arms": {
+      "A": "full parsed context",
+      "B": "search-only (fixed queries)",
+      "C": "search + bounded locator read (fixed procedure)"
+    },
+    "required_evidence": {
+      "500,000.00": "合同总价",
+      "付款期限延长至验收后 60 日内": "补充条款 付款期限",
+      "1,993,827.07": "净利润",
+      "NON-DISCLOSURE": "non-disclosure",
+      "Period of Confidentiality": "confidentiality"
+    },
+    "rule": "evidence recall is a hard constraint; shorter context that loses evidence is a loss",
+    "note": "Arm D (Harness2 optimized routing) reserved for FIN06"
+  },
+  "rows": [
+    {
+      "doc": "synthetic/contracts/cn_contract_syn_01.pdf",
+      "required_evidence": [
+        "500,000.00",
+        "付款期限延长至验收后 60 日内"
+      ],
+      "short_id": "1cc1a52",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/contracts/cn_contract_syn_02.pdf",
+      "required_evidence": [
+        "500,000.00",
+        "付款期限延长至验收后 60 日内"
+      ],
+      "short_id": "9454745",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/contracts/cn_contract_syn_03.pdf",
+      "required_evidence": [
+        "500,000.00",
+        "付款期限延长至验收后 60 日内"
+      ],
+      "short_id": "c652697",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/contracts/cn_contract_syn_04.pdf",
+      "required_evidence": [
+        "500,000.00",
+        "付款期限延长至验收后 60 日内"
+      ],
+      "short_id": "dd319a5",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/contracts/cn_contract_syn_05.pdf",
+      "required_evidence": [
+        "500,000.00",
+        "付款期限延长至验收后 60 日内"
+      ],
+      "short_id": "5c39960",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/statements/cn_statement_syn_01.pdf",
+      "required_evidence": [
+        "1,993,827.07"
+      ],
+      "short_id": "09d02f6",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/statements/cn_statement_syn_02.pdf",
+      "required_evidence": [
+        "1,993,827.07"
+      ],
+      "short_id": "617c5f7",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "synthetic/statements/cn_statement_syn_03.pdf",
+      "required_evidence": [
+        "1,993,827.07"
+      ],
+      "short_id": "bfcb7ce",
+      "error": "MineruError: Requested parsed content is not cached."
+    },
+    {
+      "doc": "raw/CONTRACTNLI/extracted/contract-nli/raw/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf",
+      "required_evidence": [
+        "NON-DISCLOSURE",
+        "Period of Confidentiality"
+      ],
+      "short_id": "af83757",
+      "A": {
+        "context_chars": 15786,
+        "recall": 1.0,
+        "calls": 1,
+        "seconds": 0.15
+      },
+      "B": {
+        "context_chars": 632,
+        "recall": 0.0,
+        "calls": 2,
+        "seconds": 0.21
+      },
+      "C": {
+        "context_chars": 800,
+        "recall": 0.5,
+        "calls": 2,
+        "seconds": 0.21
+      }
+    }
+  ],
+  "summary": {
+    "A": {
+      "mean_context_chars": 15786.0,
+      "mean_recall": 1.0,
+      "mean_calls": 1.0,
+      "docs": 1
+    },
+    "B": {
+      "mean_context_chars": 632.0,
+      "mean_recall": 0.0,
+      "mean_calls": 2.0,
+      "docs": 1
+    },
+    "C": {
+      "mean_context_chars": 800.0,
+      "mean_recall": 0.5,
+      "mean_calls": 2.0,
+      "docs": 1
+    }
+  },
+  "interpretation": {
+    "primary_cn_set": "BLOCKED_QUEUE - doclib parse queue backlog prevented cache; CN contracts/statements remain the primary preregistered population for the FIN04 study",
+    "fallback_sample": "single cached document (Bosch NDA, basic tier), deterministic procedure",
+    "finding": "Arm B (search-only) cut context 25x but lost ALL required evidence (recall 0.0); Arm C (search + bounded locator read) halved context at recall 0.5; Arm A (full context) achieved recall 1.0 at 15,786 chars. On this sample the naive search-only interface is insufficient - the evidence-reading procedure and locator reads carry the recall. Evidence recall is the hard constraint.",
+    "validity_limits": "n=1 English NDA; snippets as returned by doclib search; not a model-level task-success claim"
+  }
+}

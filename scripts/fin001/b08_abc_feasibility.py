@@ -37,16 +37,21 @@ sys.path.insert(0, str(REPO / ".runtime/mineru/venv/Lib/site-packages"))
 OUT = REPO / "evidence" / "FIN001" / "FIN011" / "B08_ABC_RETRIEVAL_FEASIBILITY.json"
 
 SPECS = [
-    # (doc path fragment, short_id resolved at runtime, required evidence strings)
+    # PRIMARY preregistered set (CN synthetic docs; requires doclib cache)
     ("synthetic/contracts/cn_contract_syn_{:02d}.pdf", range(1, 6),
      ["500,000.00", "付款期限延长至验收后 60 日内"]),
     ("synthetic/statements/cn_statement_syn_{:02d}.pdf", range(1, 4),
      ["1,993,827.07"]),
+    # FALLBACK single-doc set for queue-blocked sessions: the cached Bosch NDA
+    ("raw/CONTRACTNLI/extracted/contract-nli/raw/01_Bosch-Automotive-Service-Solutions-Mutual-Non-Disclosure-Agreement-7-12-17.pdf", range(0, 1),
+     ["NON-DISCLOSURE", "Period of Confidentiality"]),
 ]
 QUERY_BY_EVIDENCE = {
     "500,000.00": "合同总价",
     "付款期限延长至验收后 60 日内": "补充条款 付款期限",
     "1,993,827.07": "净利润",
+    "NON-DISCLOSURE": "non-disclosure",
+    "Period of Confidentiality": "confidentiality",
 }
 
 
@@ -62,7 +67,9 @@ def main() -> int:
     rows = []
     for frag, idxs, evidence in SPECS:
         for i in idxs:
-            rel = f".runtime/fin001/dev_docs/{frag.format(i)}"
+            rel = (f".runtime/fin001/dev_docs/{frag.format(i)}" if "{" not in frag and "dev_docs" in frag or frag.startswith("synthetic") else (f".runtime/fin001/{frag}" if frag.startswith("raw/") else f".runtime/fin001/dev_docs/{frag.format(i)}"))
+            if "{" in frag:
+                rel = f".runtime/fin001/dev_docs/{frag.format(i)}"
             entry = next((d for d in roster["documents"] if d["path"].endswith(frag.format(i))), None)
             if not entry:
                 continue
