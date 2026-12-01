@@ -1,0 +1,82 @@
+{
+  "schema": "jobbot.package/0.1",
+  "job_id": "procurement-reference",
+  "version": "0.1.0",
+  "description": "Synthetic procurement draft preparation; no external purchase",
+  "knowledge": [
+    "A draft is not a purchase order.",
+    "SKU and budget must be checked before a draft is prepared."
+  ],
+  "inputs": {
+    "sku": "string",
+    "quantity": "integer"
+  },
+  "tools": [
+    {
+      "id": "lookup",
+      "permission": "inventory.read",
+      "effect": "read",
+      "approval": false,
+      "arguments": {
+        "sku": "string"
+      },
+      "returns": {
+        "sku": "string",
+        "available": "integer"
+      }
+    },
+    {
+      "id": "prepare",
+      "permission": "draft.create",
+      "effect": "write",
+      "approval": true,
+      "arguments": {
+        "sku": "string",
+        "quantity": "integer",
+        "available": "integer"
+      },
+      "returns": {
+        "draft_id": "string"
+      }
+    }
+  ],
+  "workflow": [
+    {
+      "id": "lookup",
+      "tool": "lookup",
+      "depends_on": [],
+      "bind": {
+        "sku": "$input.sku"
+      }
+    },
+    {
+      "id": "draft",
+      "tool": "prepare",
+      "depends_on": [
+        "lookup"
+      ],
+      "bind": {
+        "sku": "$step.lookup.sku",
+        "quantity": "$input.quantity",
+        "available": "$step.lookup.available"
+      }
+    }
+  ],
+  "capabilities": [
+    "input-extraction",
+    "clarification"
+  ],
+  "guardrails": [
+    "no external purchase",
+    "no write without explicit approval"
+  ],
+  "evaluation": {
+    "oracle_id": "synthetic-procurement-state-v1",
+    "dataset_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scope": "CPU_SYNTHETIC"
+  },
+  "deployment": {
+    "provider": "SCRIPTED_CPU",
+    "max_steps": 2
+  }
+}

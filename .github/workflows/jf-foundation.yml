@@ -1,0 +1,50 @@
+name: JobBot Factory candidate (CPU)
+on:
+  push:
+    branches:
+      - 'engineering/jf*'
+      - 'codex/ij0-tool-calling'
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/tools/scan_sensitive.py
+      - name: Verify extraction provenance
+        shell: python
+        run: |
+          import json, pathlib, subprocess
+          for name in ("EAE_CORE_PROVENANCE.json", "JF03_PROVENANCE.json"):
+              path = pathlib.Path("docs/consolidation") / name
+              if not path.is_file():
+                  raise SystemExit('required provenance manifest missing: ' + str(path))
+              m = json.loads(path.read_text(encoding="utf-8"))
+              for item in m["copied_blobs"]:
+                  for ref in ("HEAD", m["source_commit"]):
+                      actual = subprocess.check_output(["git","rev-parse",ref+":"+item["path"]],text=True).strip()
+                      if actual != item["git_blob_sha"]:
+                          raise SystemExit("source provenance mismatch: " + item["path"])
+      - name: EAE CPU tests
+        run: python -m unittest discover -s tests/ij_eval_assurance -p "test_*.py" -v
+      - name: Factory component tests
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          for folder in ("tests/jf_contract", "tests/ij_nano", "tests/jf_harness", "tests/jf_integration"):
+              if not pathlib.Path(folder).is_dir():
+                  raise SystemExit("required test suite missing: " + folder)
+              subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", folder, "-p", "test_*.py", "-v"], check=True)

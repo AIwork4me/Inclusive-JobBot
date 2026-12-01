@@ -1,0 +1,7 @@
+# CL00/CL02 — integrate the already-merged Factory stack
+
+Tracks #27/#21. Default 3995a5f28a8acbb94a5d85c8bd9bcdb0da84b4ff contains #19 only (plus governance). The complete #26 merge 6e49b5591a568a7f5c645149bdb04c80283ba8cc has exactly 40 additional blobs, no missing or changed default blobs. The component PRs were merged into their immediate parents after those parents had already merged; merged metadata was not proof of default-branch integration.
+
+This integration commit preserves both default and complete stack ancestry. Exactly 40 source/test/doc/workflow blobs are copied byte-for-byte; the only additional files are this integration note, machine-readable provenance manifest and closure CI. No research branch imported, no original file deleted, no model runtime or certificates. Source component PR heads remain traceable. The prior source/test validation (38 copied blobs) and 216-test CPU suite remain required. Independent technical review remains a prerequisite under governance; owner-directed integration is not a formal qualification.
+
+Acceptance: compare actual default and source trees; verify all 40 imported bytes, source commit ancestry and each component head, 38 existing source blobs, CPU tests on both platforms and privacy scan. After merge, inspect actual default tree and push CI rather than trusting PR state. Do not start production work or physical experiments from CPU evidence. No >99% / 1/10 claim.
