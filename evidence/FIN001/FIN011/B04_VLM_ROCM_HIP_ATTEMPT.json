@@ -1,0 +1,38 @@
+{
+ "schema": "FIN011_B04_VLM_ROCM_HIP_ATTEMPT/v1",
+ "generated_utc": "2026-12-01T20:30:00Z",
+ "specification": "FIN-001 v0.4.0, FIN01.1 B04 (MinerU VLM on ROCm 10.2 / HIP)",
+ "verdicts": {
+  "rocm102_hip_vlm": "BLOCKED",
+  "blocked_reason": "no C++ toolchain on this host (B-005, owner decision required) to build the source-pinned llama.cpp HIP engine; the bundled mineru_llama_cpp 0.2.3 ships a Vulkan-only Windows build, which is NOT the declared profile and is explicitly disallowed as a substitute",
+  "artifacts_prepared": "VLM GGUF weights acquisition attempted in parallel (see vlm_artifacts)"
+ },
+ "reuse_source": {
+  "repository": "https://github.com/AIwork4me/MinerU-ROCm",
+  "cloned_ref": "main@5057cef4756ceedd0be4d3dfe68bec4fe27c64e1 (shallow)",
+  "verified_windows_result": "vlm-llamacpp windows-hip (Strix Halo gfx1151, HIP SDK ROCm 7.2.1): OmniDocBench v1.6 overall 95.46, model_card.windows-hip.json, bundle results/omnidocbench/v16/windows-hip/",
+  "llama_cpp_build": {
+   "build": "b9892",
+   "commit": "ee445f93d8a0a5033a46d1960e901ef5caec9a41",
+   "llama_server_sha256": "aaf567c3f717614370e013e3e28e0a668c9c77a00b11f65932c273f98f121c68",
+   "server_script": "scripts/serve_vlm_llamacpp_windows.ps1",
+   "fixed_args": "-c 8192 -np 1 -ngl all -fa on --image-min-tokens 1024 --image-max-tokens 1600 --special -a mineru-pro",
+   "gpu_backend_proof_pattern": "ggml-hip.dll + amdhip64_7.dll + rocblass.dll loaded (verify on this host at execution time)",
+   "host_deltas": [
+    "verified run used gfx1151 + HIP SDK ROCm 7.2.1; this host is gfx1100 + ROCm 10.2 user-mode wheels with the official Adrenalin 26.11.2 driver NOT installed (B-010) - both deltas must be re-validated on real execution, never assumed",
+    "no prebuilt binary is published in the MinerU-ROCm releases; the binary was produced on the authoring machine"
+   ]
+  },
+  "unblock_path": "machine owner installs VS 2022 Build Tools with C++ workload (B-005) and decides the driver question (B-010); then build llama.cpp b9892 for gfx1100 HIP per the recipe above and run the B04 admission with component placement evidence (vision encoder, projector, language model) via the C01 v2 contract"
+ },
+ "vlm_artifacts": {
+  "gguf_repo": "jinzhenj/MinerU2.5-Pro-2605-1.2B-GGUF (via MinerU model registry)",
+  "files": ["MinerU2.5-Pro-2605-1.2B-Q8_0.gguf", "mmproj-MinerU2.5-Pro-2605-1.2B-Q8_0.gguf"],
+  "acquisition": "see evidence/FIN001/FIN011/B04_VLM_MODEL_MANIFEST.json when complete"
+ },
+ "bundled_engine_facts": {
+  "package": "mineru_llama_cpp 0.2.3 (pinned by mineru 4.2.3)",
+  "windows_backend": "Vulkan only (llama-server.exe + ggml-vulkan.dll)",
+  "decision": "Vulkan execution is a disallowed route for the declared HIP profile; recorded, not used as a substitute (spec v0.4.0 section 1.2)"
+ }
+}
