@@ -1,0 +1,5 @@
+# Job Package v0.1 — deliberately narrow CPU contract
+
+Tracks #21. Defines job identity/version, knowledge, inputs, typed tools (read/write, permission, approval), ordered acyclic workflow, explicit input/prior-step references, required capabilities, guardrail descriptions, evaluation identity and bounded deployment. All fields are closed; duplicate JSON keys, unknown refs, forward/cyclic dependencies, invalid types, unapproved writes, unqualified deployment or evaluation scope fail closed. Canonical serialization gives an immutable digest.
+
+The example procurement package is synthetic; the placeholder dataset digest is not a certified dataset. No external API or purchase, no GPU or product qualification. Knowledge/guardrail strings are declarative; enforced policy resides in trusted tools and approved contracts. Only scalar string/integer/boolean fields and direct declared references are implemented; complex schema, human clarification, approval authority, provenance and production profiles need follow-up. JF03 integrates the trusted gateway; independent EAE qualification remains mandatory.

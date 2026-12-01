@@ -1,0 +1,51 @@
+name: Factory mainline integration identity (CPU)
+on:
+  push:
+    branches:
+      - engineering/jf-closure-mainline
+      - codex/ij0-tool-calling
+    paths:
+      - docs/consolidation/CL00_MAINLINE_PROVENANCE.json
+      - .github/workflows/jf-mainline-integration.yml
+  pull_request:
+    branches:
+      - codex/ij0-tool-calling
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'pull_request' || github.head_ref == 'engineering/jf-closure-mainline'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify integration source and complete blob roster
+        shell: python
+        run: |
+          import json, pathlib, subprocess
+          x = json.loads(pathlib.Path("docs/consolidation/CL00_MAINLINE_PROVENANCE.json").read_text(encoding="utf-8"))
+          def git(*args):
+              return subprocess.check_output(["git",*args],text=True).strip()
+          assert x["schema"] == "jobbot.mainline-integration/1"
+          assert x["scope"] == "CPU_ENGINEERING_CANDIDATE_ONLY"
+          assert git("rev-parse",x["source"]+"^{tree}") == x["source_tree"]
+          for ref in [x["source"],x["base"]] + [p["head"] for p in x["components"]]:
+              subprocess.run(["git","merge-base","--is-ancestor",ref,"HEAD"],check=True)
+          rows=x["added_blobs"]
+          assert len(rows)==len({r["path"] for r in rows})==40
+          expected=set(git("diff","--name-only",x["base"],x["source"]).splitlines())
+          assert expected=={r["path"] for r in rows}
+          for row in rows:
+              for ref in ("HEAD",x["source"]):
+                  assert git("rev-parse",ref+":"+row["path"]) == row["git_blob_sha"], row["path"]
+          print("PASS: 40/40 imported blobs, 5 component heads, source and base ancestry")
+      - run: python scripts/tools/scan_sensitive.py
