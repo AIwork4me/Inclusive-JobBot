@@ -29,7 +29,7 @@ jobs:
           for name in ("EAE_CORE_PROVENANCE.json", "JF03_PROVENANCE.json"):
               path = pathlib.Path("docs/consolidation") / name
               if not path.is_file():
-                  continue
+                  raise SystemExit('required provenance manifest missing: ' + str(path))
               m = json.loads(path.read_text(encoding="utf-8"))
               for item in m["copied_blobs"]:
                   for ref in ("HEAD", m["source_commit"]):
@@ -43,5 +43,6 @@ jobs:
         run: |
           import pathlib, subprocess, sys
           for folder in ("tests/jf_contract", "tests/ij_nano", "tests/jf_harness", "tests/jf_integration"):
-              if pathlib.Path(folder).is_dir():
-                  subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", folder, "-p", "test_*.py", "-v"], check=True)
+              if not pathlib.Path(folder).is_dir():
+                  raise SystemExit("required test suite missing: " + folder)
+              subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", folder, "-p", "test_*.py", "-v"], check=True)

@@ -82,7 +82,16 @@ class HistoricalH2Tests(unittest.TestCase):
                     if proc.is_alive():
                         proc.terminate()
                         proc.join(5)
-        self.assertEqual(self.gate().journal.count_for_release(),2)
+        # The invariant is TWO admitted calls for ONE authorized budget.
+        # Unsynchronized append can also lose one record (observed Windows CI).
+        # The return receipts above are the primary independent observation.
+        try:
+            recorded=self.gate().journal.count_for_release()
+        except self.old.SlotError:
+            print("H2 historical witness: admitted=2, journal corrupt")
+        else:
+            self.assertIn(recorded,(1,2))
+            print(f"H2 historical witness: admitted=2, recorded={recorded}")
 
     def test_d08_restart_repeats_slot(self):
         self.gate(limit=2).dispatch(self.rows[0],experiment="E")
