@@ -22,11 +22,29 @@ import hashlib
 import os
 import posixpath
 import shutil
+import sys
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 CHUNK = 1 << 20
+
+
+def _long_path(path: Path) -> str:
+    """Windows extended-length path (\\?\\ prefix) so deep extraction trees
+    are not truncated by MAX_PATH. No-op semantics on other platforms."""
+    s = str(path.resolve())
+    if sys.platform == "win32" and not s.startswith("\\\\?\\"):
+        return "\\\\?\\" + s
+    return s
+
+
+def _mkdir_long(path: Path) -> None:
+    Path(_long_path(path)).mkdir(parents=True, exist_ok=True)
+
+
+def _open_long(path: Path):
+    return open(_long_path(path), "wb")
 
 #: Conservative extraction bounds (configurable per call).
 DEFAULT_MAX_TOTAL_BYTES = 8 << 30          # 8 GiB
@@ -241,10 +259,10 @@ def safe_extract(archive: Path, target: Path, *,
             if not str(out.resolve()).startswith(resolved_target):
                 raise AcquisitionError(f"archive member escapes target: {name!r}")
             if info.is_dir():
-                out.mkdir(parents=True, exist_ok=True)
+                _mkdir_long(out)
                 continue
-            out.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(info) as src, out.open("wb") as dst_fh:
+            _mkdir_long(out.parent)
+            with zf.open(info) as src, _open_long(out) as dst_fh:
                 shutil.copyfileobj(src, dst_fh, CHUNK)
             written.append(name)
     return {"file_count": len(written), "bytes": total, "members": written[:400],
