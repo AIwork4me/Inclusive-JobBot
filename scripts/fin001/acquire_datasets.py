@@ -25,7 +25,7 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def download(url: str, dest: Path, expected_bytes: int | None) -> tuple[str, int]:
+def download(url: str, dest: Path, expected_bytes: int | None, timeout: int = 120) -> tuple[str, int]:
     """Resume-aware download. Returns (sha256, bytes)."""
     part = dest.with_suffix(dest.suffix + ".part")
     if dest.exists() and (expected_bytes is None or dest.stat().st_size == expected_bytes):
@@ -36,7 +36,7 @@ def download(url: str, dest: Path, expected_bytes: int | None) -> tuple[str, int
         headers["Range"] = "bytes=%d-" % have
     req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             mode = "ab" if have and resp.status == 206 else "wb"
             if mode == "wb":
                 have = 0
@@ -110,7 +110,8 @@ def main(argv=None) -> int:
         art = {"url": item["url"], "path": str(dest.relative_to(root)).replace("\\", "/"),
                "sha256": "0" * 64, "bytes": 0, "file_count": 0, "status": "FAILED"}
         try:
-            digest, size = download(item["url"], dest, item.get("expected_bytes"))
+            digest, size = download(item["url"], dest, item.get("expected_bytes"),
+                                    int(item.get("timeout_seconds", 120)))
             if item.get("expected_sha256") and digest != item["expected_sha256"]:
                 raise ValueError("sha256 mismatch: got %s expected %s" % (digest, item["expected_sha256"]))
             art["sha256"] = digest

@@ -24,7 +24,7 @@ LICENSE" was never read as permission for the data.
 - No verbatim reproduction of personal fields in any report or evidence file.
 - `scripts/tools/scan_sensitive.py` reports **0 findings** over the tracked tree after the
   evidence redaction pass (user paths and host name removed from HW00/HW01).
-- CUAD is the only dataset pinned by digest; it is admitted for internal research,
+- CUAD and FinQA are pinned by digest; both are admitted for internal research,
   commercial-oriented evaluation, SFT and adapter work **with attribution**, but not for
   raw redistribution.
 

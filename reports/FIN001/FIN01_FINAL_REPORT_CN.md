@@ -47,9 +47,9 @@
 ## D. 公开数据集清单
 
 - 发现 **20**；许可已核实 **13**；无法核实 **7**。
-- **ADMITTED 1**（CUAD, CC BY 4.0, 已按 sha256 固定）；**RESTRICTED 8**；**QUARANTINED 11**。
+- **ADMITTED 2**（CUAD, CC BY 4.0；FinQA, MIT，均按 sha256 固定）；**RESTRICTED 7**；**QUARANTINED 11**。
 - 隔离原因包括：SCID 的 CC BY-NC-SA 4.0、OmniDocBench 的“仅研究、不得商用”、FinanceBench 的 CC BY-NC-4.0、FinEval 的 GitHub 与 HF 许可冲突。
-- 实际下载字节：**18,309,308 B**。
+- 实际下载字节：**127,472,839 B**，共 5 个文件（CUAD 1 个、FinQA 4 个），全部 sha256 校验通过；FATURA 因传输速率过慢转为 DEFERRED，保留断点文件。
 - 关键结论：**不存在**可作为 JT01-JT08 交易级真值的公开中文数据；该真值只能来自 FIN03 合成账本工厂。
 
 ## E. 金融知识工程

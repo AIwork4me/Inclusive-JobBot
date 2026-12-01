@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "manifest_id": "FIN01_DATASET_MANIFEST",
-  "generated_utc": "2026-12-01T06:01:10Z",
+  "generated_utc": "2026-12-01T06:11:34Z",
   "acquisition_run": {
-    "run_id": "ACQ-20261201T060106Z",
+    "run_id": "ACQ-20261201T061134Z",
     "host_role": "research workstation, Windows 11, AMD RX 7900 XTX host",
     "os": "Windows 11 Pro 10.0.26300",
     "python": "3.12.10",
     "script": "scripts/fin001/acquire_datasets.py",
-    "script_sha256": "aa00a3a20fb7fde886614f95219df3742cf8b8725c37f96337f0e6ffd2cda4da",
+    "script_sha256": "a7f8a7e4e44c30b20900ad4bca1752ea67e658ef3fc6bf80f0440db42bb1ddd1",
     "network_notes": "pypi.org, stable.repo.amd.com, github.com and raw.githubusercontent.com reachable. GitHub REST API returned empty trees from this host during the run, which limited URL resolution for three datasets; see gaps."
   },
   "totals": {
-    "entries": 1,
-    "artifacts": 1,
-    "bytes": 18309308,
-    "verified": 1,
+    "entries": 5,
+    "artifacts": 5,
+    "bytes": 127472839,
+    "verified": 5,
     "failed": 0
   },
   "entries": [
@@ -57,15 +57,106 @@
         }
       ],
       "notes": "CC BY 4.0 per repository; attribution required."
+    },
+    {
+      "dataset_id": "FINQA",
+      "admission_state": "ADMITTED",
+      "source_url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/dev.json",
+      "release": "dev",
+      "split": "dev",
+      "verified": true,
+      "storage": "LOCAL_OUTSIDE_GIT",
+      "artifacts": [
+        {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/dev.json",
+          "path": ".runtime/fin001/raw/FINQA/dev.json",
+          "sha256": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+          "bytes": 10954658,
+          "file_count": 1,
+          "status": "VERIFIED",
+          "inventory": {
+            "file_count": 1
+          }
+        }
+      ],
+      "notes": "MIT per repository LICENSE."
+    },
+    {
+      "dataset_id": "FINQA",
+      "admission_state": "ADMITTED",
+      "source_url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/test.json",
+      "release": "test",
+      "split": "test",
+      "verified": true,
+      "storage": "LOCAL_OUTSIDE_GIT",
+      "artifacts": [
+        {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/test.json",
+          "path": ".runtime/fin001/raw/FINQA/test.json",
+          "sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+          "bytes": 14395143,
+          "file_count": 1,
+          "status": "VERIFIED",
+          "inventory": {
+            "file_count": 1
+          }
+        }
+      ],
+      "notes": "MIT per repository LICENSE."
+    },
+    {
+      "dataset_id": "FINQA",
+      "admission_state": "ADMITTED",
+      "source_url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/private_test.json",
+      "release": "private_test",
+      "split": "private_test",
+      "verified": true,
+      "storage": "LOCAL_OUTSIDE_GIT",
+      "artifacts": [
+        {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/private_test.json",
+          "path": ".runtime/fin001/raw/FINQA/private_test.json",
+          "sha256": "94dfd3f82aeeb91835da7a161c5d64b9223ed3c630a27457cf5695da2ee24756",
+          "bytes": 5597114,
+          "file_count": 1,
+          "status": "VERIFIED",
+          "inventory": {
+            "file_count": 1
+          }
+        }
+      ],
+      "notes": "MIT per repository LICENSE."
+    },
+    {
+      "dataset_id": "FINQA",
+      "admission_state": "ADMITTED",
+      "source_url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/train.json",
+      "release": "train",
+      "split": "train",
+      "verified": true,
+      "storage": "LOCAL_OUTSIDE_GIT",
+      "artifacts": [
+        {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/train.json",
+          "path": ".runtime/fin001/raw/FINQA/train.json",
+          "sha256": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+          "bytes": 78216616,
+          "file_count": 1,
+          "status": "VERIFIED",
+          "inventory": {
+            "file_count": 1
+          }
+        }
+      ],
+      "notes": "MIT per repository LICENSE."
     }
   ],
   "gaps": [
-    "TAT-QA: SKIPPED_UNAVAILABLE - Raw file path could not be resolved: GitHub API returned no tree for the repository from this host (rate limited), and both guessed dataset_raw/*.zip paths returned HTTP 404. Recorded, not silently dropped.",
-    "FinQA: SKIPPED_UNAVAILABLE - Raw archive path unresolved for the same reason; the repository tree API returned an empty entry list from this host.",
-    "FATURA: SKIPPED_UNAVAILABLE - Zenodo record API returned no file list from this host.",
+    "TAT-QA: SKIPPED_UNAVAILABLE - The dataset directory listing could not be read from this host: the GitHub contents API returned an error object rather than a listing, so no file URL could be pinned. Recorded, not silently dropped.",
     "SCID: SKIPPED_LICENSE - Non-commercial licence (CC BY-NC-SA 4.0) plus share-link access code; quarantined, not downloaded.",
     "OmniDocBench: SKIPPED_LICENSE - README states research-only, not for commercial use; repository licence Apache-2.0 covers code only. Quarantined.",
     "DocVQA: SKIPPED_UNAVAILABLE - Registration-gated; terms not displayed without an account.",
-    "SROIE: SKIPPED_UNAVAILABLE - Registration-gated at the official RRC page; no licence text at source."
+    "SROIE: SKIPPED_UNAVAILABLE - Registration-gated at the official RRC page; no licence text at source.",
+    "FATURA: SKIPPED_UNAVAILABLE - Deferred during this run for transfer-rate reasons only; not a licence or rights problem. See the deferred list."
   ]
 }
