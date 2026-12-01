@@ -18,6 +18,8 @@ from contextlib import contextmanager
 from evaluation.aeve.runtime import ROOT, canonical
 
 PUBLICATION = "0597fb9d593f3db3e9885086091844580ca20d56"
+# First SDK-free replay fix, before execution source drift. Original evidence remains bound to PUBLICATION.
+REPLAY = "3424efad2305e8ba73b2591b6f5f008341b93866"
 EVIDENCE = (
     "evidence/IJSLM/physical-followup",
     "evidence/IJSLM/sdk-extension/qualification.json",
@@ -82,11 +84,12 @@ def historical_checkout():
     verify_live_evidence_bytes()
     with tempfile.TemporaryDirectory(prefix="ijslm-history-") as tmp:
         work = Path(tmp) / "snapshot"
-        git("worktree", "add", "--detach", str(work), PUBLICATION)
+        git("worktree", "add", "--detach", str(work), REPLAY)
         try:
             actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=work, text=True).strip()
-            if actual != PUBLICATION:
+            if actual != REPLAY:
                 raise ValueError("historical checkout identity differs")
+            verify_live_evidence_bytes(work)
             yield work
         finally:
             # Remove only this disposable, isolated checkout, never a user worktree.
