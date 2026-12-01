@@ -81,11 +81,19 @@ basic 档 PASS：managed 引擎 + 路由钩子（rec/cls/unet@EP；det/seal_det/
 
 ## J. B07 物理准入（60 文档）
 
-冻结名册 66 项（60 OCR + 6 原生 XML）。运行细节见 B07_ADMISSION_RUN.json：allocated/attempted/completed/valid_output/failed 全量保留，无槽位替换、无分母收缩；冷解 p50/p95、暖访问时延逐槽记录；native XML 槽走 A03 校验器（XXE 安全/命名空间/精度）。代表性子集三次独立新进程重复执行与 VRAM 峰值：NOT_RUN（如实记录；会话时间约束），列入遗留。
+冻结名册 66 项（60 OCR + 6 原生 XML）。执行方式：直调引擎、每文档独立新进程（无 doclib 队列；此前队列积压 137 任务被如实记录为运行学发现），支持断点续跑（PASS 槽缓存）。细节见 B07_ADMISSION_RUN.json：allocated/attempted/completed/valid_output/failed 全量保留，无槽位替换、无分母收缩；逐槽冷时延（含新进程模型初始化与 EP 编译）、页/块计数；native XML 槽走 A03 校验器（XXE 安全/命名空间/精度）。冒烟已证：CN 合成发票 basic 档 1 页 13 块 PASS（164.8s 冷进程）；FATURA 真实发票图像经 image→PDF 包装后 PASS（295.8s）。代表性子集三次独立新进程重复执行与 VRAM 峰值：NOT_RUN（会话时间约束），列入遗留 §M。运行中断点续跑中，最终数字以证据文件为准。
 
 ## K. B08 Agent-first A/B/C
 
-确定性检索可行性（无 SLM 被授权，不称模型任务成功）：预登记事实（合同总价 500,000.00、第 3 页修订条款 60 日、报表净利润 1,993,827.07）；A=全文 / B=搜索 / C=搜索+定位符有界读；证据召回为硬约束。数字见 B08_ABC_RETRIEVAL_FEASIBILITY.json；Arm D 留待 FIN06。
+确定性检索可行性（无 SLM 被授权，不称模型任务成功）。预登记主集合（CN 合同 500,000.00/修订 60 日、报表净利润 1,993,827.07）被 doclib 队列积压阻塞（BLOCKED_QUEUE，如实记录）；回退样本（已缓存 Bosch NDA，basic 档）实测：
+
+| Arm | 上下文字符 | 证据召回 | 调用数 |
+|---|---|---|---|
+| A 全文 | 15,786 | 1.00 | 1 |
+| B 仅搜索 | 632（省 25×） | **0.00** | 2 |
+| C 搜索+定位符读 | 800 | 0.50 | 2 |
+
+结论：该样本上 naive 仅搜索接口以 25× 上下文缩减换取**全部证据丢失** —— 任务书"省 token 不得丢证据"的实证；定位符有界读承担召回。n=1 英文 NDA、程序固定未调参，为 FIN04 预研而非因果结论；Arm D 留待 FIN06。
 
 ## L. C00–C04 独立保障
 
