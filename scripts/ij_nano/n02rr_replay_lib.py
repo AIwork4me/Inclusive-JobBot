@@ -128,6 +128,29 @@ def validate_stage(stage, idx: int) -> None:
             f"stage[{idx}].latency_s is {lat!r}, not a non-negative number")
 
 
+def portable_artifact_path(relative: str, root: pathlib.Path = ROOT) -> pathlib.Path:
+    """Resolve legacy Windows or POSIX relative paths without changing records.
+
+    Refuse drive-relative, absolute, traversal, alternate streams and symlink
+    escapes. The caller still verifies the actual artifact hash and trial id.
+    """
+    if not isinstance(relative, str) or not relative or "\x00" in relative:
+        raise ArtifactIntegrityError(ArtifactIntegrityError.REJECT_UNPARSEABLE,
+                                     "invalid artifact path")
+    path = relative.replace("\\", "/")
+    parts = path.split("/")
+    if (path.startswith("/") or pathlib.PureWindowsPath(relative).drive
+            or any(p in ("", ".", "..") or ":" in p for p in parts)):
+        raise ArtifactIntegrityError(ArtifactIntegrityError.REJECT_UNPARSEABLE,
+                                     "artifact path is not a safe relative path")
+    base = root.resolve()
+    target = base.joinpath(*parts).resolve()
+    if not target.is_relative_to(base):
+        raise ArtifactIntegrityError(ArtifactIntegrityError.REJECT_UNPARSEABLE,
+                                     "artifact path escapes repository")
+    return target
+
+
 def load_artifact(path: pathlib.Path, expected_sha256: str | None = None,
                   expected_trial_id: str | None = None) -> dict:
     """Load and fully validate a persisted response artifact. Returns the
@@ -226,7 +249,7 @@ class ReplayEngine:
         c, arms, scorer = self.c, self.arms, self.scorer
         model, arm, task_id, budget = (row["model"], row["arm"],
                                        row["task_id"], row["budget"])
-        art_path = ROOT / row["response_artifact"]
+        art_path = portable_artifact_path(row["response_artifact"])
         expected_tid = (source_row or row)["trial_id"]
         art = load_artifact(art_path, row["response_artifact_sha256"],
                             expected_tid)

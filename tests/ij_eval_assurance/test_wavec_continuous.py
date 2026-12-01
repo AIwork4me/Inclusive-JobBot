@@ -45,7 +45,9 @@ class WaveCBase(unittest.TestCase):
     state + trusted evidence artifacts on disk."""
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir=str(ROOT / ".runtime"))
+        runtime_dir = ROOT / ".runtime"
+        runtime_dir.mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=str(runtime_dir))
         self.addCleanup(self.tmp.cleanup)
         self.dir = pathlib.Path(self.tmp.name)
         self.evid_files = []
