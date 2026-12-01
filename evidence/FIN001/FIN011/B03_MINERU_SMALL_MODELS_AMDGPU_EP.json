@@ -254,13 +254,15 @@
     "combined": "FIN01_HW_MINERU_AMDGPU_EP_PARTIAL_5OF8_PASS",
     "policy_deviations": [
       "upstream MinerU pins win32 ocr_det to the CPU route for its DML path; with the AMDGPU provider attached through SessionOptions det executes on the EP as well - explicit, recorded, not a silent fallback"
-    ]
+    ],
+    "component_routing_in_pipeline": "AMDGPU EP: ocr_rec, table cls, unet | CPU explicit: det, seal_det (recompile pathology), layout (AV), mfr (layout rejection), slanet (dynamic Tile)"
   },
   "failure_analysis": {
     "mineru.onnx.mfr": "MIGraphX (EP backend) check_shapes.hpp:254 'standard: loop: Shapes are not in standard layout' - EP-side tensor-layout rejection; reproducer: this script --component mineru.onnx.mfr",
     "mineru.onnx.table_slanet": "MIGraphX checks.cpp:35 'PARSE_TILE: dynamic shape is not supported' - EP-side dynamic-shape Tile parse failure; reproducer: --component mineru.onnx.table_slanet",
     "mineru.onnx.layout": "native access violation (0xC0000005) inside the EP while executing PP-DocLayoutV2; reproducer: --component mineru.onnx.layout; no graph rewrite attempted (spec forbids semantic changes for admission)",
-    "least_invasive_repair_assessment": "all three failures are inside the AMDGPU EP's MIGraphX/HIP compilation path, not in MinerU or the graphs; repair belongs upstream (AMD onnxruntime-ep-amdgpu / MIGraphX), not in this mission"
+    "least_invasive_repair_assessment": "all three failures are inside the AMDGPU EP's MIGraphX/HIP compilation path, not in MinerU or the graphs; repair belongs upstream (AMD onnxruntime-ep-amdgpu / MIGraphX), not in this mission",
+    "pipeline_level_finding_2026_12_01": "ocr_det/seal_det PASS at fixed shapes in isolation, but in the real pipeline every OCR crop has a different shape and MIGraphX recompiles per shape (36-63 s/crop, managed engine log); upstream pins win32 det to CPU for its DML route for the same reason. B05/B07 routing therefore places det/seal_det on CPU explicitly (policy alignment, recorded, not silent), keeping ocr_rec/table/unet on the AMDGPU EP."
   },
   "device": {
     "backend": "WINML_AMDGPU_EP",
