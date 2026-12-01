@@ -379,6 +379,62 @@ def hw_component(**over: Any) -> dict[str, Any]:
     return base
 
 
+#: Family components that back each summary verdict key in the GO fixture.
+#: Every learned entry carries a run-bound witness so the fixture satisfies
+#: the C00 witness-binding invariant honestly.
+HW_GO_RUN_ID = "HW01-20261201T000000Z-abcdef"
+
+
+def _learned_component(component_id: str, engine: str, pipeline: str, **over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "component_id": component_id,
+        "engine": engine,
+        "pipeline": pipeline,
+        "backend": "ROCm_HIP",
+        "device": "AMD Radeon RX 7900 XTX",
+        "is_learned_model": True,
+        "tensor_device": "cuda:0",
+        "gpu_execution_witness": [
+            {"kind": "PROFILER_KERNEL", "value": "hip kernel dispatch on gfx1100",
+             "source": "in-process profiler", "run_id": HW_GO_RUN_ID},
+            {"kind": "ENGINE_LOG_OFFLOAD", "value": "all layers offloaded",
+             "source": "engine log", "run_id": HW_GO_RUN_ID},
+        ],
+        "model_artifact_sha256": SHA_A,
+        "input_digest": SHA_B,
+        "output_schema_valid": True,
+        "locator_valid": True,
+        "verdict": "PASS",
+    }
+    base.update(over)
+    return base
+
+
+def _go_components() -> list[dict[str, Any]]:
+    return [
+        hw_component(),
+        _learned_component("mineru.small_models", "MinerU", "basic/standard small models"),
+        _learned_component("mineru.vlm", "MinerU", "standard/advanced VLM"),
+        _learned_component("mineru.pipeline", "MinerU", "document pipeline"),
+        _learned_component("paddleocr.learned", "PaddleOCR", "layout + OCR"),
+        _learned_component("paddleocr.vlm", "PaddleOCR", "PaddleOCR-VL 1.6"),
+        _learned_component("paddleocr.pipeline", "PaddleOCR", "document pipeline"),
+        {
+            "component_id": "native.parsing",
+            "engine": "Native",
+            "pipeline": "native structured parsing",
+            "backend": "NATIVE_XML",
+            "device": "host CPU",
+            "is_learned_model": False,
+            "gpu_execution_witness": [],
+            "input_digest": SHA_B,
+            "output_schema_valid": True,
+            "locator_valid": True,
+            "verdict": "PASS",
+        },
+    ]
+
+
 def hw_evidence(**over: Any) -> dict[str, Any]:
     controls = [
         {"control_id": "NC-%02d" % i, "description": "negative control %d" % i, "simulated": True,
@@ -387,7 +443,7 @@ def hw_evidence(**over: Any) -> dict[str, Any]:
     ]
     base: dict[str, Any] = {
         "schema_version": 1,
-        "run_id": "HW01-20261201T000000Z-abcdef",
+        "run_id": HW_GO_RUN_ID,
         "created_utc": "2026-12-01T00:00:00Z",
         "host": {
             "os_caption": "Microsoft Windows 11 Pro",
@@ -395,8 +451,14 @@ def hw_evidence(**over: Any) -> dict[str, Any]:
             "cpu": "Intel Core i7-13700K",
             "ram_bytes": 34115715072,
             "windows_powershell": "5.1.26100.9818",
-            "amd_driver_version": "32.0.21030.2001",
+            "amd_driver_version": "32.0.99999.9999",
             "machine_owner_authorization": "GRANTED",
+            "driver_compliance": {
+                "required_adrenalin_release": "RN-RAD-WIN-26-11-2",
+                "installed_driver_version": "32.0.99999.9999",
+                "matches_official_requirement": True,
+                "official_source_url": "https://rocm.docs.amd.com/en/docs-10.2.0/compatibility/compatibility-matrix.html",
+            },
         },
         "release": {
             "product": "ROCm Core SDK",
@@ -412,7 +474,7 @@ def hw_evidence(**over: Any) -> dict[str, Any]:
         "gpu": {"marketing_name": "AMD Radeon RX 7900 XTX", "pci_id": "PCI\\VEN_1002&DEV_744C",
                 "device_id": "744C", "gfx_target": "gfx1100", "vram_bytes": 25757220864,
                 "matches_required_target": True, "required_target": "gfx1100", "hip_agent_name": "gfx1100"},
-        "components": [hw_component()],
+        "components": _go_components(),
         "controls": controls,
         "verdicts": {"rocm_runtime": "PASS", "mineru_small_models": "PASS", "mineru_vlm": "PASS",
                      "mineru_pipeline": "PASS", "paddleocr_learned": "PASS", "paddleocr_vlm": "PASS",

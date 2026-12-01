@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "artifact_id": "FIN011_B06_AGENT_NATIVE_VALIDATION",
+  "generated_utc": "2026-12-01T12:35:49Z",
+  "endpoint": {
+    "host": null,
+    "port": null,
+    "uds": null
+  },
+  "engine": "mineru 4.2.3 doclib (local server, bearer auth)",
+  "tier_validated": "flash (managed parse engine for basic/standard gated on model completion; VLM tier BLOCKED per B04)",
+  "checks": [
+    {
+      "check": "local_only_transport",
+      "ok": true,
+      "detail": "[{\"base_url\": \"http://127.0.0.1:15980\", \"type\": \"tcp\"}]"
+    },
+    {
+      "check": "bearer_auth_present",
+      "ok": true,
+      "detail": "token loaded from MINERU_HOME config"
+    },
+    {
+      "check": "list_docs",
+      "ok": true,
+      "detail": "1 doc(s)"
+    },
+    {
+      "check": "ensure_parse_flash",
+      "ok": true,
+      "detail": "sha256='af837571ee7013a91c4789283784806e5c82274faa646dae9687125499aa5f18' short_id='af83757' tier='flash' page_range='1-4' status='done' cache_hit=True wait_par"
+    },
+    {
+      "check": "search_content",
+      "ok": true,
+      "detail": "1 hit(s)"
+    },
+    {
+      "check": "short_id_resolved",
+      "ok": true,
+      "detail": "short=af83757"
+    },
+    {
+      "check": "get_doc_content_page",
+      "ok": true,
+      "detail": "1206 chars"
+    },
+    {
+      "check": "bounded_read_cursor",
+      "ok": true,
+      "detail": "page_range='1' after='doc:af83757/tier:flash/page:1/block:9' locator=None"
+    },
+    {
+      "check": "continuation_read",
+      "ok": true,
+      "detail": "after=doc:af83757/tier:flash/page:1/block:9"
+    },
+    {
+      "check": "cross_page_read",
+      "ok": true,
+      "detail": "page2 310 chars"
+    },
+    {
+      "check": "tier_identity_in_locator",
+      "ok": true,
+      "detail": "doc:af83757/tier:flash/page:1"
+    },
+    {
+      "check": "invalid_locator_structured_error",
+      "ok": true,
+      "detail": "MineruError: Document ZZZzzz not found."
+    },
+    {
+      "check": "invalidate_force",
+      "ok": true,
+      "detail": "force path exercised when supported"
+    },
+    {
+      "check": "gateway_read_roundtrip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_binding_valid",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "upstream_mappings": {
+    "finance.documents.read": "doclib get_doc_content/read_content"
+  },
+  "verdicts": {
+    "mineru_agent_native": "PARTIAL",
+    "note": "find/parse(flash)/search/read/locator/continuation/cross-page/structured-errors/local-only/evidence-binding validated live; basic-tier managed-engine, timeout/worker-recovery and cache-invalidation reruns pending model-complete state"
+  }
+}

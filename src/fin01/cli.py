@@ -150,6 +150,11 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--root", default=".", help="repository root")
     v.add_argument("--json", action="store_true", help="emit the full report as JSON")
     v.add_argument("--allow-missing", action="store_true", help="do not fail on absent artifacts")
+
+    vd = sub.add_parser("verify-data", help="physically verify manifest digests against bytes on disk")
+    vd.add_argument("--root", default=".", help="repository root")
+    vd.add_argument("--manifest", default="datasets/FIN001/manifests/DATASET_MANIFEST_V2.json")
+    vd.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "validate":
@@ -164,6 +169,22 @@ def main(argv: list[str] | None = None) -> int:
                 print("  [" + f["severity"] + "] " + f["code"] + " " + f["where"] + ": " + f["message"])
             print("  errors=" + str(report["counts"]["error"]) + " warnings=" + str(report["counts"]["warning"]))
         return 0 if report["verdict"] == "PASS" else 1
+
+    if args.command == "verify-data":
+        from .data_loading import verify_manifest_bytes
+        root = Path(args.root).resolve()
+        manifest = json.loads((root / args.manifest).read_text(encoding="utf-8"))
+        report = verify_manifest_bytes(manifest, root)
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+        else:
+            print("FIN01 data verification: " + ("VERIFIED" if report["verified"] else "FAILED"))
+            for c, n in sorted(report["counts"].items()):
+                print("  " + c + ": " + str(n))
+            for a in report["artifacts"]:
+                if a["status"] != "MATCH":
+                    print("  [" + a["status"] + "] " + a["dataset_id"] + " " + str(a["path"]))
+        return 0 if report["verified"] else 1
     return 2
 
 

@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "artifact_id": "FIN011_C00_VALIDATOR_AUDIT_POSTFIX",
+  "phase": "post",
+  "generated_utc": "2026-12-01T10:41:02Z",
+  "validator_git_sha": "93c0ffdd34a0eea06082ca7899720afcad0186c0",
+  "method": "reproduce-first: smallest negative fixture executed against fin01.cli.run_validation",
+  "control": {
+    "case_id": "CONTROL",
+    "title": "unmutated baseline tree",
+    "fixture": "factories baseline, phase=post",
+    "schema_layer": "RUN",
+    "verdict": "PASS",
+    "errors": 0,
+    "codes": []
+  },
+  "cases": [
+    {
+      "case_id": "C00-V01",
+      "title": "combined GO without required component records",
+      "suspected_defect": "GO + all-PASS verdicts accepted without per-family component records",
+      "fixture": "combined GO + all-PASS verdicts with every mineru/paddleocr/native component record removed",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-018 verdicts.mineru_small_models",
+        "FIN01-HW-018 verdicts.mineru_vlm",
+        "FIN01-HW-018 verdicts.mineru_pipeline",
+        "FIN01-HW-018 verdicts.paddleocr_learned",
+        "FIN01-HW-018 verdicts.paddleocr_vlm",
+        "FIN01-HW-018 verdicts.paddleocr_pipeline",
+        "FIN01-HW-018 verdicts.native_parsing",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V02",
+      "title": "summary PASS while a required component is BLOCKED",
+      "suspected_defect": "verdicts trusted as summary strings, not derived from components",
+      "fixture": "verdicts.mineru_small_models=PASS while its component record is BLOCKED",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-018 verdicts.mineru_small_models",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V03",
+      "title": "duplicate or conflicting component identities",
+      "suspected_defect": "duplicate component_id with conflicting backends accepted",
+      "fixture": "same component_id twice with conflicting backends (ROCm_HIP vs CPU)",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-016 components[8]",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V04",
+      "title": "negative controls present by ID but not passing",
+      "suspected_defect": "control membership checked, control outcome not checked",
+      "fixture": "negative control NC-04 present by ID with verdict FAIL / attack accepted",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-017 controls[3]",
+        "FIN01-HW-017 controls[3]",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V05",
+      "title": "GPU witness unrelated to the claimed model run",
+      "suspected_defect": "witness existence checked, witness-to-run binding not checked",
+      "fixture": "learned-model PASS component whose GPU witnesses carry no run binding",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-021 components[1]",
+        "FIN01-HW-021 components[1]",
+        "FIN01-HW-021 components[2]",
+        "FIN01-HW-021 components[2]",
+        "FIN01-HW-021 components[3]",
+        "FIN01-HW-021 components[3]",
+        "FIN01-HW-021 components[4]",
+        "FIN01-HW-021 components[4]",
+        "FIN01-HW-021 components[5]",
+        "FIN01-HW-021 components[5]",
+        "FIN01-HW-021 components[6]",
+        "FIN01-HW-021 components[6]",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V06",
+      "title": "missing output-schema validation",
+      "suspected_defect": "output_schema_valid absence (None) passes; only explicit False rejected",
+      "fixture": "PASS component with output_schema_valid absent (absence read as unknown-ok)",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-012 components[0]",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V07",
+      "title": "missing required locator validation",
+      "suspected_defect": "no invariant requires locator_valid on document-pipeline PASS",
+      "fixture": "document-pipeline PASS component with locator_valid absent",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-020 components[1]",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V08",
+      "title": "missing required learned-model components",
+      "suspected_defect": "a PASS verdict key with no backing learned component accepted",
+      "fixture": "verdicts.mineru_vlm=PASS with no mineru.vlm component record at all",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-018 verdicts.mineru_vlm",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V09",
+      "title": "driver compliance blocked but full qualification claimed",
+      "suspected_defect": "no driver-compliance gate on GO claims",
+      "fixture": "combined GO claimed on a host driver older than the official ROCm 10.2 requirement",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [
+        "FIN01-HW-022 host.driver_compliance",
+        "FIN01-HW-014 verdicts.combined"
+      ],
+      "accepted": false,
+      "verdict": "FAIL",
+      "correction_owner": "C00 (this audit)"
+    },
+    {
+      "case_id": "C00-V10",
+      "title": "data-use authorization inferred from draft license fields",
+      "suspected_defect": "ADMITTED+ALLOWED under DRAFT_READY self-audit authorizes acquisition; no effective-use gate exists",
+      "fixture": "registry DRAFT_READY + ADMITTED dataset + commercial allowed_uses=ALLOWED with reviewer NOT_ASSIGNED, and a VERIFIED acquisition entry: the chain authorizes use",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [],
+      "accepted": true,
+      "verdict": "PASS",
+      "correction_owner": "A01 effective-use authorization registry + C02 loader enforcement"
+    },
+    {
+      "case_id": "C00-V11",
+      "title": "missing or mismatched artifact digests (physical bytes)",
+      "suspected_defect": "manifest validation is metadata-only; bytes on disk never verified",
+      "fixture": "manifest artifact VERIFIED with a sha256 that matches no bytes on disk (metadata-only)",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [],
+      "accepted": true,
+      "verdict": "PASS",
+      "correction_owner": "C02 physical-versus-metadata verification split in the acquisition contract"
+    },
+    {
+      "case_id": "C00-V12",
+      "title": "stale or substituted evidence artifacts",
+      "suspected_defect": "model digests not bound to any artifact registry; substitution undetectable",
+      "fixture": "learned PASS component whose model digest is bound to no registered artifact manifest",
+      "entry_point": "fin01.cli.run_validation (jsonschema layer + invariant layer)",
+      "schema_layer": "RUN",
+      "schema_errors": [],
+      "invariant_errors": [],
+      "accepted": true,
+      "verdict": "PASS",
+      "correction_owner": "C01 backend-aware admission contract binds digests to registered manifests"
+    }
+  ],
+  "summary": {
+    "suspected": 12,
+    "confirmed_accepted": 3,
+    "rejected_by_chain": 9,
+    "confirmed_ids": [
+      "C00-V10",
+      "C00-V11",
+      "C00-V12"
+    ],
+    "deferred_corrections": {
+      "C00-V10": "A01 effective-use authorization registry + C02 loader enforcement",
+      "C00-V11": "C02 physical-versus-metadata verification split in the acquisition contract",
+      "C00-V12": "C01 backend-aware admission contract binds digests to registered manifests"
+    }
+  }
+}

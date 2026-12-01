@@ -1,0 +1,42 @@
+{
+ "schema": "FIN011_B05_PIPELINE_INTEGRATION/v1",
+ "generated_utc": "2026-12-01T21:10:00Z",
+ "specification": "FIN-001 v0.4.0 section 1.2 route table; FIN01.1 B05",
+ "engine": {
+  "doclib_server": "mineru 4.2.3 local server (127.0.0.1:15980, bearer auth, managed parse engine 16580)",
+  "small_backend": "onnx (MINERU_MODEL_SMALL_BACKEND=onnx, MINERU_DEVICE_MODE=cpu so the torch route never engages)",
+  "hook": ".runtime/mineru/venv/Lib/site-packages/fin011_amdgpu_hook.py (+.pth), gated by FIN011_AMDGPU_ROUTE=1; env set on 'mineru server start', inherited by engine workers",
+  "ep_registration": "amdgpu-ep.dll (MSIX Microsoft.WinML.AMD.GPU.EP.Framework.2 2.2611.67.0) via ort.register_execution_provider_library + SessionOptions.add_provider_for_devices (single device), sessions created without providers= override"
+ },
+ "component_routing_map": {
+  "WINML_AMDGPU_EP": ["ocr_rec (ch_PP-OCRv6_small_rec)", "table cls (PP-LCNet_x1_0)", "table unet"],
+  "NATIVE_CPU_explicit": {
+   "ocr_det + seal_det": "MIGraphX per-shape recompile pathology on variable crops (36-63 s/crop observed in engine log); aligned with upstream's own win32 det-on-CPU policy - explicit, logged, not silent",
+   "layout (PP-DocLayoutV2)": "native access violation inside EP (B03)",
+   "mfr (PP-FormulaNet_plus-M)": "MIGraphX non-standard-layout rejection (B03)",
+   "table slanet-plus": "MIGraphX PARSE_TILE dynamic shape (B03)"
+  },
+  "ROCM102_HIP": "BLOCKED for the VLM (B04); basic tier runs without VLM",
+  "native XML vouchers": "S2 stratum parsed by the A03 validator on CPU (separate route, never pooled with OCR)"
+ },
+ "verification": {
+  "engine_log_proofs": [
+   "doclib.parse-server.stdout.log: '[fin011-amdgpu] ocr_rec: AMDGPUExecutionProvider first (ch_PP-OCRv6_small_rec...onnx)'",
+   "doclib.parse-server.stderr.log: 'ONNX session ready: kind=ocr_rec, providers=[AMDGPUExecutionProvider, CPUExecutionProvider], gpu=GpuAdapter(... luid=00000000:00011baf, name=AMD Radeon RX 7900 XTX, dedicated_memory_bytes=25753026560)'",
+   "zero 'Falling back'/'EP_FAIL' lines across the whole engine log",
+   "layout/det CPU routes each logged with the recorded reason"
+  ],
+  "physical_execution": "evidence/FIN001/FIN011/B05_GPU_EXECUTION_PROOF.json - GPU engine utilization 0.7% idle vs 42.8%/62.9% during EP batches; identical workload 2.93s (EP) vs 5.00s (CPU), 1.71x",
+  "functional": "basic-tier parse of the 4-page Bosch NDA completes in ~8s with correct markdown + page structure (was >10min wedged before the det routing fix)"
+ },
+ "tier_coverage": {
+  "flash": "PASS (native text route)",
+  "basic": "PASS with routing map above (small models only)",
+  "standard/advanced": "NOT_RUN for physical VLM admission - engine blocked per B04; standard-tier VLM via the bundled Vulkan llama.cpp is a DISALLOWED substitute and was not executed"
+ },
+ "verdicts": {
+  "mineru_pipeline_basic": "PASS",
+  "mineru_pipeline_standard_vlm": "BLOCKED (B04)",
+  "no_silent_fallback": "PASS (every CPU route is explicit in the hook with a recorded reason; engine log carries zero fallback lines)"
+ }
+}

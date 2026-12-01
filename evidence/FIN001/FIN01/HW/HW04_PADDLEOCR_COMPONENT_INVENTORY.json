@@ -1,0 +1,32 @@
+{
+  "schema": "FIN01_HW04_PADDLEOCR_COMPONENT_INVENTORY/v1",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "engine": "PaddleOCR",
+  "upstream_release": {
+    "paddleocr": "v3.7.0 (2026-06-11)",
+    "paddleocr_vl": "1.6 (0.9B)"
+  },
+  "learned_components": [
+    "PP-DocLayout layout detection",
+    "OCR detection + recognition",
+    "VLM vision encoder/projector",
+    "VLM language model",
+    "table/formula models where used"
+  ],
+  "inference_stack": [
+    "PaddlePaddle (paddle/paddle_static/paddle_dynamic)",
+    "transformers>=5.10.0",
+    "onnxruntime"
+  ],
+  "paddlepaddle_windows": {
+    "pypi_windows_wheels": 5,
+    "latest": "3.3.1",
+    "gpu_variants": "CUDA only (cu118/cu126/cu129) from separate indexes",
+    "rocm_variant_for_radeon": "NONE",
+    "rocm_product": "Hygon Z100 DCU wheel, Linux only (paddlepaddle_dcu-*-linux_x86_64.whl)"
+  },
+  "rocm_support": "NONE_FOR_RADEON",
+  "rocm_evidence": "PyPI JSON for paddlepaddle 3.3.1 lists win_amd64 wheels with no ROCm build. PaddlePaddle ROCm support targets Hygon DCU on Linux. PaddleOCR documentation states GPU acceleration on AMD requires Linux containers and that vLLM/SGLang/FastDeploy cannot run natively on Windows.",
+  "root_cause": "PaddlePaddle itself has no ROCm Radeon build and no non-CUDA Windows GPU build, so the default engine cannot reach an AMD GPU on this host. A full-ROCm PaddleOCR pipeline would require a port of the framework, not a configuration change.",
+  "attempted": false
+}

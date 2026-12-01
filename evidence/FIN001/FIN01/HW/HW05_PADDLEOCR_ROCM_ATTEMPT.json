@@ -1,0 +1,19 @@
+{
+  "schema": "FIN01_HW05_PADDLEOCR_ROCM_ATTEMPT/v1",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "engine": "PaddleOCR / PaddleOCR-VL",
+  "attempts": [],
+  "not_attempted_reason": "PaddlePaddle publishes no ROCm Radeon build and no non-CUDA Windows GPU wheel (PyPI paddlepaddle 3.3.1 lists five win_amd64 wheels, all CPU). Its ROCm product is the Hygon DCU wheel for Linux. Installing it could not produce ROCm evidence, so no install was attempted; an attempt would only have produced a CPU run that the FIN01 rules forbid presenting as GPU evidence.",
+  "verdict": "BLOCKED",
+  "verdict_reason": "The framework required by every PaddleOCR learned component cannot execute on gfx1100 under ROCm 10.2.0 on Windows. This is an upstream capability gap, not a configuration gap.",
+  "component_verdicts": {
+    "paddleocr_learned": "BLOCKED",
+    "paddleocr_vlm": "BLOCKED",
+    "paddleocr_pipeline": "BLOCKED"
+  },
+  "not_claimed": [
+    "PADDLEOCR_VLM_HIP_PASS",
+    "PADDLEOCR_FULL_MODEL_ROCM_BLOCKED as a partial pass",
+    "any PaddleOCR output"
+  ]
+}

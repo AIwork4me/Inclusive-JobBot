@@ -162,6 +162,16 @@ the newer kernel driver.
 new run id, or the mission accepts the current evidence with this gap disclosed. Do not silently
 treat the current driver as the officially supported configuration.
 
+**FIN01.1 B00 refinement (2026-12-01, FIN011_B00_PREFLIGHT_REPORT.md).** The exact mapping is
+now established from primary sources: Adrenalin 26.11.2 equals Windows driver-store version
+32.0.32029.2010 (AMD release notes RN-RAD-WIN-26-11-2, 2026-11-18). The installed
+32.0.21030.2001 is a Windows Update WHQL branch with no official Adrenalin marketing name
+(absent from AMD's GPUOpen version table; bounded between 25.9.2 and 25.10.2). Separately, the
+Windows ML AMDGPU EP lane only requires "Adrenalin Edition 24.12.1 or later", which this driver
+satisfies — so B01 AMDGPU EP work is NOT blocked by this item; only official-ROCm-10.2-lane
+claims are. ROCm 10.2.0 also lists "Windows 11 25H2" as the supported OS; this host runs 26H2
+(build 26300), which is newer than the listed version — officially UNKNOWN, disclosed.
+
 ## B-011 Neither required document engine has a ROCm path on Windows
 
 - Priority: P0 for FIN01-HW dual-engine admission

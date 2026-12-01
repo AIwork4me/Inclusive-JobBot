@@ -102,3 +102,25 @@ fixed are listed in `DECISIONS.md` D-009.
 FIN01 verdicts: research foundation DRAFT_READY / independent review NOT_RUN; hardware
 FIN01_HW_ROCM102_DUAL_DOCUMENT_ENGINE_BLOCKED; no GO verdict was issued.
 
+## FIN01.1 public-data closure, MinerU Agent-first AMD GPU admission (v0.4.0)
+
+| ID | Task | Progress | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| C00 | Reproduce-first validator audit | done | PASS (9 repaired / 3 deferred then closed in A01/C01/C02) | evidence/FIN001/FIN011/C00_VALIDATOR_AUDIT.json |
+| A00 | Dataset license correction (rights_v2) | done | DRAFT_READY (self-corrected; independent data reviewer NOT_ASSIGNED) | DATASET_ADMISSION_REGISTRY_V2.json |
+| A01 | Effective data-use authorization gate | done | PASS (fail-closed; all decisions PENDING_REVIEW) | contracts/FIN001/authorization/ |
+| A02 | Acquisition closure + hardened downloader | done | PASS (15/15 artifacts physically verified, 2.87 GB) | DATASET_MANIFEST_V2.json |
+| A03 | Official CN voucher standards | done | PASS (9 XBRL packages + guide, magic-verified) | knowledge/FIN001/vouchers/ |
+| A04 | 60-doc development roster frozen | done | FROZEN (60 OCR slots + 6 native-XML items, 3 strata) | datasets/FIN001/roster/ |
+| B00 | Official host/software preflight | done | PASS (WinML EP eligible) / ROCm official-driver lane BLOCKED (B-010) | evidence/FIN001/FIN011/B00_WINML_ROCM_PREFLIGHT.json |
+| B01 | gfx1100 AMDGPU EP canary (direct registration) | done | PASS (node-attributed kernel, CPU parity) | evidence/FIN001/FIN011/B01_AMDGPU_EP_CANARY.json |
+| B02 | MinerU 4.2.3 execution map | done | PASS | evidence/FIN001/FIN011/B02_MINERU_EXECUTION_MAP.json |
+| B03 | MinerU small models on AMDGPU EP | done | PARTIAL (5/8 PASS; layout/mfr/slanet BLOCKED on EP-side MIGraphX causes) | evidence/FIN001/FIN011/B03_MINERU_SMALL_MODELS_AMDGPU_EP.json |
+| B04 | VLM on ROCm 10.2/HIP | blocked | BLOCKED (no C++ toolchain B-005; Vulkan substitute disallowed; recipe pinned from MinerU-ROCm) | evidence/FIN001/FIN011/B04_VLM_ROCM_HIP_ATTEMPT.json |
+| C01 | Backend-aware admission contract v2 | done | PASS (contract + validator + tests) | contracts/FIN001/schemas/hw_admission_v2.schema.json |
+| C02 | Loader authorization/verification enforcement | done | PASS | src/fin01/data_loading.py |
+
+FIN01.1 running verdicts (no combined GO issued): AMDGPU EP lane physically proven for the
+canary and 5/8 small models; VLM HIP lane BLOCKED on toolchain; all data use remains
+PENDING_REVIEW (no independent reviewer assigned); historical FIN01 evidence unchanged.
+
