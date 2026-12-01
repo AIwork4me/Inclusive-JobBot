@@ -1,0 +1,167 @@
+{
+  "schema_version": 2,
+  "contract_id": "FIN011_HW_ADMISSION_V2",
+  "spec_version": "FIN-001 v0.4.0",
+  "source_sha": "pending",
+  "run": {
+    "run_id": "B01-20261201T111718Z",
+    "attempt_id": "ATT-1",
+    "started_utc": "2026-12-01T11:17:18Z",
+    "finished_utc": "2026-12-01T11:17:20Z"
+  },
+  "steps": [
+    {
+      "step": "locate_ep_library",
+      "ok": true,
+      "detail": "amdgpu-ep.dll sha256=7045ac18dd2601be… under ExecutionProvider"
+    },
+    {
+      "step": "register_execution_provider_library",
+      "ok": true,
+      "detail": "AMDGPUExecutionProvider registered"
+    },
+    {
+      "step": "get_ep_devices",
+      "ok": true,
+      "detail": "2 AMDGPU device(s): [{'ep': 'AMDGPUExecutionProvider', 'device': 'None'}, {'ep': 'AMDGPUExecutionProvider', 'device': 'None'}]"
+    },
+    {
+      "step": "create_session_target_provider_first",
+      "ok": true,
+      "detail": "providers=['AMDGPUExecutionProvider', 'CPUExecutionProvider']"
+    },
+    {
+      "step": "run_on_amdgpu_ep",
+      "ok": true,
+      "detail": "output digest b3926be85d1288db…"
+    },
+    {
+      "step": "node_accounting_all_on_target_ep",
+      "ok": true,
+      "detail": "1 executed node event(s): xecutionProvider_1420287429950342987_0_0->AMDGPUExecutionProvider"
+    },
+    {
+      "step": "run_cpu_reference",
+      "ok": true,
+      "detail": "providers=['CPUExecutionProvider']"
+    },
+    {
+      "step": "numeric_parity",
+      "ok": true,
+      "detail": "max_abs_err=0.000e+00 <= 1e-04 (fp32 preregistered)"
+    }
+  ],
+  "verdicts": {
+    "component_canary": "PASS",
+    "node_accounting": "PASS",
+    "combined": "FIN01_HW_AMDGPU_EP_CANARY_PASS"
+  },
+  "ep_devices": [
+    {
+      "ep": "CPUExecutionProvider",
+      "device": "None"
+    },
+    {
+      "ep": "DmlExecutionProvider",
+      "device": "None"
+    },
+    {
+      "ep": "DmlExecutionProvider",
+      "device": "None"
+    },
+    {
+      "ep": "DmlExecutionProvider",
+      "device": "None"
+    },
+    {
+      "ep": "AMDGPUExecutionProvider",
+      "device": "None"
+    },
+    {
+      "ep": "AMDGPUExecutionProvider",
+      "device": "None"
+    }
+  ],
+  "device": {
+    "backend": "WINML_AMDGPU_EP",
+    "marketing_name": "AMD Radeon RX 7900 XTX",
+    "gfx_target": "gfx1100",
+    "dxgi_luid": "00000000-00011baf",
+    "pci_ids": "VEN_1002&DEV_744C",
+    "vram_bytes": 25753026560
+  },
+  "ep_library": {
+    "path_kind": "WINDOWS_ML_MSIX",
+    "package": "Microsoft.WinML.AMD.GPU.EP.Framework.2_2.2611.67.0_x64__8wekyb3d8bbwe",
+    "sha256": "7045ac18dd2601beed6a8b04b27d7df323fc1b17c7d3c793320de866890bd640"
+  },
+  "runtime": {
+    "packages": [
+      {
+        "name": "onnxruntime-windowsml",
+        "version": "1.30.1"
+      }
+    ],
+    "loaded_libraries": [
+      {
+        "name": "amdgpu-ep.dll",
+        "sha256": "7045ac18dd2601beed6a8b04b27d7df323fc1b17c7d3c793320de866890bd640",
+        "path_kind": "WINDOWS_ML_MSIX"
+      }
+    ],
+    "provider_receipt": {
+      "kind": "ORT_SESSION_PROVIDERS",
+      "value": [
+        "AMDGPUExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    }
+  },
+  "components": [
+    {
+      "component_id": "canary.matmul_add.fp32",
+      "engine": "ONNXRuntime",
+      "backend": "WINML_AMDGPU_EP",
+      "is_learned_model": false,
+      "model_artifact_sha256": "0d7cded62070e502e7195c382c05e20ec0ab70c1f98eb1918907a01ebd0718ad",
+      "input_digest": "1d1e212d1dcecb0fd8438d804a3b72c1def16f5ee657af7d8bf724321173dcd2",
+      "output_digest": "b3926be85d1288dbb0bedd29d18852762aeb6a0f8d0b6db3f23ed1d9a6bcfe90",
+      "output_schema_valid": true,
+      "verdict": "PASS",
+      "receipts": [
+        {
+          "kind": "ORT_SESSION_PROVIDERS",
+          "simulated": false,
+          "run_id": "B01-20261201T111718Z",
+          "attempt_id": "ATT-1",
+          "backend": "WINML_AMDGPU_EP",
+          "value": "AMDGPUExecutionProvider,CPUExecutionProvider"
+        },
+        {
+          "kind": "ORT_EP_NODE_EXECUTION",
+          "simulated": false,
+          "run_id": "B01-20261201T111718Z",
+          "attempt_id": "ATT-1",
+          "backend": "WINML_AMDGPU_EP",
+          "value": "1 node event(s), all AMDGPUExecutionProvider: er_AMDGPUExecutionProvider_1420287429950342987_0_0(989886ns)"
+        }
+      ],
+      "node_accounting": {
+        "executed_node_events": 1,
+        "providers": [
+          "AMDGPUExecutionProvider"
+        ],
+        "all_on_target_ep": true
+      },
+      "numeric_parity": {
+        "reference_backend": "REFERENCE_CPU",
+        "tolerance_preregistered": true,
+        "tolerance": "max_abs_err <= 0.0001",
+        "max_abs_err": 0.0,
+        "within_tolerance": true,
+        "task_output_match": true,
+        "note": "bitwise_equal=True"
+      }
+    }
+  ]
+}
