@@ -14,10 +14,16 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "manifest_id": {
-      "const": "FIN01_DATASET_MANIFEST"
+      "enum": [
+        "FIN01_DATASET_MANIFEST",
+        "FIN01_DATASET_MANIFEST_V2"
+      ]
     },
     "generated_utc": {
       "type": "string",
@@ -25,7 +31,7 @@
     },
     "acquisition_run": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "run_id",
         "host_role",
@@ -144,7 +150,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": false,
+              "additionalProperties": true,
               "required": [
                 "url",
                 "path",
@@ -205,6 +211,25 @@
       "items": {
         "type": "string"
       }
+    },
+    "predecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_id",
+        "relationship"
+      ],
+      "properties": {
+        "manifest_id": {
+          "type": "string"
+        },
+        "relationship": {
+          "type": "string"
+        }
+      }
+    },
+    "verification_levels": {
+      "type": "object"
     }
   }
 }
