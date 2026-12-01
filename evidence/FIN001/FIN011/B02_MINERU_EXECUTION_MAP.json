@@ -1,0 +1,42 @@
+{
+ "schema": "FIN011_B02_MINERU_EXECUTION_MAP/v1",
+ "generated_utc": "2026-12-01T00:00:00Z",
+ "specification": "FIN-001 v0.4.0, FIN01.1 B02",
+ "subject": {
+  "package": "mineru",
+  "version": "4.2.3",
+  "distribution": "pinned venv .runtime/mineru/venv (mineru==4.2.3, onnxruntime-directml==1.24.4, torch 2.15.0+rocm10.2.0, mineru-llama-cpp 0.2.3)",
+  "release_tag": "mineru-4.2.3-released",
+  "tag_verification": "UNVERIFIED against remote tag (GitHub API unreachable from this host during analysis); installed tree is the operative ground truth"
+ },
+ "key_facts": [
+  "Small-model backend selection: mineru/model/runtime/device.py resolve_small_model_backend(); MINERU_MODEL_SMALL_BACKEND=auto|onnx|torch (MINERU_MODEL_STACK is rejected); with torch+transformers+accelerate installed and torch.cuda available, auto resolves to TORCH, bypassing the ONNX stack entirely",
+  "ONNX session factory (single choke point): mineru/model/runtime/onnx.py create_ort_session() + ort_providers(); ort_providers() returns CPU-only; DML is prepended only when a GpuAdapter is present; table models route through table_ort_session() with MINERU_TABLE_DEVICE=auto|cpu|cuda",
+  "EP registration precedent: mineru/model/runtime/webgpu.py already uses ort.register_execution_provider_library + ort.get_ep_devices + SessionOptions.add_provider_for_devices for onnxruntime-ep-webgpu (Linux-only) - the exact plugin-EP API family needed for AMDGPUExecutionProvider",
+  "Hard EP-name validations: onnx.py:162 (get_providers()[0] != 'DmlExecutionProvider' -> RuntimeError + disable_fallback), onnx_calibration.py:216, formula cpu-tail keyed on EP name; win32 OCR det is pinned CPU (onnx.py:195); GPU-eligible ONNX kinds on win32: layout, ocr_rec, mfr, unet (ocr_det Linux-only)",
+  "Device discovery: mineru/model/runtime/windows_gpu.py discover_gpus() - native DXGI/D3D12 via ctypes, vendor 0x1002 mapped to 'amd', metacommands kept enabled for all AMD kinds; auto GPU route requires discrete GPU >= 6 GB; calibration gate demands DmlExecutionProvider by name",
+  "Silent fallback paths to watch: 'ONNX ... initialization failed; using CPU' (onnx.py:207-212), 'Table CUDA unavailable; falling back to CPU', torch device fallback returns CPU selection without exception, HF->ModelScope model-source fallback, tier selection order standard->basic->flash",
+  "Model artifacts: mineru/model/registry.py - opendatalab/MinerU-4_models_onnx (8 ONNX files: PP-DocLayoutV2, ch_PP-OCRv6 tiny det + small rec, seal det, PP-FormulaNet_plus-M, slanet-plus, unet, PP-LCNet table cls), MinerU2.5-Pro-2605-1.2B GGUF repo (Q8_0 + mmproj) for the VLM; cache ~/.mineru/models with size manifests + completion markers",
+  "VLM engine: selector.py - llama-cpp (default; mineru_llama_cpp 0.2.3 bundles llama-server.exe + ggml-vulkan.dll = VULKAN backend only on Windows), mlx, lmdeploy, vllm (Linux-gated); Engine(model, mmproj, n_gpu_layers=99, ...) accepts custom local GGUF+projector paths; server mode respects -m/-mm overrides; MINERU_LLAMA_CPP_BACKEND=auto|cpu|vulkan",
+  "Doclib is real in 4.2.3: mineru.doclib.DoclibClient with ensure_parse/list_docs/find/search/get_doc_content/read_content + locators (doclib/locators.py); FastAPI server on 127.0.0.1:15980 with bearer auth; SQLite+FTS store; background ingest/parse/scan workers; CLI: mineru parse/read/scan/search/find/show/forget/invalidate/cleanup/server",
+  "Tier model: flash+txt = no local models; basic = small models only; standard/advanced = small models + VLM; no magic_pdf, no pipeline/vlm/backends CLI flags in 4.x"
+ ],
+ "amdgpu_ep_integration": {
+  "choke_points": [
+   "mineru/model/runtime/onnx.py::ort_providers - prepend ('AMDGPUExecutionProvider', options) to the provider list",
+   "mineru/model/runtime/onnx.py::create_ort_session / ort_session - register the EP library first (plugin ABI, ORT >= 1.24), then either extend or bypass the DmlExecutionProvider name checks",
+   "mineru/model/runtime/onnx_device.py::inspect_onnx_candidate - MINERU_MODEL_ONNX_DEVICE=gpu forces the GPU route past calibration (env-sourced values also skip config writes)"
+  ],
+  "patch_vs_config": {
+   "configurable_now": "torch small-backend on ROCm (current default on this host); ONNX on CPU; VLM via bundled Vulkan llama.cpp (NOT acceptable as the declared HIP route)",
+   "needs_wrapper": "AMDGPUExecutionProvider in the ONNX path requires a startup hook (sitecustomize-style) that registers the EP library and patches ort_providers + the two get_providers()[0] name checks; DirectMLSession-style per-session lock wrapper recommended; ocr_det stays CPU on win32 by policy"
+  },
+  "risks": [
+   "graph-level op coverage of the Paddle-exported models on a new EP is UNVERIFIED until the model files are downloaded and probed",
+   "missing the silent-CPU-fallback log line would degrade evidence quality; canary must check session.get_providers() itself",
+   "all preprocessing/postprocessing is numpy/PIL CPU - only the graph run proves EP execution",
+   "pip view: win32 pins onnxruntime-directml<2,>=1.23; an alternate ORT distribution for AMDGPU EP must be provisioned application-locally and the pinning recorded"
+  ]
+ },
+ "consumed_by": ["B01 canary design", "B03 small-model admission", "B04 VLM route", "B05 pipeline", "B06 gateway mapping"]
+}
