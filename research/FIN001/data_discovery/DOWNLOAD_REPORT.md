@@ -1,44 +1,58 @@
 # FIN01-03 Download Report
 
-Status: `PARTIAL`. Acquisition is real but deliberately small, and the gaps are recorded
-rather than hidden.
+Status: PARTIAL. Acquisition is real and reproducible but deliberately bounded; every gap is
+recorded rather than hidden.
 
-## Executed
+## Executed and verified
 
-| Dataset | URL | Bytes | sha256 (first 16) | Files after safe extraction | State |
+| Dataset | URL | Bytes | sha256 (first 16) | Split | State |
 | --- | --- | --- | --- | --- | --- |
-| CUAD | https://github.com/TheAtticusProject/cuad/raw/main/data.zip | 18,309,308 | `f8161d18bea4e9c0` | see `DATASET_MANIFEST.json` inventory | VERIFIED |
+| CUAD | https://github.com/TheAtticusProject/cuad/raw/main/data.zip | 18,309,308 | f8161d18bea4e9c0 | full | VERIFIED |
+| FinQA | https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/dev.json | 10,954,658 | a847fb7e0d61a312 | dev | VERIFIED |
+| FinQA | .../dataset/test.json | 14,395,143 | 831dbfb2e785dbc2 | test | VERIFIED |
+| FinQA | .../dataset/private_test.json | 5,597,114 | 94dfd3f82aeeb918 | private_test | VERIFIED |
+| FinQA | .../dataset/train.json | 78,216,616 | 49f237eb9779b569 | train | VERIFIED |
 
-Run: `ACQ-20261201T*` via `scripts/fin001/acquire_datasets.py`. The byte count matches the
-independently observed listing size exactly, which is a useful cross-check on the report.
+Total acquired: **5 artifacts, 127,472,839 bytes**, all with independently observed sizes that
+match the pinned expectations exactly. The CUAD byte count reproduces the listing size observed
+during discovery (18,309,308 B), which is an independent cross-check on the research.
 
-## Properties actually implemented and exercised
+Run: ACQ-20261201T* via scripts/fin001/acquire_datasets.py.
 
-- idempotent re-run (an already-complete file with the expected size is hashed, not re-fetched);
-- byte-range resume of a partial `.part` file;
+## Properties implemented and exercised
+
+- idempotent re-run: a complete file with the expected size is hashed, not re-fetched;
+- byte-range resume of a partial .part file (used by the deferred FATURA transfer);
 - sha256 verification written into the manifest;
-- safe zip extraction that rejects absolute paths, `..` traversal and escaping members;
+- safe zip extraction rejecting absolute paths, .. traversal and escaping members;
 - duplicate-digest detection across datasets;
 - original archive separated from the extracted tree;
+- per-entry timeouts so a slow mirror cannot hang the roster;
 - failure and gap reporting inside the manifest.
 
-## Gaps and why
+## Deferred
 
-| Dataset | Reason | Consequence |
+| Dataset | Reason | State |
 | --- | --- | --- |
-| TAT-QA, FinQA | raw archive paths unresolved: the GitHub REST tree API returned empty entry lists from this host and guessed paths 404'd | not acquired; no FINQA/TAT-QA numbers may be cited as downloaded |
-| FATURA | Zenodo record API returned no file list from this host | not acquired |
-| SCID | non-commercial licence + access code | quarantined, intentionally not downloaded |
-| OmniDocBench | research-only terms | quarantined |
-| DocVQA, SROIE | registration-gated | not acquired |
-| 11 others | licence unverified or restricted | quarantined |
+| FATURA | Zenodo transfer observed at about 12 MB of 363,504,027 B after several minutes; too slow for the authorised window | DEFERRED; .part retained for byte-range resume; no digest claimed |
+
+## Not acquired, with the reason
+
+| Dataset | Reason |
+| --- | --- |
+| TAT-QA | dataset directory listing could not be read from this host; no file URL could be pinned |
+| SCID | non-commercial licence plus access code |
+| OmniDocBench | research-only terms |
+| DocVQA, SROIE | registration-gated |
+| 11 further datasets | licence unverified or restricted |
 
 ## Impact
 
-FIN01-04 (document corpus) therefore covers **one** admitted document-bearing dataset plus
-the official Chinese source material. No category-level claim for invoices, receipts,
-contracts or financial tables can be made from acquired data alone. This is the single
-largest research gap in FIN01 and it is carried into `COVERAGE_GAPS.md`.
+FIN01-04 now covers two admitted document-bearing datasets (contracts and financial QA) plus the
+official Chinese source material. It still contains **no Chinese invoice, receipt or electronic
+voucher corpus**, because every such public source found is either non-commercial (SCID) or
+research-only (OmniDocBench). No category-level claim for invoices, receipts, contracts or
+financial tables may be made from the acquired data alone.
 
-The 60-case HW07 paired roster could not be built for a second, independent reason: both
-document engines are blocked (see `HW08_ADMISSION_VERDICT.json`).
+The 60-case HW07 paired roster remains blocked for an independent reason: both document engines
+are blocked (see HW08_ADMISSION_VERDICT.json).

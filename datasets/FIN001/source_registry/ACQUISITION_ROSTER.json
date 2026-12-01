@@ -7,7 +7,8 @@
     "never_commit_raw_data": true,
     "verify_sha256_after_download": true,
     "resume_partial_downloads": true,
-    "reject_unsafe_archive_members": true
+    "reject_unsafe_archive_members": true,
+    "ordering_note": "Reliable hosts are listed before slow ones so a stalled mirror cannot block the rest of the roster. Deferred entries keep their partial file for byte-range resume."
   },
   "entries": [
     {
@@ -15,27 +16,57 @@
       "url": "https://github.com/TheAtticusProject/cuad/raw/main/data.zip",
       "filename": "data.zip",
       "expected_bytes": 18309308,
-      "expected_sha256": null,
       "split": "full",
       "admission_state_at_acquisition": "ADMITTED",
+      "timeout_seconds": 120,
       "license_note": "CC BY 4.0 per repository; attribution required."
+    },
+    {
+      "dataset_id": "FINQA",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/dev.json",
+      "filename": "dev.json",
+      "expected_bytes": 10954658,
+      "split": "dev",
+      "admission_state_at_acquisition": "ADMITTED",
+      "timeout_seconds": 90,
+      "license_note": "MIT per repository LICENSE."
+    },
+    {
+      "dataset_id": "FINQA",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/test.json",
+      "filename": "test.json",
+      "expected_bytes": 14395143,
+      "split": "test",
+      "admission_state_at_acquisition": "ADMITTED",
+      "timeout_seconds": 90,
+      "license_note": "MIT per repository LICENSE."
+    },
+    {
+      "dataset_id": "FINQA",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/private_test.json",
+      "filename": "private_test.json",
+      "expected_bytes": 5597114,
+      "split": "private_test",
+      "admission_state_at_acquisition": "ADMITTED",
+      "timeout_seconds": 90,
+      "license_note": "MIT per repository LICENSE."
+    },
+    {
+      "dataset_id": "FINQA",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/train.json",
+      "filename": "train.json",
+      "expected_bytes": 78216616,
+      "split": "train",
+      "admission_state_at_acquisition": "ADMITTED",
+      "timeout_seconds": 120,
+      "license_note": "MIT per repository LICENSE."
     }
   ],
   "not_acquired": [
     {
       "dataset_id": "TAT-QA",
       "reason": "SKIPPED_UNAVAILABLE",
-      "detail": "Raw file path could not be resolved: GitHub API returned no tree for the repository from this host (rate limited), and both guessed dataset_raw/*.zip paths returned HTTP 404. Recorded, not silently dropped."
-    },
-    {
-      "dataset_id": "FinQA",
-      "reason": "SKIPPED_UNAVAILABLE",
-      "detail": "Raw archive path unresolved for the same reason; the repository tree API returned an empty entry list from this host."
-    },
-    {
-      "dataset_id": "FATURA",
-      "reason": "SKIPPED_UNAVAILABLE",
-      "detail": "Zenodo record API returned no file list from this host."
+      "detail": "The dataset directory listing could not be read from this host: the GitHub contents API returned an error object rather than a listing, so no file URL could be pinned. Recorded, not silently dropped."
     },
     {
       "dataset_id": "SCID",
@@ -56,6 +87,20 @@
       "dataset_id": "SROIE",
       "reason": "SKIPPED_UNAVAILABLE",
       "detail": "Registration-gated at the official RRC page; no licence text at source."
+    },
+    {
+      "dataset_id": "FATURA",
+      "reason": "SKIPPED_UNAVAILABLE",
+      "detail": "Deferred during this run for transfer-rate reasons only; not a licence or rights problem. See the deferred list."
+    }
+  ],
+  "deferred": [
+    {
+      "dataset_id": "FATURA",
+      "url": "https://zenodo.org/api/records/8261508/files/FATURA.zip/content",
+      "expected_bytes": 363504027,
+      "reason": "DEFERRED_SLOW",
+      "detail": "Observed downloading at roughly 12 MB of 363,504,027 B after several minutes on this link; too slow to complete within the authorised window. The .part file is retained so the next run resumes rather than restarts. No digest is claimed for it."
     }
   ]
 }
