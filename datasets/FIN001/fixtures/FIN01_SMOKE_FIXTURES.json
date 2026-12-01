@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "fixture_id": "FIN01_SYNTHETIC_SMOKE_FIXTURES",
+  "version": "0.1.0",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "classification": "SYNTHETIC_FIXTURE",
+  "purpose": "Validate that the ledger-first FIN01 blueprint is executable: ten tiny synthetic cases, each with hand-computed expected metric values, proving the contract determines a unique answer.",
+  "NOT_A_BENCHMARK": "These ten cases are NOT the FIN03 500-case development set and must never be reported as benchmark results, enterprise validation or a success rate.",
+  "reference_profile": "FIN001-CN-TRADING-2026",
+  "period": "2026-01",
+  "vat_rate": "0.13",
+  "rounding": {
+    "currency_scale": 2,
+    "ratio_scale": 4,
+    "mode": "ROUND_HALF_UP"
+  },
+  "case_count": 10,
+  "cases": [
+    {
+      "case_id": "S01",
+      "title": "complete sale, all evidence present",
+      "facts": {
+        "contract_value": "100000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-1",
+            "net": "60000"
+          }
+        ],
+        "receipts": [
+          {
+            "allocated": "40000"
+          }
+        ],
+        "deliveries": [
+          {
+            "net": "60000",
+            "accepted": true
+          }
+        ],
+        "cogs": "36000",
+        "operating_expenses": "5000",
+        "income_tax_expense": "2000",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M01": {
+          "value": "100000.00",
+          "status": "VERIFIED"
+        },
+        "M02": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M03": {
+          "value": "40000.00",
+          "status": "VERIFIED"
+        },
+        "M04": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M05": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M06": {
+          "value": "7800.00",
+          "status": "VERIFIED"
+        },
+        "M07": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M08": {
+          "value": "7800.00",
+          "status": "VERIFIED"
+        },
+        "M09": {
+          "value": "36000.00",
+          "status": "VERIFIED"
+        },
+        "M10": {
+          "value": "24000.00",
+          "status": "VERIFIED"
+        },
+        "M10_MARGIN": {
+          "value": "0.4000",
+          "status": "VERIFIED"
+        },
+        "M11": {
+          "value": "19000.00",
+          "status": "VERIFIED"
+        },
+        "M12": {
+          "value": "17000.00",
+          "status": "VERIFIED"
+        },
+        "M13": {
+          "value": "20000.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S02",
+      "title": "invoiced but no delivery: revenue is unknown, not zero",
+      "facts": {
+        "contract_value": "60000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-2",
+            "net": "60000"
+          }
+        ],
+        "receipts": [],
+        "deliveries": [],
+        "cogs": "20000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M01": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M02": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M03": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M04": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M05": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M06": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M07": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M08": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M09": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M10": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M10_MARGIN": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M11": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M12": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M13": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S03",
+      "title": "delivery present but inventory cost absent: margin unavailable",
+      "facts": {
+        "contract_value": "60000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-3",
+            "net": "60000"
+          }
+        ],
+        "receipts": [],
+        "deliveries": [
+          {
+            "net": "60000",
+            "accepted": true
+          }
+        ],
+        "cogs": null,
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M04": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M06": {
+          "value": "7800.00",
+          "status": "VERIFIED"
+        },
+        "M08": {
+          "value": "7800.00",
+          "status": "VERIFIED"
+        },
+        "M09": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M10": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M10_MARGIN": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M11": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M12": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        }
+      }
+    },
+    {
+      "case_id": "S04",
+      "title": "duplicate invoice identity counted once",
+      "facts": {
+        "contract_value": "60000",
+        "amendments": [],
+        "receipts": [],
+        "invoices": [
+          {
+            "identity": "INV-4",
+            "net": "60000"
+          },
+          {
+            "identity": "INV-4",
+            "net": "60000"
+          }
+        ],
+        "deliveries": [
+          {
+            "net": "60000",
+            "accepted": true
+          }
+        ],
+        "cogs": "36000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M02": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M04": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        },
+        "M06": {
+          "value": "7800.00",
+          "status": "VERIFIED"
+        },
+        "M09": {
+          "value": "36000.00",
+          "status": "VERIFIED"
+        },
+        "M10": {
+          "value": "24000.00",
+          "status": "VERIFIED"
+        },
+        "M13": {
+          "value": "60000.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S05",
+      "title": "red invoice reduces invoiced sales and output VAT",
+      "facts": {
+        "contract_value": "60000",
+        "amendments": [],
+        "receipts": [],
+        "invoices": [
+          {
+            "identity": "INV-5",
+            "net": "60000"
+          },
+          {
+            "identity": "INV-5R",
+            "net": "-10000"
+          }
+        ],
+        "deliveries": [
+          {
+            "net": "50000",
+            "accepted": true
+          }
+        ],
+        "cogs": "30000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M02": {
+          "value": "50000.00",
+          "status": "VERIFIED"
+        },
+        "M04": {
+          "value": "50000.00",
+          "status": "VERIFIED"
+        },
+        "M06": {
+          "value": "6500.00",
+          "status": "VERIFIED"
+        },
+        "M08": {
+          "value": "6500.00",
+          "status": "VERIFIED"
+        },
+        "M10": {
+          "value": "20000.00",
+          "status": "VERIFIED"
+        },
+        "M10_MARGIN": {
+          "value": "0.4000",
+          "status": "VERIFIED"
+        },
+        "M13": {
+          "value": "50000.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S06",
+      "title": "established zero revenue: margin is unavailable, not 0",
+      "facts": {
+        "contract_value": "0",
+        "amendments": [],
+        "invoices": [],
+        "receipts": [],
+        "deliveries": [],
+        "revenue_established_zero": true,
+        "cogs": "0",
+        "operating_expenses": "1000",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M04": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M06": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M09": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M10": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        },
+        "M10_MARGIN": {
+          "value": null,
+          "status": "UNAVAILABLE"
+        },
+        "M11": {
+          "value": "-1000.00",
+          "status": "VERIFIED"
+        },
+        "M12": {
+          "value": "-1000.00",
+          "status": "VERIFIED"
+        },
+        "M13": {
+          "value": "0.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S07",
+      "title": "input VAT exceeds output: carryforward, no payable",
+      "facts": {
+        "contract_value": "10000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-7",
+            "net": "10000"
+          }
+        ],
+        "receipts": [],
+        "deliveries": [
+          {
+            "net": "10000",
+            "accepted": true
+          }
+        ],
+        "input_invoices": [
+          {
+            "vat": "2000"
+          }
+        ],
+        "cogs": "6000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M06": {
+          "value": "1300.00",
+          "status": "VERIFIED"
+        },
+        "M07": {
+          "value": "2000.00",
+          "status": "VERIFIED"
+        },
+        "M08": {
+          "value": null,
+          "status": "NO_PAYABLE_CARRYFORWARD"
+        },
+        "M10": {
+          "value": "4000.00",
+          "status": "VERIFIED"
+        },
+        "M10_MARGIN": {
+          "value": "0.4000",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S08",
+      "title": "receivables carry an opening balance",
+      "facts": {
+        "contract_value": "60000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-8",
+            "net": "60000"
+          }
+        ],
+        "receipts": [
+          {
+            "allocated": "40000"
+          }
+        ],
+        "deliveries": [
+          {
+            "net": "60000",
+            "accepted": true
+          }
+        ],
+        "cogs": "36000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "50000"
+      },
+      "expected": {
+        "M03": {
+          "value": "40000.00",
+          "status": "VERIFIED"
+        },
+        "M13": {
+          "value": "70000.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S09",
+      "title": "delivery in the next period is excluded from revenue",
+      "facts": {
+        "contract_value": "40000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-9",
+            "net": "40000"
+          }
+        ],
+        "receipts": [],
+        "deliveries": [
+          {
+            "net": "40000",
+            "accepted": true,
+            "period": "2026-02"
+          }
+        ],
+        "cogs": "24000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M02": {
+          "value": "40000.00",
+          "status": "VERIFIED"
+        },
+        "M04": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M08": {
+          "value": null,
+          "status": "MISSING_EVIDENCE"
+        },
+        "M13": {
+          "value": "40000.00",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    {
+      "case_id": "S10",
+      "title": "loan-service input VAT is not deductible",
+      "facts": {
+        "contract_value": "20000",
+        "amendments": [],
+        "invoices": [
+          {
+            "identity": "INV-10",
+            "net": "20000"
+          }
+        ],
+        "receipts": [],
+        "deliveries": [
+          {
+            "net": "20000",
+            "accepted": true
+          }
+        ],
+        "input_invoices": [
+          {
+            "vat": "2600",
+            "loan_service": true
+          },
+          {
+            "vat": "1300"
+          }
+        ],
+        "cogs": "12000",
+        "operating_expenses": "0",
+        "income_tax_expense": "0",
+        "opening_ar": "0"
+      },
+      "expected": {
+        "M06": {
+          "value": "2600.00",
+          "status": "VERIFIED"
+        },
+        "M07": {
+          "value": "1300.00",
+          "status": "VERIFIED"
+        },
+        "M08": {
+          "value": "1300.00",
+          "status": "VERIFIED"
+        },
+        "M10": {
+          "value": "8000.00",
+          "status": "VERIFIED"
+        },
+        "M13": {
+          "value": "20000.00",
+          "status": "VERIFIED"
+        }
+      }
+    }
+  ]
+}
