@@ -16,12 +16,15 @@ import argparse
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
-import msvcrt
+import os
+import threading
+from contextlib import contextmanager
+from functools import wraps
 from pathlib import Path
 
 from evaluation.aeve.runtime import canonical
 
-from .admission import git_head
+from .git_identity import git_head
 
 RELEASE_SCHEMA = "eae.release/1"
 LEDGER_SCHEMA = "eae.ledger/1"
@@ -61,7 +64,47 @@ class _Ledger:
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.lock_path = path.with_name(path.name + ".lock")
-        self.entries = self._replay()
+        self._thread_lock = threading.RLock()
+        self._depth = 0
+        self.entries = []
+        with self.transaction():
+            pass
+
+    @contextmanager
+    def transaction(self):
+        """Refresh and hold the ledger lock across check AND append.
+
+        Nested calls reuse the same lock only within this thread. Independent
+        processes (or Gate instances) must acquire the same lock file.
+        """
+        with self._thread_lock:
+            if self._depth:
+                yield
+                return
+            with self.lock_path.open("a+b") as lock:
+                lock.seek(0)
+                try:
+                    if os.name == "nt":
+                        import msvcrt
+                        msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+                    elif os.name == "posix":
+                        import fcntl
+                        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                    else:
+                        raise AuthorizationDenied("unsupported ledger locking platform")
+                except OSError as exc:
+                    raise AuthorizationDenied("cannot acquire ledger lock") from exc
+                self._depth = 1
+                try:
+                    self.entries = self._replay()
+                    yield
+                finally:
+                    self._depth = 0
+                    lock.seek(0)
+                    if os.name == "nt":
+                        msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                    else:
+                        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
     def _replay(self):
         if not self.path.exists():
@@ -76,21 +119,18 @@ class _Ledger:
         return entries
 
     def append(self, event, payload):
-        with self.lock_path.open("a+b") as lock:
-            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-            try:
-                entries = self._replay()
-                previous = entries[-1]["digest"] if entries else GENESIS
-                entry = {"schema": LEDGER_SCHEMA, "seq": len(entries), "prev": previous,
-                         "at": _now(), "event": event, "payload": payload}
-                entry["digest"] = sha256(canonical([previous, event, payload])).hexdigest()
-                with self.path.open("ab") as handle:
-                    handle.write(canonical(entry) + b"\n")
-                self.entries = entries + [entry]
-                return dict(entry)
-            finally:
-                lock.seek(0)
-                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        with self.transaction():
+            entries = self.entries
+            previous = entries[-1]["digest"] if entries else GENESIS
+            entry = {"schema": LEDGER_SCHEMA, "seq": len(entries), "prev": previous,
+                     "at": _now(), "event": event, "payload": payload}
+            entry["digest"] = sha256(canonical([previous, event, payload])).hexdigest()
+            with self.path.open("ab") as handle:
+                handle.write(canonical(entry) + b"\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            self.entries = entries + [entry]
+            return dict(entry)
 
     def count(self, event, match=None):
         rows = [entry for entry in self.entries if entry["event"] == event]
@@ -105,6 +145,14 @@ class _Ledger:
             if all(entry["payload"].get(key) == value for key, value in payload_keys.items()):
                 return entry
         return None
+
+
+def _ledger_transaction(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self.ledger.transaction():
+            return method(self, *args, **kwargs)
+    return wrapped
 
 
 class Gate:
@@ -153,24 +201,30 @@ class Gate:
 
         self.revocation_path = paths[4]
         self.ledger = _Ledger(Path(ledger_path))
-        if self.ledger.entries and self.ledger.last("RELEASE_BOUND", release_id=self.release_id) is None:
-            raise AuthorizationDenied("ledger belongs to a different release")
-        if not self.ledger.entries:
-            self.ledger.append("RELEASE_BOUND", {"release_id": self.release_id, "scope_id": self.scope,
-                                                 "checksum": self.release["authorization_checksum"],
-                                                 "git_head": git_head()})
+        with self.ledger.transaction():
+            bound = self.ledger.last("RELEASE_BOUND")
+            if self.ledger.entries and (
+                    bound is None or bound["payload"]["release_id"] != self.release_id
+                    or bound["payload"]["checksum"] != self.release["authorization_checksum"]):
+                raise AuthorizationDenied("ledger belongs to a different release")
+            if not self.ledger.entries:
+                self.ledger.append("RELEASE_BOUND", {"release_id": self.release_id, "scope_id": self.scope,
+                                                     "checksum": self.release["authorization_checksum"],
+                                                     "git_head": git_head()})
         self.recheck_authority()
 
     # -- authority ---------------------------------------------------------
 
+    @_ledger_transaction
     def recheck_authority(self):
         """Refuse when the revocation snapshot differs from the release binding
         or revokes the active or any supporting certificate."""
         if not self.revocation_path.exists():
             raise AuthorizationDenied("authority revocation snapshot is unavailable")
-        observed = sha256(self.revocation_path.read_bytes()).hexdigest()
+        snapshot = self.revocation_path.read_bytes()
+        observed = sha256(snapshot).hexdigest()
         _exact(observed, self.release["revocation_snapshot_sha256"], "revocation snapshot digest")
-        revoked = {row["certificate_id"] for row in json.loads(self.revocation_path.read_bytes())}
+        revoked = {row["certificate_id"] for row in json.loads(snapshot)}
         guarded = {self.active_certificate["certificate_id"]} | {row["certificate_id"] for row in self.supporting}
         if revoked & guarded:
             raise AuthorizationDenied(f"authority revoked a bound certificate: {sorted(revoked & guarded)}")
@@ -181,7 +235,8 @@ class Gate:
 
     def _check_breaker(self):
         tripped = self.ledger.last("BREAKER_TRIPPED")
-        if tripped is not None and self.ledger.last("BREAKER_RESET") is None:
+        if tripped is not None and self.ledger.last(
+                "BREAKER_RESET", tripped_digest=tripped["digest"]) is None:
             raise AuthorizationDenied(f"persistent circuit breaker is open: {tripped['payload']['reason']}")
 
     def _check_ceiling(self, episode_scope):
@@ -191,6 +246,7 @@ class Gate:
             if limit is not None and used >= limit:
                 raise AuthorizationDenied(f"{key} ceiling reached: {used}/{limit}")
 
+    @_ledger_transaction
     def admit_episode(self, profile, case_id, language, repeat, episode_id, resume=False):
         """Authorize one SDK episode or refuse with the exact reason."""
         self._check_breaker()
@@ -226,6 +282,7 @@ class Gate:
                                                   "budgets": dict(self.budgets)})
         return fingerprint
 
+    @_ledger_transaction
     def admit_dispatch(self, episode_fingerprint, kind):
         """Meter one provider request inside an authorized, unclosed episode."""
         self._check_breaker()
@@ -249,6 +306,7 @@ class Gate:
                                                          "cumulative": self.ledger.count("PROVIDER_DISPATCH") + 1})
         return entry["payload"]["cumulative"]
 
+    @_ledger_transaction
     def record_episode(self, episode_fingerprint, status, evidence_sha256):
         if status not in ("completed", "failed", "quarantined", "blocked"):
             raise AuthorizationDenied(f"invalid episode closure status {status!r}")
@@ -263,6 +321,7 @@ class Gate:
 
     # -- canaries and breaker ----------------------------------------------
 
+    @_ledger_transaction
     def record_canary(self, canary_id, passed, detail=""):
         if canary_id not in self.canary_spec:
             raise AuthorizationDenied(f"canary {canary_id!r} is outside the released canary set")
@@ -271,10 +330,12 @@ class Gate:
             self.trip_breaker(f"critical canary {canary_id} failed", detail)
             raise AuthorizationDenied(f"critical canary {canary_id} failed; breaker is open")
 
+    @_ledger_transaction
     def trip_breaker(self, reason, evidence=""):
         self.ledger.append("BREAKER_TRIPPED", {"release_id": self.release_id, "reason": reason,
                                                "evidence": evidence, "at": _now()})
 
+    @_ledger_transaction
     def authorized_reset(self, reset_record):
         """Reopen dispatch only on an authority-issued reset bound to this release
         and to the exact breaker trip it reopens."""

@@ -34,9 +34,8 @@ from benchmarks.competitive_slm.tc_v2_candidate import server_environment
 from scripts.tools.verify_ij06_evidence import verify_gpu
 
 from . import semantic_panel_13
-from .admission import git_head
+from .git_identity import git_head
 from .eae_gate import AuthorizationDenied, Gate
-from .tc_execution import execute_trial
 from .tc_v3 import FIRST_SEED
 
 TASKS = ("TCV3-SLM13-recovery-005", "TCV3-SLM13-roundtrip-004",
@@ -334,9 +333,8 @@ def candidate_server(engine, model, alias, output, port, run_id):
 
 def execute(args):
     """Physical entry point. Refuses without a released, verifying S1 scope."""
-    from google.antigravity import bin as sdk_bin
-    from importlib.metadata import version
-
+    if not Path(args.release).is_file():
+        raise AuthorizationDenied("authorization input is unavailable: release")
     from .portable import portable
 
     ensure_roster()
@@ -344,15 +342,17 @@ def execute(args):
     output = Path(args.output).resolve()
     if output.exists():
         raise ValueError("C4 engineering runs require a new output directory")
-    if version("google-antigravity") != "0.1.24":
-        raise ValueError("Antigravity SDK version differs from the pinned version")
-    harness = Path(sdk_bin.__file__).with_name("localharness.exe")
     gate = Gate(Path(args.release), ROSTER_OUT, Path(args.runtime_manifest),
                 Path(args.weights_manifest), Path(args.ledger), Path(args.revocation))
     if gate.scope != SCOPE:
         raise ValueError(f"release scope {gate.scope} is not the C4 engineering scope")
     if set(gate.profiles) != {"C4"}:
         raise ValueError("the C4 engineering scope admits only the C4 profile")
+    from google.antigravity import bin as sdk_bin
+    from importlib.metadata import version
+    if version("google-antigravity") != "0.1.24":
+        raise ValueError("Antigravity SDK version differs from the pinned version")
+    harness = Path(sdk_bin.__file__).with_name("localharness.exe")
     registry = json.loads((ROOT / "atlas/slm/v1.0/model_registry.json").read_bytes())["models"]["B"]
     model = (assets / registry["local_asset"]).resolve(strict=True)
     engine = Path(args.engine).resolve(strict=True)
@@ -364,6 +364,7 @@ def execute(args):
     def trial_fn(case_id, episode_id, meter, target):
         public, world, _ = worlds[case_id]
         started = time.perf_counter()
+        from .tc_execution import execute_trial
         result = execute_trial(client, alias, public, world, episode_id, "sdk_first", target,
                                harness, FIRST_SEED, meter=meter)
         result["wall_seconds"] = time.perf_counter() - started

@@ -13,6 +13,8 @@ jobs:
       PYTHONPATH: src
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -26,7 +28,7 @@ jobs:
       - run: python -m benchmarks.slm10.sdk_causal_report
       - run: python -m benchmarks.slm10.sdk_ablation_summary
       - run: python -m benchmarks.slm10.sdk_extension
-      - run: python -m benchmarks.slm10.sdk_extension_execution qualify --output evidence/IJSLM/sdk-extension/qualification.json --check
+      - run: python -m benchmarks.slm10.historical_evidence
       - run: python -m benchmarks.slm10.sdk_adapter_qualification --check
       - run: python -m benchmarks.slm10.sdk_adapter_development
       - run: python -m benchmarks.slm10.tc_capability_metrics --summary atlas/slm/v1.0/tc-capability-matrix.json --rows evidence/IJSLM/tc-capability/assessments.jsonl.gz --check
@@ -37,7 +39,6 @@ jobs:
       - run: python -m benchmarks.slm10.tc_priority_report
       - run: python -m benchmarks.slm10.tc_priority_milestone
       - run: python -m benchmarks.slm10.nanoagent_handoff
-      - run: python -m benchmarks.slm10.physical_followup
       - run: python -m benchmarks.slm10.online_compensation_report
       - run: python -m benchmarks.slm10.nanoagent_five_model_handoff
       - run: python -m benchmarks.slm10.multitool_v2_candidate
