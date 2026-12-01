@@ -36,7 +36,6 @@ from scripts.tools.verify_ij06_evidence import verify_gpu
 from . import semantic_panel_13
 from .git_identity import git_head
 from .eae_gate import AuthorizationDenied, Gate
-from .tc_execution import execute_trial
 from .tc_v3 import FIRST_SEED
 
 TASKS = ("TCV3-SLM13-recovery-005", "TCV3-SLM13-roundtrip-004",
@@ -364,6 +363,7 @@ def execute(args):
     def trial_fn(case_id, episode_id, meter, target):
         public, world, _ = worlds[case_id]
         started = time.perf_counter()
+        from .tc_execution import execute_trial
         result = execute_trial(client, alias, public, world, episode_id, "sdk_first", target,
                                harness, FIRST_SEED, meter=meter)
         result["wall_seconds"] = time.perf_counter() - started
