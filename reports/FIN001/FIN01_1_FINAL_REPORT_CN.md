@@ -81,7 +81,15 @@ basic 档 PASS：managed 引擎 + 路由钩子（rec/cls/unet@EP；det/seal_det/
 
 ## J. B07 物理准入（60 文档）
 
-冻结名册 66 项（60 OCR + 6 原生 XML）。执行方式：直调引擎、每文档独立新进程（无 doclib 队列；此前队列积压 137 任务被如实记录为运行学发现），支持断点续跑（PASS 槽缓存）。细节见 B07_ADMISSION_RUN.json：allocated/attempted/completed/valid_output/failed 全量保留，无槽位替换、无分母收缩；逐槽冷时延（含新进程模型初始化与 EP 编译）、页/块计数；native XML 槽走 A03 校验器（XXE 安全/命名空间/精度）。冒烟已证：CN 合成发票 basic 档 1 页 13 块 PASS（164.8s 冷进程）；FATURA 真实发票图像经 image→PDF 包装后 PASS（295.8s）。代表性子集三次独立新进程重复执行与 VRAM 峰值：NOT_RUN（会话时间约束），列入遗留 §M。运行中断点续跑中，最终数字以证据文件为准。
+冻结名册 66 项（60 OCR + 6 原生 XML）。执行方式：直调引擎、每文档独立新进程（无 doclib 队列；此前队列积压 137 任务被如实记录为运行学发现）。**最终计数：allocated 66 / attempted 66 / PASS 63 / 失败 3**，冷解析 p50=167.4s、p95=348.5s（n=63 含进程冷启动与 EP 编译）；无槽位替换、无分母收缩。失败槽如实保留：
+
+| 槽位 | 文档 | 失败原因 |
+|---|---|---|
+| 16 | 合同 130806ca141.pdf（449KB 扫描件） | FAIL_TIMEOUT：720s 子进程超时反复触发，卡在不可中断的 GPU 驱动调用（早期 EP 强杀残留） |
+| 19 | 合同 17.04.01 BPS NDA.pdf（255KB） | 同上 |
+| 23 | 官方航空客票实例（原生 XML） | FAIL_NATIVE：校验器发现官方样例中 "duplicate fact DetailInformationOfAirTicketTuple for contextRef None" —— 对样例本身的真实发现，非校验器缺陷 |
+
+原生 XML 5/6 PASS（含长路径修复）；图像经 image→PDF 包装后全过。三次独立新进程重复子集与 VRAM 峰值：NOT_RUN（列入 §M）。聚合证据文件在一次部分重跑中被覆盖后从逐槽 JSON 重建（模式记录在案）。
 
 ## K. B08 Agent-first A/B/C
 

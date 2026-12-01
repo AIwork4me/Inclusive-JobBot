@@ -80,15 +80,15 @@ def main() -> int:
             counts["attempted"] += 1
             p = subprocess.run(
                 [str(VENV_PY), "-u", str(CHILD_SCRIPT), str(REPO / rel), tier, str(out_json)],
-                capture_output=True, text=True, timeout=420, env=ENV, cwd=str(REPO))
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=720, env=ENV, cwd=str(REPO))
             if out_json.is_file():
                 rec = json.loads(out_json.read_text(encoding="utf-8"))
                 slot.update({k: rec.get(k) for k in ("status", "seconds", "pages", "blocks",
                                                       "middle_chars", "error", "native_check")})
             else:
-                slot["error"] = f"child rc={p.returncode}: " + (p.stderr or "")[-200:]
+                slot["error"] = f"child rc={p.returncode}"
         except subprocess.TimeoutExpired:
-            slot["error"] = "child timeout 420s"
+            slot["error"] = "child timeout 720s"
         except Exception as exc:  # noqa: BLE001
             slot["error"] = type(exc).__name__ + ": " + str(exc)[:200]
         st = slot.get("status")

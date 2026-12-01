@@ -48,10 +48,23 @@ class VoucherCheckResult:
                 "amount_facts": self.amount_facts}
 
 
+def _read_text_longpath_safe(source: Path) -> str:
+    """Read UTF-8 text, falling back to the Windows extended-length (\\\\?\\)
+    prefix when the path exceeds MAX_PATH (official package extraction trees
+    contain deep Chinese directory names)."""
+    try:
+        return Path(source).read_text(encoding="utf-8")
+    except OSError:
+        s = str(Path(source).resolve())
+        if sys.platform == "win32" and not s.startswith("\\\\?\\"):
+            s = "\\\\?\\" + s
+        return open(s, encoding="utf-8").read()
+
+
 def _safe_parse(source: Path) -> ET.Element:
-    """Parse XML with DTD/external entities refused."""
+    """Parse XML with DTDs and external entities refused."""
     parser = ET.XMLParser()
-    text = Path(source).read_text(encoding="utf-8")
+    text = _read_text_longpath_safe(Path(source))
     if "<!DOCTYPE" in text or "<!ENTITY" in text:
         raise VoucherValidationError("DTD/ENTITY declarations are not accepted in voucher instances")
     try:
@@ -66,8 +79,17 @@ def check_instance(source: Path) -> VoucherCheckResult:
 
     if not root.tag.startswith("{" + XBRLI_NS + "}"):
         res.errors.append(f"root {root.tag} is not an XBRL instance element")
-    mof = sorted({uri for _, (_prefix, uri) in ET.iterparse(str(source), events=["start-ns"])
-                  if MOF_TAXONOMY_RE.match(uri)})
+    mof: list[str] = []
+    try:
+        mof = sorted({uri for _, (_prefix, uri) in ET.iterparse(str(source), events=["start-ns"])
+                      if MOF_TAXONOMY_RE.match(uri)})
+    except OSError:
+        # deep path: re-parse the long-path text for namespaces
+        text = _read_text_longpath_safe(Path(source))
+        import io
+        mof = sorted({uri for _, (_prefix, uri) in ET.iterparse(io.StringIO(text),
+                                                                 events=["start-ns"])
+                      if MOF_TAXONOMY_RE.match(uri)})
     # ET already parsed; collect namespaces from the raw root attribs fallback
     if not mof:
         for k, v in root.attrib.items():

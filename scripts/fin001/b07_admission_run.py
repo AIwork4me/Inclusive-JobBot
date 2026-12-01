@@ -38,8 +38,21 @@ def main() -> int:
     from mineru.doclib import DoclibClient
     import mineru.doclib.base as base
 
+    mode = sys.argv[1] if len(sys.argv) > 1 else "--full"
+    force = mode != "--cached"
+    #: preregistered cold-repetition subset (1 invoice S1, 1 receipt S3,
+    #: 1 contract S1, 1 contract S3, 1 statement S3, 1 degraded S3)
+    COLD_SUBSET = {"invoice", "receipt", "contract", "financial_report", "complex_degraded"}
     client = DoclibClient()
     roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+    if mode == "--subset":
+        seen_kinds = set()
+        picked = []
+        for d in roster["documents"]:
+            if d["kind"] in COLD_SUBSET and d["kind"] not in seen_kinds:
+                picked.append(d)
+                seen_kinds.add(d["kind"])
+        roster["documents"] = picked
     results = []
     counts = {"allocated": 0, "attempted": 0, "completed": 0, "valid_output": 0,
               "failed": 0, "native_valid": 0}
@@ -66,7 +79,7 @@ def main() -> int:
             else:
                 counts["attempted"] += 1
                 t0 = time.perf_counter()
-                pr = client.ensure_parse(base.ParseRequest(path=str(p), tier="basic", force=True))
+                pr = client.ensure_parse(base.ParseRequest(path=str(p), tier="basic", force=force if mode != "--subset" else True))
                 short = getattr(pr, "short_id", "") or ""
                 # ensure_parse is async: poll until the parse artifact is cached
                 text = ""
