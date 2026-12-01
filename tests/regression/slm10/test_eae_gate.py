@@ -119,10 +119,16 @@ def test_revocation_snapshot_binding_and_revokes(tmp_path):
     with pytest.raises(AuthorizationDenied, match="revocation snapshot digest"):
         Gate(tmp_path / "release.json", tmp_path / "roster.json", tmp_path / "runtime.json",
              tmp_path / "weights.json", tmp_path / "a.jsonl", tmp_path / "revocation.json")
-    for entries in ([{"certificate_id": "cert-active"}], [{"certificate_id": "cert-sup"}]):
+    for index, entries in enumerate(([{"certificate_id": "cert-active"}], [{"certificate_id": "cert-sup"}])):
         write_roster(tmp_path)
         with pytest.raises(AuthorizationDenied, match="revoked a bound certificate"):
-            gate(tmp_path, revocation_entries=entries, ledger="b.jsonl")
+            gate(tmp_path, revocation_entries=entries, ledger=f"revoked-{index}.jsonl")
+
+
+def test_release_id_cannot_rebind_existing_ledger(tmp_path):
+    gate(tmp_path, ledger="bound.jsonl")
+    with pytest.raises(AuthorizationDenied, match="ledger belongs to a different release"):
+        gate(tmp_path, ledger="bound.jsonl", revocation_entries=[{"certificate_id":"unrelated"}])
 
 
 def test_roster_language_profile_membership(tmp_path):
