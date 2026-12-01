@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fin011/hw_admission_v2",
+  "title": "FIN01.1 backend-aware physical admission contract v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_id",
+    "spec_version",
+    "source_sha",
+    "run",
+    "host",
+    "device",
+    "runtime",
+    "registered_models",
+    "components",
+    "controls",
+    "disallowed_routes",
+    "authorization",
+    "verdicts",
+    "evidence_integrity"
+  ],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "contract_id": { "const": "FIN011_HW_ADMISSION_V2" },
+    "spec_version": { "type": "string", "pattern": "^FIN-001 v0\\.4" },
+    "source_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "predecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "relationship"],
+      "properties": {
+        "run_id": { "type": "string" },
+        "relationship": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "attempt_id", "started_utc", "finished_utc"],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "attempt_id": { "type": "string", "minLength": 1 },
+        "started_utc": { "type": "string" },
+        "finished_utc": { "type": "string" },
+        "process_isolation": { "type": "string" }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os_build", "amd_driver_version", "machine_owner_authorization", "driver_compliance"],
+      "properties": {
+        "os_build": { "type": "string" },
+        "amd_driver_version": { "type": "string" },
+        "amd_driver_date": { "type": "string" },
+        "machine_owner_authorization": {
+          "type": "string",
+          "enum": ["GRANTED", "NOT_RECORDED", "DENIED"]
+        },
+        "driver_compliance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required_adrenalin_release", "installed_driver_version", "matches_official_requirement"],
+          "properties": {
+            "required_adrenalin_release": { "type": "string", "minLength": 1 },
+            "installed_driver_version": { "type": "string", "minLength": 1 },
+            "matches_official_requirement": { "type": "boolean" },
+            "official_source_url": { "type": "string" }
+          }
+        },
+        "inventory_ref": { "type": "string" }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend", "marketing_name", "gfx_target", "vram_bytes"],
+      "properties": {
+        "backend": {
+          "type": "string",
+          "enum": ["WINML_AMDGPU_EP", "ROCM102_HIP", "NATIVE_CPU", "REFERENCE_CPU"]
+        },
+        "marketing_name": { "type": "string" },
+        "gfx_target": { "type": "string" },
+        "dxgi_luid": { "type": "string" },
+        "pci_ids": { "type": "string" },
+        "vram_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packages", "loaded_libraries"],
+      "properties": {
+        "packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "loaded_libraries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "path_kind"],
+            "properties": {
+              "name": { "type": "string" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "path_kind": {
+                "type": "string",
+                "enum": ["APP_LOCAL", "VENV_BUNDLED", "SYSTEM", "WINDOWS_ML_MSIX"]
+              }
+            }
+          }
+        },
+        "provider_receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": { "type": "string" },
+            "value": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "registered_models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256", "source_url"],
+        "properties": {
+          "name": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "source_url": { "type": "string" },
+          "license": { "type": "string" }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component_id", "engine", "backend", "is_learned_model", "verdict"],
+        "properties": {
+          "component_id": { "type": "string", "minLength": 1 },
+          "engine": { "type": "string" },
+          "backend": {
+            "type": "string",
+            "enum": ["WINML_AMDGPU_EP", "ROCM102_HIP", "NATIVE_CPU", "REFERENCE_CPU"]
+          },
+          "is_learned_model": { "type": "boolean" },
+          "model_artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "input_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "output_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "output_schema_valid": { "type": "boolean" },
+          "verdict": {
+            "type": "string",
+            "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "PARTIAL"]
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "simulated", "run_id", "attempt_id"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "ORT_SESSION_PROVIDERS",
+                    "ORT_EP_NODE_EXECUTION",
+                    "PROFILER_KERNEL",
+                    "ENGINE_LOG_OFFLOAD",
+                    "HIP_MEMORY_RESIDENCY",
+                    "DXGI_DEVICE_IDENTITY"
+                  ]
+                },
+                "simulated": { "type": "boolean" },
+                "run_id": { "type": "string" },
+                "attempt_id": { "type": "string" },
+                "backend": {
+                  "type": "string",
+                  "enum": ["WINML_AMDGPU_EP", "ROCM102_HIP", "NATIVE_CPU", "REFERENCE_CPU"]
+                },
+                "value": { "type": "string" }
+              }
+            }
+          },
+          "numeric_parity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["reference_backend", "tolerance_preregistered", "within_tolerance", "task_output_match"],
+            "properties": {
+              "reference_backend": { "const": "REFERENCE_CPU" },
+              "tolerance_preregistered": { "type": "boolean" },
+              "tolerance": { "type": "string" },
+              "max_abs_err": { "type": "number" },
+              "within_tolerance": { "type": "boolean" },
+              "task_output_match": { "type": "boolean" },
+              "note": { "type": "string" }
+            }
+          },
+          "peak_vram_bytes": { "type": "integer", "minimum": 0 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["control_id", "description", "simulated", "expected", "observed", "verdict"],
+        "properties": {
+          "control_id": { "type": "string" },
+          "description": { "type": "string" },
+          "simulated": { "type": "boolean" },
+          "expected": { "type": "string" },
+          "observed": { "type": "string" },
+          "verdict": {
+            "type": "string",
+            "enum": ["PASS", "FAIL"]
+          }
+        }
+      }
+    },
+    "disallowed_routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["route", "policy"],
+        "properties": {
+          "route": { "type": "string" },
+          "policy": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["machine_owner"],
+      "properties": {
+        "machine_owner": {
+          "type": "string",
+          "enum": ["GRANTED", "NOT_RECORDED", "DENIED"]
+        },
+        "gpu_ownership": {
+          "type": "string",
+          "enum": ["SINGLE_WRITER", "SHARED", "UNKNOWN"]
+        },
+        "data_use_record": { "type": ["string", "null"] },
+        "note": { "type": "string" }
+      }
+    },
+    "verdicts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["winml_amdgpu_ep_small_models", "rocm102_hip_vlm", "native_parsing", "combined"],
+      "properties": {
+        "winml_amdgpu_ep_small_models": {
+          "type": "string",
+          "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "PARTIAL"]
+        },
+        "rocm102_hip_vlm": {
+          "type": "string",
+          "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "PARTIAL"]
+        },
+        "native_parsing": {
+          "type": "string",
+          "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "PARTIAL"]
+        },
+        "combined": { "type": "string" }
+      }
+    },
+    "evidence_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bound_to_run_id", "remote_inference_used", "synthetic_telemetry", "stale_cache_used"],
+      "properties": {
+        "bound_to_run_id": { "const": true },
+        "remote_inference_used": { "const": false },
+        "synthetic_telemetry": { "const": false },
+        "stale_cache_used": { "const": false },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}
