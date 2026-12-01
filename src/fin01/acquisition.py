@@ -189,12 +189,19 @@ def _safe_member_name(name: str) -> str:
 def safe_extract(archive: Path, target: Path, *,
                  max_total_bytes: int = DEFAULT_MAX_TOTAL_BYTES,
                  max_members: int = DEFAULT_MAX_MEMBERS,
-                 max_ratio: int = DEFAULT_MAX_RATIO) -> dict:
+                 max_ratio: int = DEFAULT_MAX_RATIO,
+                 quarantine_unsafe_names: bool = False) -> dict:
     """Bounded, traversal-safe zip extraction.
 
     ``target`` must not contain reparse points (checked), members are
     validated by name, and total uncompressed size, member count and
     per-member compression ratio are capped.
+
+    With ``quarantine_unsafe_names`` a member whose *name* is Windows-unsafe
+    (e.g. a crawled path containing ``T:``) is recorded under
+    ``rejected_members`` and NOT extracted - never silently skipped, never
+    renamed in place. Security-relevant rejections (traversal, bombs, member
+    caps) always abort the whole extraction regardless of this flag.
     """
     target = Path(target)
     target.mkdir(parents=True, exist_ok=True)
@@ -207,12 +214,20 @@ def safe_extract(archive: Path, target: Path, *,
 
     total = 0
     written: list[str] = []
+    rejected: list[dict] = []
     with zipfile.ZipFile(archive) as zf:
         infos = zf.infolist()
         if len(infos) > max_members:
             raise AcquisitionError(f"archive exceeds member cap: {len(infos)} > {max_members}")
         for info in infos:
-            name = _safe_member_name(info.filename)
+            try:
+                name = _safe_member_name(info.filename)
+            except AcquisitionError as exc:
+                if quarantine_unsafe_names and "rejected (drive/ADS character)" in str(exc):
+                    rejected.append({"member": info.filename, "reason": str(exc),
+                                     "bytes": info.file_size})
+                    continue
+                raise
             uncompressed = info.file_size
             compressed = max(info.compress_size, 1)
             if uncompressed > 0 and uncompressed // compressed > max_ratio:
@@ -232,7 +247,8 @@ def safe_extract(archive: Path, target: Path, *,
             with zf.open(info) as src, out.open("wb") as dst_fh:
                 shutil.copyfileobj(src, dst_fh, CHUNK)
             written.append(name)
-    return {"file_count": len(written), "bytes": total, "members": written[:400]}
+    return {"file_count": len(written), "bytes": total, "members": written[:400],
+            "rejected_members": rejected, "rejected_count": len(rejected)}
 
 
 def inventory(root: Path, limit: int = 400) -> dict:
