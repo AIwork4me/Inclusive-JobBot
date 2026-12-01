@@ -196,3 +196,25 @@ pwsh -File scripts/windows/stop_llama_server.ps1
 Backends `cpu`, `vulkan`, `rocm`; models `f16`, `q8`, `q4`. Defaults are in
 `configs/llama_cpp/launch.json`, the pinned engine in
 `configs/llama_cpp/engine.json`.
+
+
+## FIN01.1 addendum (2026-12-01)
+
+Work branch `mission/fin01-rocm102-document-admission` (PR #35 head lineage),
+spec v0.4.0. Read `reports/FIN001/FIN01_1_FINAL_REPORT_CN.md` first; the
+FIN01.1 evidence index is `evidence/FIN001/FIN011/FIN011_EVIDENCE_INDEX.json`.
+
+Resume notes:
+- MinerU venv `.runtime/mineru/venv`; the AMDGPU EP routing hook is
+  `fin011_amdgpu_hook.py` (+.pth) in its site-packages, gated by
+  `FIN011_AMDGPU_ROUTE=1`; set the env on `mineru server start` (workers
+  inherit). Routing: ocr_rec/table/unet on EP; det/seal_det/layout/mfr/slanet
+  CPU-explicit (reasons recorded in the hook and B03/B05 evidence).
+- doclib: `parse_server.local.mode=managed` (DB-backed doclib config, set via
+  `mineru config set` AFTER models-complete markers exist); blobs/ land under
+  the server CWD (gitignored).
+- Open owner decisions: B-005 (VS Build Tools for the llama.cpp HIP build,
+  B04 recipe pinned), B-010 (Adrenalin 26.11.2 driver).
+- All effective-use authorization decisions remain PENDING_REVIEW; loaders
+  deny everything until an independent reviewer approves records in
+  contracts/FIN001/authorization/DATA_USE_AUTHORIZATION_REGISTRY.json.

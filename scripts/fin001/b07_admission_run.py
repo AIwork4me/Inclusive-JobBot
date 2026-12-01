@@ -98,7 +98,8 @@ def main() -> int:
                     slot["status"] = "FAIL_EMPTY_OUTPUT"
                     counts["failed"] += 1
         except Exception as exc:  # noqa: BLE001
-            slot["error"] = (type(exc).__name__ + ": " + str(exc)[:300]).replace(str(REPO), "<repo>")
+            slot["error"] = ((type(exc).__name__ + ": " + str(exc)).replace(str(REPO), "<repo>")
+                                .replace(__import__("os").environ.get("USERPROFILE", "###"), "<home>"))[:300]
             counts["failed"] += 1
         results.append(slot)
         print(f"[{i:02d}/{len(roster['documents'])}] {slot['status']:18s} "
