@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "corpus_id": "FIN01_FINANCE_DOCUMENT_CORPUS",
+  "version": "0.1.0",
+  "generated_utc": "2026-12-01T06:13:42Z",
+  "builder": "scripts/fin001/build_corpus.py",
+  "admission_registry": "datasets/FIN001/manifests/DATASET_ADMISSION_REGISTRY.json",
+  "policy": {
+    "raw_data_location": ".runtime/fin001/raw (outside git)",
+    "committed_content": "metadata and statistics only",
+    "ground_truth_rule": "a value is ground truth only where the upstream annotation carries it; extracted values are never relabelled"
+  },
+  "assets": [
+    {
+      "asset_id": "CUAD-CONTRACTS",
+      "dataset_id": "CUAD",
+      "document_type": "CONTRACT",
+      "format": "JSON (SQuAD-style annotations over contract text)",
+      "language": "en",
+      "record_count": 510,
+      "annotation_count": 20910,
+      "characters": 26807133,
+      "sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+      "pinned_source_sha256": "f8161d18bea4e9c05e78fa6dda61c19c846fb8087ea969c172753bc2f45b999a",
+      "labels": {
+        "answerable": 6702,
+        "no_answer": 14208,
+        "clause_categories_present": false
+      },
+      "provenance_note": "Derived from data.zip by the acquisition script safe extractor; digest above is of the extracted annotation file, and the pinned digest is of the archive."
+    },
+    {
+      "asset_id": "FINQA-QA",
+      "dataset_id": "FINQA",
+      "document_type": "FINANCIAL_STATEMENT_TABLE",
+      "format": "JSON (question, table, program, gold evidence indices)",
+      "language": "en",
+      "record_count": 9200,
+      "annotation_count": 8281,
+      "sha256": null,
+      "pinned_source_sha256": [
+        "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+        "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+        "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+        "94dfd3f82aeeb91835da7a161c5d64b9223ed3c630a27457cf5695da2ee24756"
+      ],
+      "labels": {
+        "with_executable_program": 8281,
+        "answer_only": 0,
+        "splits": {
+          "train": {
+            "records": 6251,
+            "with_program": 6251,
+            "with_answer": 6251,
+            "labelled": true,
+            "sha256": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6"
+          },
+          "dev": {
+            "records": 883,
+            "with_program": 883,
+            "with_answer": 883,
+            "labelled": true,
+            "sha256": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51"
+          },
+          "test": {
+            "records": 1147,
+            "with_program": 1147,
+            "with_answer": 1147,
+            "labelled": true,
+            "sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc"
+          },
+          "private_test": {
+            "records": 919,
+            "with_program": 0,
+            "with_answer": 0,
+            "labelled": false,
+            "sha256": "94dfd3f82aeeb91835da7a161c5d64b9223ed3c630a27457cf5695da2ee24756"
+          }
+        }
+      },
+      "provenance_note": "per-split digests recorded; private_test carries questions without answers, so it is unlabelled and cannot serve as ground truth."
+    }
+  ],
+  "totals": {
+    "assets": 2,
+    "documents": 510,
+    "records": 9710
+  },
+  "known_limits": [
+    "Both assets are English. No Chinese document corpus was admitted.",
+    "CUAD ships contract text with clause questions but this distribution has no clause_categories field, so clause labels are unavailable.",
+    "FinQA private_test is unlabelled; it must not be used for scoring.",
+    "Neither asset carries page images, bounding boxes or native XML, so no OCR or layout task can be built from them."
+  ]
+}

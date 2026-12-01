@@ -27,8 +27,8 @@ No PR is merged or approved by its author.
 ## Gates and current state
 
 G01 DRAFT_READY · G02 PASS_SELF_AUDITED · G03 DRAFT_READY · G04 PARTIAL (2 of 20 acquired and pinned: CUAD, FinQA) ·
-G05 PARTIAL · G06 DRAFT_READY · G07 PASS_SELF_AUDITED · G08 DRAFT_READY · G09 DRAFT_READY ·
-G10 DRAFT_READY (blueprint only) · G11 DRAFT_READY · G12 REVIEW_PENDING ·
+G05 PARTIAL (verified for the two admitted datasets) · G06 DRAFT_READY · G07 PASS_SELF_AUDITED · G08 DRAFT_READY · G09 DRAFT_READY ·
+G10 DRAFT_READY (blueprint plus 10 executed synthetic smoke fixtures) · G11 DRAFT_READY · G12 REVIEW_PENDING ·
 H01 PASS · H02 PASS · H03 PASS · H04 BLOCKED · H05 BLOCKED · H06 BLOCKED · H07 NOT_RUN ·
 H08 PASS (no fallback observed) · H09 PARTIAL · H10 PASS (simulated controls) + REVIEW_PENDING.
 
