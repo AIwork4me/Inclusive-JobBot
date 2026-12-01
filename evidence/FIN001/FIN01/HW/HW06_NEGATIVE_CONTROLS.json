@@ -1,0 +1,103 @@
+{
+  "schema": "FIN01_HW06_NEGATIVE_CONTROLS/v1",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "disclosure": "All twelve controls are SIMULATED hostile conditions executed against the FIN01 fail-closed invariant engine with fixtures. They are not physical hardware failures and no physical negative test was run against the GPU. Signals 6 and 11 are additionally enforced by hash binding in the admission registry and manifest, which the manifest tests cover.",
+  "controls": [
+    {
+      "control_id": "NC-01",
+      "description": "Incorrect ROCm release identity must be rejected",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-001",
+      "observed": "rejected: FIN01-HW-001",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-02",
+      "description": "Incorrect GPU architecture must be rejected",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-002",
+      "observed": "rejected: FIN01-HW-002",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-03",
+      "description": "CPU-only model execution must not pass GPU admission",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-005",
+      "observed": "rejected: FIN01-HW-005",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-04",
+      "description": "DirectML/Vulkan execution must not pass ROCm admission",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-004",
+      "observed": "rejected: FIN01-HW-004",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-05",
+      "description": "A mixed-backend pipeline must not pass full-model ROCm admission",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-013",
+      "observed": "rejected: FIN01-HW-013",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-06",
+      "description": "Wrong model or artifact hash must be rejected",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-015",
+      "observed": "rejected: FIN01-HW-015",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-07",
+      "description": "Missing GPU execution witness must prevent qualification",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-003",
+      "observed": "rejected: FIN01-HW-003",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-08",
+      "description": "Remote inference must be disallowed",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-008",
+      "observed": "rejected: FIN01-HW-008",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-09",
+      "description": "Stale cache must not substitute for a fresh run",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-010",
+      "observed": "rejected: FIN01-HW-010",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-10",
+      "description": "Successful exit with invalid document output must fail",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-012",
+      "observed": "rejected: FIN01-HW-012",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-11",
+      "description": "Unsupported tier/backend combinations must fail closed",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-011",
+      "observed": "rejected: FIN01-HW-011",
+      "verdict": "PASS"
+    },
+    {
+      "control_id": "NC-12",
+      "description": "Synthetic or mocked telemetry must not authorize a PASS",
+      "simulated": true,
+      "expected": "rejected via FIN01-HW-009",
+      "observed": "rejected: FIN01-HW-009",
+      "verdict": "PASS"
+    }
+  ]
+}

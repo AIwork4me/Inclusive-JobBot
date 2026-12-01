@@ -1,0 +1,54 @@
+{
+  "schema": "FIN01_HW02_MINERU_COMPONENT_INVENTORY/v1",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "engine": "MinerU",
+  "pinned_release": {
+    "tag": "mineru-4.2.3-released",
+    "published": "2026-11-16T18:13:18Z",
+    "pypi_version": "4.2.3",
+    "requires_python": ">=3.11,<3.15",
+    "evidence": "https://api.github.com/repos/opendatalab/MinerU/releases/latest ; https://pypi.org/pypi/mineru/json"
+  },
+  "tiers": [
+    {
+      "tier": "flash",
+      "learned_components": [],
+      "note": "native text extraction / flash OCR path, no VLM"
+    },
+    {
+      "tier": "basic",
+      "learned_components": [
+        "PP-DocLayoutV2 layout",
+        "PP-OCRv6 tiny det + small rec",
+        "PP-OCRv4 seal det",
+        "SLANet Plus + UNet + PP-LCNet table"
+      ],
+      "note": "small models only"
+    },
+    {
+      "tier": "standard",
+      "learned_components": [
+        "basic small models",
+        "MinerU2.5-Pro-2605-1.2B VLM"
+      ],
+      "note": "small models plus VLM"
+    },
+    {
+      "tier": "advanced",
+      "learned_components": [
+        "standard components"
+      ],
+      "note": "same components with more compute"
+    }
+  ],
+  "declared_engines": {
+    "windows_gpu": "onnxruntime-directml (declared in the wheel metadata for sys_platform == win32, AMD64)",
+    "linux_gpu": "onnxruntime-ep-webgpu",
+    "vlm": "mineru-llama-cpp (declared dependency) plus optional vLLM on Linux only",
+    "torch": "mineru[torch] extra, optional"
+  },
+  "rocm_support": "NONE_DECLARED",
+  "rocm_evidence": "The complete dependency metadata for mineru==4.2.3 was read from the PyPI JSON API. No ROCm execution provider, wheel, extra or install path is declared. The Windows GPU path is DirectML; the VLM path is llama.cpp packaged by the project.",
+  "root_cause": "MinerU delegates GPU execution to ONNX Runtime and llama.cpp. Neither is built against ROCm in the released Windows artifact, and the project publishes no ROCm EP.",
+  "attempted": false
+}

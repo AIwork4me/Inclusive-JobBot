@@ -1,0 +1,35 @@
+{
+  "schema": "FIN01_HW03_MINERU_ROCM_ATTEMPT/v1",
+  "generated_utc": "2026-12-01T00:00:00Z",
+  "engine": "MinerU",
+  "pinned_release": "mineru==4.2.3 (tag mineru-4.2.3-released)",
+  "attempts": [
+    {
+      "stage": "import with --no-deps",
+      "result": "FAIL",
+      "observed": "ModuleNotFoundError: No module named docvortex",
+      "attribution": "self-inflicted: dependencies were deliberately suppressed to protect the ROCm torch build; not an upstream defect"
+    },
+    {
+      "stage": "full dependency closure with torch==2.15.0+rocm10.2.0 constrained",
+      "result": "NOT_COMPLETED",
+      "observed": "pip was still resolving the closure (gradio, pandas, transformers, docvortex) when the mission window closed",
+      "attribution": "time-bounded, not a capability finding"
+    }
+  ],
+  "torch_device_visible": {
+    "available": true,
+    "device": "AMD Radeon RX 7900 XTX",
+    "arch": "gfx1100",
+    "hip": "7.17.26434"
+  },
+  "declared_windows_gpu_provider": "onnxruntime-directml",
+  "declared_vlm_engine": "mineru-llama-cpp (no official Windows ROCm/HIP build shipped by the project)",
+  "verdict": "BLOCKED",
+  "verdict_reason": "No MinerU model was executed on this GPU. The released Windows GPU path is DirectML and the VLM path is the project-packaged llama.cpp; neither is a ROCm execution provider. No DirectML, CPU or remote execution was substituted or claimed as ROCm evidence.",
+  "not_claimed": [
+    "MinerU small-model execution on ROCm",
+    "MinerU VLM execution on ROCm",
+    "any MinerU document output"
+  ]
+}
