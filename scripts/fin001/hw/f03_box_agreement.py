@@ -38,20 +38,38 @@ def utc_now() -> str:
 
 
 def synth_image(h, w, seed):
+    """Real-text fixture: PIL-rendered mixed Chinese/English lines with a
+    Windows system font (deterministic per seed). The v0 pseudo-text
+    produced almost no detections; real glyphs exercise the detector."""
+    from PIL import Image, ImageDraw, ImageFont
     rng = np.random.default_rng(seed)
-    img = np.full((h, w, 3), 235, np.uint8)
-    y = 8
-    while y + 24 < h:
-        line_h = int(rng.integers(9, 16))
-        x = int(rng.integers(4, max(5, w // 6)))
-        while x < w - 8:
-            word_w = min(int(rng.integers(12, 48)), w - 8 - x)
-            if word_w < 4:
+    img = Image.new("RGB", (w, h), (248, 248, 245))
+    dr = ImageDraw.Draw(img)
+    fonts = []
+    for name in ("msyh.ttc", "simsun.ttc", "arial.ttf"):
+        for cand in (pathlib.Path("C:/Windows/Fonts") / name,):
+            if cand.exists():
+                fonts.append(cand)
                 break
-            img[y:y + line_h, x:x + word_w] = rng.integers(20, 70)
-            x += word_w + int(rng.integers(4, 14))
-        y += line_h + int(rng.integers(7, 15))
-    return img
+    fp = fonts[0] if fonts else None
+    zh = ["发票代码:", "发票号码:", "开户银行:", "合同金额:", "付款期限:", "验收标准:",
+          "合计人民币:", "税率:", "购买方:", "销售方:", "备注:", "单价:"]
+    en = ["Invoice No. ", "Amount ", "Date ", "Bank ", "Contract ", "Total "]
+    y = int(h * 0.04)
+    size = max(16, int(min(h, w) // 28))
+    while y + size * 2 < h:
+        f = ImageFont.truetype(str(fp), size) if fp else ImageFont.load_default()
+        x = int(w * 0.05)
+        while x < w * 0.92:
+            tok = zh[int(rng.integers(0, len(zh)))] if rng.random() < 0.6 \
+                else en[int(rng.integers(0, len(en)))]
+            num = f"{rng.integers(1, 999999)}.{rng.integers(10, 99)}"
+            text = tok + (num if rng.random() < 0.7 else "")
+            dr.text((x, y), text, fill=(20, 20, 30), font=f)
+            bb = dr.textbbox((x, y), text, font=f)
+            x = bb[2] + int(rng.integers(8, 24))
+        y += int(size * (1.8 + rng.random() * 0.9))
+    return np.asarray(img)
 
 
 def iou(a, b):
@@ -65,8 +83,9 @@ def iou(a, b):
 
 
 def quad_to_aabb(q):
-    xs, ys = q[::2], q[1::2]
-    return min(xs), min(ys), max(xs), max(ys)
+    pts = np.asarray(q, dtype=float).reshape(-1, 2)
+    return (float(pts[:, 0].min()), float(pts[:, 1].min()),
+            float(pts[:, 0].max()), float(pts[:, 1].max()))
 
 
 def main() -> int:

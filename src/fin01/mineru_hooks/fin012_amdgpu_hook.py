@@ -112,11 +112,20 @@ def activate(cache_dir_env="FIN012_MIGX_CACHE_DIR"):
         _mo.table_ort_session = (lambda model_path, **kw: _create(
             model_path, **{**kw, "model_kind": kw.get("model_kind") or "table"}))
 
-        # ---- det shape-bucket snap: resize targets round UP to /128 -------
+        # ---- det resize snap (OPTIONAL, OFF by default) -------------------
+        # F03.4 box agreement (F03_BOX_AGREEMENT.json): the /128 round-up
+        # preserves detection COUNTS exactly and shifts boxes <= ~3px, but it
+        # FAILS the preregistered IoU>=0.90@90% box-preservation gate
+        # (70% matched). Mission rule "preserve original OCR geometry" wins:
+        # default is upstream /32 semantics; the persistent MIGraphX cache
+        # alone removes the per-crop compile pathology (one-time compile per
+        # shape per machine). The snap stays available for disclosed
+        # throughput scenarios via FIN012_DET_SNAP_128=1.
         try:
             from mineru.model._internal.pytorchocr.data.imaug import operators as _ops
 
             _shape_log = os.environ.get("FIN012_DET_SHAPE_LOG", "")
+            _snap_enabled = os.environ.get("FIN012_DET_SNAP_128") == "1"
 
             def _bucketed_type0(self, img):
                 """Upstream resize_image_type0 semantics with /128 round-up
@@ -164,8 +173,13 @@ def activate(cache_dir_env="FIN012_MIGX_CACHE_DIR"):
                         pass
                 return img, [ratio_h, ratio_w]
 
-            _ops.DetResizeForTest.resize_image_type0 = _bucketed_type0
-            _log("det resize bucket snap active (/32 -> /128 round-up)")
+            if _snap_enabled:
+                _ops.DetResizeForTest.resize_image_type0 = _bucketed_type0
+                _log("det /128 snap ENABLED (FIN012_DET_SNAP_128=1; box drift "
+                     "<=3px disclosed - F03_BOX_AGREEMENT.json)")
+            else:
+                _log("det /128 snap disabled: upstream /32 geometry preserved "
+                     "(default; F03.4 verdict)")
         except Exception as _e:  # bucket snap is best-effort; cache still bounds cost
             _log(f"det bucket snap unavailable ({_e!r}); cache_dir still active")
 

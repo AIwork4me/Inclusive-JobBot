@@ -95,11 +95,35 @@ EP in the applicable full MinerU pipeline without a learned CPU route."
 - Full-GPU BASIC verdict remains gated on F04 (layout/mfr/slanet) — no
   overclaim.
 
-## 7. Residual limitations
+## 7. F03.4 box agreement verdict and the snap decision
+
+Real-text fixtures (PIL + system font, deterministic), AMDGPU EP, /32 vs
+/128-snap in one process (F03_BOX_AGREEMENT.json):
+
+- detection COUNTS identical on every seed (11/11, 13/13, 34/34, 12/12,
+  16/16, 15/15) — no lost detections;
+- matched boxes (greedy IoU>=0.90): 70% overall; center shift <= 2.92 px
+  (gate 4 px); wide-layout images drift most;
+- preregistered gate (match ratio >= 90% at IoU 0.90): **FAIL**.
+
+Decision per the mission rule "preserve original OCR geometry" and the
+no-predicate-weakening discipline: the hook DEFAULTS to upstream /32 resize
+semantics; the /128 snap is demoted to an explicitly enabled, disclosed
+throughput option (FIN012_DET_SNAP_128=1). The persistent cache remains the
+sole default intervention: compile cost is one-time per shape per machine,
+bounded further by optional ladder pre-warm (f03_cache_prewarm.py) on the
+OBSERVED shape distribution rather than by changing resize semantics.
+
+## 8. Residual limitations
 
 - Compile cache validity is per model+device(+driver) identity; driver or
-  model changes require re-warm (cache key includes model hash in the file
-  name prefix; a driver change invalidates the environment lock).
+  model changes require re-warm (a driver change invalidates the
+  environment lock and all physical checks with it).
 - The EP accepts unknown options silently: any future option must be
   qualified behaviorally, as done here.
-- F03.4 box-agreement verdict: PENDING (in flight; file finalized after).
+- Warm fresh-process single-doc parses remain CPU-favoured (session init +
+  per-shape first-hit); the EP det/rec advantage materializes under
+  persistent workers / batched crops (F08 architecture).
+- Box-agreement v0 (pseudo-text fixtures) produced almost no detections and
+  is superseded by the real-text v1 run recorded in the same artifact
+  history; the verdict cites v1 only.
