@@ -136,6 +136,7 @@ PENDING_REVIEW (no independent reviewer assigned); historical FIN01 evidence unc
 | F09-abc | A/B/C retrieval feasibility on primary population | done | PASS-EXECUTED (statements recall 1.0 all arms; contracts 0.50 all arms incl. full-context A -> parse-content/fixture question, not retrieval) | evidence/FIN001/FIN012/F09_ABC_RUN.json |
 | R02a | Strict AMDGPU EP harness acquisition + dry-run | done | PASS (radeon-ep HARNESS_READY; physical gate PASS DID 0x744C; MinerU-model adapter + assets pending) | evidence/FIN001/FIN012/R02_RADEON_EP_ASSESSMENT.json |
 | R08a | VLM engine official prebuilt identity | done | PASS (b9892 win-hip asset llama-server sha256 == pinned aaf567c3...; hipBLAS bundled; gfx1100+ROCm10.2 physical smoke NOT_RUN yet) | evidence/FIN001/FIN012/R08_LLAMA_CPP_B9892_WIN_HIP_IDENTITY.json |
+| R08b/R09a | HIP engine physical smoke on gfx1100 + ROCm10.2 user-mode | done | PASS (device detection ROCm0 RX 7900 XTX; DLL provenance ggml-hip@asset + amdhip64_7/amd_comgr@rocm102 wheels; real multimodal inference 2.3s/1587 prompt toks, correct synthetic-statement extraction; #26929 not reproduced; per-component attribution + VRAM NOT_MEASURED - full R09 pending) | evidence/FIN001/FIN012/R08_R09_HIP_ENGINE_PHYSICAL_SMOKE.json |
 
 FIN01.2 running verdicts: F09 lane operational through the pinned AMDGPU-EP onnx route
 (ocr_det/rec + seal_det on EP with persistent MIGraphX cache; layout CPU-explicit per F04);

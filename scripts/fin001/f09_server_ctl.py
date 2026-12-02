@@ -80,9 +80,13 @@ def _endpoint() -> dict:
 
 
 def _mineru(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
+    r = subprocess.run(
         [str(REPO / ".runtime/mineru/venv/Scripts/mineru.exe"), *args],
         capture_output=True, text=True, env=ENV, cwd=str(REPO), timeout=120)
+    # evidence hygiene: never persist the user path (scan_sensitive gate)
+    r.stdout = r.stdout.replace(str(REPO), "<repo>")
+    r.stderr = r.stderr.replace(str(REPO), "<repo>")
+    return r
 
 
 def status() -> dict:

@@ -1,0 +1,50 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_R08_R09_HIP_ENGINE_PHYSICAL_SMOKE",
+ "generated_utc": "2026-12-03T01:30:00Z",
+ "mission_ref": "FIN01.2-R R08 (engine provisioning) + R09 seed (VLM component-level admission)",
+ "scope_note": "single-canary physical smoke, not the full R09 admission (6-canary roster, VRAM/telemetry, per-component attribution remain)",
+ "runtime_identity": {
+  "engine": "official prebuilt llama-server.exe, version banner 9892 (ee445f93d), sha256 aaf567c3f717614370e013e3e28e0a668c9c77a00b11f65932c273f98f121c68 (== MinerU-ROCm pinned binary)",
+  "models": "MinerU2.5-Pro-2605-1.2B-Q8_0.gguf + mmproj (sha256 verified vs FIN011 B04 pinned manifest earlier this session)",
+  "fixed_args": "-c 8192 -np 1 -ngl all -fa on --image-min-tokens 1024 --image-max-tokens 1600 --special -a mineru-pro --host 127.0.0.1 --port 8788",
+  "dll_provenance_verified": {
+   "ggml-hip.dll": "b9892 asset dir",
+   "libhipblas.dll": "b9892 asset dir (bundled)",
+   "libhipblaslt.dll": "b9892 asset dir (bundled)",
+   "amdhip64_7.dll": "ROCm 10.2 user-mode wheels (.runtime/rocm102/venv/Lib/site-packages/_rocm_sdk_core/bin)",
+   "amd_comgr.dll": "ROCm 10.2 user-mode wheels (_rocm_sdk_libraries/bin)"
+  },
+  "dependency_note": "ggml-hip.dll hard imports amdhip64_7.dll + hipblas.dll; the asset does NOT bundle amdhip64_7.dll (targets a HIP SDK 7.x install, matching MinerU-ROCm's validated env). On this host both resolve from the ROCm 10.2 user-mode wheels via PATH (B-003 pattern); no system install, no HIP SDK."
+ },
+ "device_detection": {
+  "command": "llama-server --list-devices (PATH-stitched)",
+  "result": "ROCm0: AMD Radeon RX 7900 XTX (24560 MiB, 24411 MiB free)",
+  "upstream_issue_check": "ggml-org/llama.cpp#26929 (prebuilt ROCm Windows GPU non-detection on gfx1100-class) does NOT reproduce on this host"
+ },
+ "physical_inference": {
+  "canary": "page 1 of cn_statement_syn_01.pdf rendered at scale 2.0 (authorized synthetic fixture; banner text in image confirms SYNTHETIC DOCUMENT)",
+  "request": "/v1/chat/completions, temperature 0, max_tokens 400, image+text",
+  "latency_s": 2.3,
+  "prompt_tokens": 1587,
+  "completion_tokens": 400,
+  "server_timing": "prompt eval 1136.54 ms / 1587 tokens (0.72 ms/tok, 1396.34 tok/s); eval 1106.88 ms / 400 tokens (2.77 ms/tok, 361.37 tok/s); total 2243.43 ms; graphs reused 398",
+  "output_check": "correctly extracted the synthetic CN income statement header rows and figures (e.g. 一、营业收入 12,345,678.90 / 营业成本 9,876,543.21) plus the synthetic-document banner",
+  "known_limitation": "output tail degenerates to repeated </p> after the <|txt_contd_src|> continuation marker because max_tokens=400 truncated mid-continuation; rerun with larger budget for content-level checks",
+  "interpretation": "vision encoder + projector + language model all executed through ggml-hip on gfx1100 with the ROCm 10.2 user-mode runtime; GPU-class throughput (1396/361 tok/s) + HIP-graph replay corroborate physical HIP execution. Per-component attribution and peak VRAM: NOT_MEASURED (full R09 work)."
+ },
+ "blocker_impact": {
+  "B-005": "no longer blocks VLM engine acquisition or execution (prebuilt == pinned binary); toolchain still required for debug builds and upstream test binaries",
+  "B-010": "unchanged; official ROCm 10.2 driver-matrix conformance still unestablished (user-mode runtime demonstrably works for this lane)"
+ },
+ "artifacts": {
+  "server_log": ".runtime/upstream/llamacpp-b9892-win-hip/server_smoke.log (untracked)",
+  "response_json": ".runtime/upstream/llamacpp-b9892-win-hip/canary_stmt01_response.json (untracked)",
+  "canary_png": ".runtime/upstream/llamacpp-b9892-win-hip/canary_stmt01_p1.png (untracked)"
+ },
+ "next_actions": [
+  "R09 proper: 6-canary roster (CN invoice, receipt, financial table, complex layout, formula, chart), per-component receipts, VRAM peaks, repeat/fresh-process/warm matrix",
+  "R10: MinerU vlm engine integration (mineru_llama_cpp Vulkan-only exe replacement via source-pinned route)",
+  "reproduce script: scripts/fin001/r08_hip_engine_smoke.py (tracked, to be added with this evidence)"
+ ]
+}
