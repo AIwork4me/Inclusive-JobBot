@@ -49,14 +49,16 @@ devs=[d for d in ort.get_ep_devices() if d.ep_name=="AMDGPUExecutionProvider"]
 res={"rc":None}
 try:
     so=ort.SessionOptions(); so.log_severity_level=3
-    so.add_provider_for_devices([devs[0]], {"cache_dir": cache})
+    so.add_provider_for_devices([devs[0]], {})
     s=ort.InferenceSession(model, so)
-    rng=np.random.default_rng(4)
+    rng=np.random.default_rng(20261201)
     feeds={}
     for i in s.get_inputs():
         dims=[d if isinstance(d,int) else 1 for d in i.shape]
         if i.name=="image":
-            feeds[i.name]=rng.standard_normal(dims).astype(np.float32)
+            feeds[i.name]=rng.standard_normal((1,3,800,800)).astype(np.float32)
+        elif False:
+            pass
         elif i.name=="im_shape":
             feeds[i.name]=np.array([[800.0,800.0]],np.float32)
         elif i.name=="scale_factor":
@@ -85,14 +87,16 @@ devs=[d for d in ort.get_ep_devices() if d.ep_name=="AMDGPUExecutionProvider"]
 res={"rc":None}
 try:
     so=ort.SessionOptions(); so.log_severity_level=3
-    so.add_provider_for_devices([devs[0]], {"cache_dir": cache})
+    so.add_provider_for_devices([devs[0]], {})
     s=ort.InferenceSession(model, so)
-    rng=np.random.default_rng(4)
+    rng=np.random.default_rng(20261201)
     feeds={}
     for i in s.get_inputs():
         dims=[d if isinstance(d,int) else 1 for d in i.shape]
         if i.name=="image":
-            feeds[i.name]=rng.standard_normal(dims).astype(np.float32)
+            feeds[i.name]=rng.standard_normal((1,3,800,800)).astype(np.float32)
+        elif False:
+            pass
         elif i.name=="im_shape":
             feeds[i.name]=np.array([[800.0,800.0]],np.float32)
         elif i.name=="scale_factor":
