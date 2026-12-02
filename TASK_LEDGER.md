@@ -124,3 +124,21 @@ FIN01.1 running verdicts (no combined GO issued): AMDGPU EP lane physically prov
 canary and 5/8 small models; VLM HIP lane BLOCKED on toolchain; all data use remains
 PENDING_REVIEW (no independent reviewer assigned); historical FIN01 evidence unchanged.
 
+## FIN01.2 MinerU four-tier full-GPU runtime closure (mission/fin01-2-mineru-four-tier-closure)
+
+| ID | Task | Progress | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| R00 | Continuation reconciliation (branch/remote/PR/worktrees/GPU/F09 queue checkpoint) | done | PASS (remote HEAD reconciled 6e75f683 -> 95d1d242 after scan gate) | session commit trail |
+| R01 | Host prerequisites re-verified | done | BLOCKED-PRESERVED (B-005 toolchain absent; B-010 driver 32.0.21030.2001 unchanged; B-011 disclosed) | evidence/FIN001/FIN012/F00_OWNER_DECISIONS.md |
+| F09-q | Managed-server backend-flip root cause + pinned onnx route | done | PASS (torch 2.15.0+rocm10.2.0 made small_backend=auto resolve to torch; PytorchPaddleOCR fp16 hipErrorInvalidDeviceFunction; config+launcher now pin small_backend=onnx, source=auto; re-fetched VLM GGUF/mmproj verified byte-identical to pinned manifest) | evidence/FIN001/FIN012/F09_SERVER_GENERATION.json |
+| F09-ctl | Generation-bound server lifecycle controller (stale endpoint/lock/queue recovery, models-loaded readiness gate) | done | PASS (tracked source scripts/fin001/f09_server_ctl.py) | evidence/FIN001/FIN012/F09_SERVER_GENERATION.json |
+| F09 | 8-doc basic prewarm + cache verification (B08 historical blocker) | done | PASS (8/8 cache verified via local; fresh-parse cold shapes banked, repeat docs instant) | evidence/FIN001/FIN012/F09_PREWARM_RUN.json |
+| F09-abc | A/B/C retrieval feasibility on primary population | done | PASS-EXECUTED (statements recall 1.0 all arms; contracts 0.50 all arms incl. full-context A -> parse-content/fixture question, not retrieval) | evidence/FIN001/FIN012/F09_ABC_RUN.json |
+| R02a | Strict AMDGPU EP harness acquisition + dry-run | done | PASS (radeon-ep HARNESS_READY; physical gate PASS DID 0x744C; MinerU-model adapter + assets pending) | evidence/FIN001/FIN012/R02_RADEON_EP_ASSESSMENT.json |
+| R08a | VLM engine official prebuilt identity | done | PASS (b9892 win-hip asset llama-server sha256 == pinned aaf567c3...; hipBLAS bundled; gfx1100+ROCm10.2 physical smoke NOT_RUN yet) | evidence/FIN001/FIN012/R08_LLAMA_CPP_B9892_WIN_HIP_IDENTITY.json |
+
+FIN01.2 running verdicts: F09 lane operational through the pinned AMDGPU-EP onnx route
+(ocr_det/rec + seal_det on EP with persistent MIGraphX cache; layout CPU-explicit per F04);
+R04/R05/R06 (layout AV, mfr, slanet) remain BLOCKED upstream-side; VLM physical admission
+pending GPU-window smoke; no combined GO issued.
+

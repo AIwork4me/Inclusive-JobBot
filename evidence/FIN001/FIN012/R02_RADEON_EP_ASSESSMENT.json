@@ -1,0 +1,50 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_R02_RADEON_EP_ASSESSMENT",
+ "generated_utc": "2026-12-02T23:59:00Z",
+ "mission_ref": "FIN01.2-R R02 (reusable strict AMDGPU EP execution harness)",
+ "source": {
+  "repository": "https://github.com/AIwork4me/ultralytics-windows-radeon-ep",
+  "acquisition": "gh api tarball (git clone blocked by intermittent github.com:443 failures; gh api route succeeded)",
+  "local_path": ".runtime/upstream/radeon-ep (untracked upstream source, like-for-like with FIN011 MinerU-ROCm clone policy)",
+  "license": "repository LICENSE file present (Apache-2.0 header in docs)"
+ },
+ "environment": {
+  "venv": ".runtime/upstream/radeon-ep/.venv-winml",
+  "packages": ["radeon-ort 0.1.0 (editable)", "onnxruntime-windowsml 1.25.2.202605110140"],
+  "note": "PYTHONPATH=src required for module import per upstream handoff; editable install alone does not expose radeon_ort"
+ },
+ "dry_run_result": {
+  "command": "python -m runner.cross_host_validate --gfx gfx1100 --dry-run",
+  "physical_gate": "PASS (gfx1100 verified by DID 0x744C; LUID session corroboration only)",
+  "verdict": "GFX1100_CROSS_HOST_HARNESS_READY",
+  "plan_checks": "31 OK / 7 FAIL",
+  "plan_fail_causes": [
+   "missing .venv-export interpreter (ultralytics export env)",
+   "missing YOLO PT/ONNX model assets (yolo26n family, yolo11n.pt)",
+   "missing static onnx bench model"
+  ],
+  "interpretation": "harness-side checks all pass; failures are model-asset availability, expected on a fresh host"
+ },
+ "reuse_assessment": {
+  "directly_reusable_for_FIN012": [
+   "fail-closed GPU PASS semantics (provider list proves nothing)",
+   "DXGI device identity binding (DID/LUID) with negative cross-gfx self-checks (gfx1151/gfx1201 as negative targets on this host)",
+   "profiler node-attribution audit (target-EP node count > 0)",
+   "CPU numeric parity oracle + task-level oracles",
+   "receipts + verify_receipts + redact_evidence evidence freeze chain",
+   "fallback_policy (distinguishes CPU EP graph partitioning / session fallback / wrapper fallback)",
+   "MIGraphX cache-relevant ep probing (runner.probe_amdgpu_ep)"
+  ],
+  "adaptation_needed": [
+   "model assets: MinerU small models (ocr_det/rec, seal_det, layout, mfr, slanet) instead of YOLO PT/ONNX set",
+   "task_oracles: document-level checks (box agreement, text parity) instead of detection oracles",
+   "integration: strict per-component sessions already exist in FIN012 hook; harness adds the independent attestation layer above them"
+  ],
+  "gaps_before_full_run": [
+   "YOLO asset download (or MinerU-model adapter) + .venv-export (network-dependent)",
+   "GPU window: must not compete with F09/MinerU runs (mission Wave R2 rule)"
+  ]
+ },
+ "next_action": "run cross_host_validate --gfx gfx1100 --tier core in a GPU-free window after F09 lane completes; MinerU-model adapter is the R02 deliverable proper"
+}

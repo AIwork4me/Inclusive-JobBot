@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_R08_LLAMA_CPP_B9892_WIN_HIP_IDENTITY",
+ "generated_utc": "2026-12-02T23:45:00Z",
+ "mission_ref": "FIN01.2-R R08 route 1 (official compatible prebuilt HIP artifact)",
+ "asset": {
+  "release": "ggml-org/llama.cpp tag b9892",
+  "name": "llama-b9892-bin-win-hip-radeon-x64.zip",
+  "bytes": 323256489,
+  "zip_sha256": "c2e358f184b2fd6b6fd1236b11352b954d52dee2f09aac6a9e83d0cd488db54f",
+  "download": "gh release download (git clone / gh api redirect body failed; gh release download succeeded)",
+  "local": ".runtime/upstream/llamacpp-b9892-win-hip/ (untracked, like B04 acquisition policy)"
+ },
+ "engine_identity": {
+  "llama_server_version_banner": "version: 9892 (ee445f93d), built with Clang 20.1.8 for Windows x86_64",
+  "llama_server_sha256": "aaf567c3f717614370e013e3e28e0a668c9c77a00b11f65932c273f98f121c68",
+  "pinned_ref": "evidence/FIN001/FIN011/B04_VLM_ROCM_HIP_ATTEMPT.json llama_cpp_build: b9892 @ ee445f93d8a0a5033a46d1960e901ef5caec9a41, llama_server_sha256 aaf567c3f717614370e013e3e28e0a668c9c77a00b11f65932c273f98f121c68",
+  "verdict": "BIT-IDENTICAL: the official prebuilt IS the exact binary MinerU-ROCm validated on Windows-HIP; source-pin satisfied without any local build; B-005 no longer blocks VLM engine acquisition"
+ },
+ "contents_note": {
+  "math_libs_included": ["libhipblas.dll", "libhipblaslt.dll", "hipblaslt/", "ggml-hip.dll"],
+  "contrast": "IJ-0 B-003: the older ROCm release zip shipped WITHOUT hipBLAS; this b9892 win-hip asset bundles it"
+ },
+ "remaining_unknowns": [
+  "physical execution on gfx1100 + ROCm 10.2 user-mode runtime on THIS host (needs --list-devices + server smoke in a GPU-free window; known upstream issue #26929 reports GPU non-detection for some prebuilt ROCm Windows packages on gfx1100-class cards)",
+  "B-010 driver gap disclosure applies to official-ROCm-matrix claims",
+  "MinerU engine integration (R10) not started; bundled mineru_llama_cpp Vulkan-only executable remains the package default"
+ ],
+ "models_verified_this_session": {
+  "gguf": "MinerU2.5-Pro-2605-1.2B-Q8_0.gguf sha256 3f352342... (matches FIN011 B04 pinned manifest)",
+  "mmproj": "mmproj-MinerU2.5-Pro-2605-1.2B-Q8_0.gguf sha256 b6c08ab5... (matches)"
+ },
+ "next_action": "GPU-free window: run llama-server --list-devices and a single multimodal canary with the pinned GGUF + fixed args (-c 8192 -np 1 -ngl all -fa on --image-min-tokens 1024 --image-max-tokens 1600 --special -a mineru-pro); require ggml-hip.dll + amdhip64 + hipblas loaded (B04 proof pattern)"
+}
