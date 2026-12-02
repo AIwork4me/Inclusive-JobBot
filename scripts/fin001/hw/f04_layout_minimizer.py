@@ -55,7 +55,14 @@ try:
     feeds={}
     for i in s.get_inputs():
         dims=[d if isinstance(d,int) else 1 for d in i.shape]
-        feeds[i.name]=(rng.standard_normal(dims)*0.1+0.45).astype(np.float32)
+        if i.name=="image":
+            feeds[i.name]=rng.standard_normal(dims).astype(np.float32)
+        elif i.name=="im_shape":
+            feeds[i.name]=np.array([[800.0,800.0]],np.float32)
+        elif i.name=="scale_factor":
+            feeds[i.name]=np.array([[1.0,1.0]],np.float32)
+        else:
+            feeds[i.name]=(rng.standard_normal(dims)*0.1+0.45).astype(np.float32)
     s.run(None, feeds)
     res["rc"]=0
 except Exception as e:
@@ -84,7 +91,14 @@ try:
     feeds={}
     for i in s.get_inputs():
         dims=[d if isinstance(d,int) else 1 for d in i.shape]
-        feeds[i.name]=(rng.standard_normal(dims)*0.1+0.45).astype(np.float32)
+        if i.name=="image":
+            feeds[i.name]=rng.standard_normal(dims).astype(np.float32)
+        elif i.name=="im_shape":
+            feeds[i.name]=np.array([[800.0,800.0]],np.float32)
+        elif i.name=="scale_factor":
+            feeds[i.name]=np.array([[1.0,1.0]],np.float32)
+        else:
+            feeds[i.name]=(rng.standard_normal(dims)*0.1+0.45).astype(np.float32)
     s.run(None, feeds)
     res["rc"]=0
 except Exception as e:
@@ -138,7 +152,7 @@ def run_probe(model_path: pathlib.Path, workdir: pathlib.Path, tag: str) -> dict
              "PATH": os.environ.get("PATH", ""),
              "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")})
     rec = {"tag": tag, "returncode": proc.returncode,
-           "crash": proc.returncode == -1073741819}
+           "crash": proc.returncode in (-1073741819, 3221225477)}
     if out.is_file():
         try:
             rec["inner"] = json.loads(out.read_text(encoding="utf-8"))

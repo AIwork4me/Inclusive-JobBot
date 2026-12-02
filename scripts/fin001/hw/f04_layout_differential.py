@@ -67,37 +67,69 @@ def utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def run(profiling: str, inputmode: str, use_cache: str, workdir, tag) -> dict:
+def run(profiling: str, inputmode: str, use_cache: str, workdir, tag,
+        timeout: int = 600) -> dict:
     out = workdir / f"{tag}.json"
-    proc = subprocess.run(
-        [str(VENV_PY), "-I", "-c", RUNNER, str(MODEL), str(out), str(CACHE),
-         profiling, inputmode, use_cache],
-        capture_output=True, text=True, timeout=900,
-        env={**{k: os.environ.get(k, "") for k in
-                ("PATH", "SYSTEMROOT", "TEMP", "USERPROFILE")}})
+    try:
+        proc = subprocess.run(
+            [str(VENV_PY), "-I", "-c", RUNNER, str(MODEL), str(out),
+             str(CACHE), profiling, inputmode, use_cache],
+            capture_output=True, text=True, timeout=timeout,
+            env={**{k: os.environ.get(k, "") for k in
+                    ("PATH", "SYSTEMROOT", "TEMP", "USERPROFILE")}})
+        rc = proc.returncode
+    except subprocess.TimeoutExpired:
+        rc = None
     rec = {"tag": tag, "profiling": profiling, "input": inputmode,
-           "cache": use_cache, "returncode": proc.returncode,
-           "crash_av": proc.returncode == -1073741819}
+           "cache": use_cache, "returncode": rc,
+           "crash_av": rc in (-1073741819, 3221225477),
+           "timeout": rc is None}
     if out.is_file():
-        rec["inner"] = json.loads(out.read_text(encoding="utf-8"))
+        try:
+            rec["inner"] = json.loads(out.read_text(encoding="utf-8"))
+        except Exception:
+            rec["inner_raw"] = out.read_text(encoding="utf-8")[:300]
     return rec
 
 
 def main() -> int:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--combos", default="",
+                    help="semicolon list of p,i,c triples (0/1,b03,0/1); "
+                         "default = all 8. One subprocess per combo; results "
+                         "merge into any existing artifact.")
+    ap.add_argument("--timeout", type=int, default=600)
+    args = ap.parse_args()
     workdir = pathlib.Path(tempfile.mkdtemp(prefix="f04_diff_"))
     results = []
-    for profiling, inputmode, use_cache in itertools.product("01", "b03", "01"):
+    combos = ([(p, i, c) for p, i, c in
+               (tuple(t.split(",")) for t in args.combos.split(";"))]
+              if args.combos else
+              list(itertools.product("01", "b03", "01")))
+    for profiling, inputmode, use_cache in combos:
         tag = f"p{profiling}_i{inputmode[:2]}_c{use_cache}"
-        r = run(profiling, inputmode, use_cache, workdir, tag)
+        r = run(profiling, inputmode, use_cache, workdir, tag,
+                timeout=args.timeout)
         results.append(r)
         print(f"{tag}: rc={r['returncode']} crash={r['crash_av']}", flush=True)
     out = OUT_DIR / "F04_LAYOUT_DIFFERENTIAL.json"
+    prev = {"results": []}
+    if out.exists():
+        try:
+            prev = json.loads(out.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {"results": []}
+    seen = {r.get("tag") for r in prev.get("results", [])}
+    merged = [r for r in prev.get("results", []) if r.get("tag") not in
+              {x["tag"] for x in results}] + results
+    merged.sort(key=lambda r: r.get("tag", ""))
     out.write_text(json.dumps(
         {"schema_version": 1, "artifact_id": "FIN012_F04_LAYOUT_DIFFERENTIAL",
          "generated_utc": utc_now(),
          "model": "PP-DocLayoutV2/inference.onnx",
          "factors": ["enable_profiling", "input distribution", "cache_dir option"],
-         "results": results}, indent=1) + "\n", encoding="utf-8")
+         "results": merged}, indent=1) + "\n", encoding="utf-8")
     print("WROTE", out.name)
     return 0
 
