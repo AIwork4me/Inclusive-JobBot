@@ -71,7 +71,7 @@ def run(seed: int, optlevel: str, workdir: pathlib.Path, tag: str,
         proc = subprocess.run(
             [str(VENV_PY), "-I", "-c", RUNNER, str(MODEL), str(out),
              str(seed), optlevel],
-            capture_output=True, text=True, timeout=timeout,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
             env={**{k: os.environ.get(k, "") for k in
                     ("PATH", "SYSTEMROOT", "TEMP", "USERPROFILE")}})
         rc = proc.returncode
