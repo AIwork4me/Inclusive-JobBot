@@ -43,7 +43,7 @@ import json, sys, pathlib
 import numpy as np
 import onnxruntime as ort
 import subprocess as sp
-model, out, cache = sys.argv[1], sys.argv[2], sys.argv[3]
+model, out, cache, use_cache, inputmode = sys.argv[1:6]
 loc = sp.run(["powershell","-NoProfile","-Command",
   "(Get-AppxPackage -Name 'Microsoft.WinML.AMD.GPU.EP.Framework.2').InstallLocation"],
   capture_output=True, text=True, timeout=60).stdout.strip()
@@ -53,22 +53,36 @@ devs=[d for d in ort.get_ep_devices() if d.ep_name=="AMDGPUExecutionProvider"]
 res={"stage":None}
 try:
     so=ort.SessionOptions(); so.log_severity_level=3
-    so.add_provider_for_devices([devs[0]], {"cache_dir": cache})
+    so.enable_profiling=True
+    so.profile_file_prefix=str(pathlib.Path(out).with_suffix(".prof"))
+    opts={"cache_dir":cache} if use_cache=="1" else {}
+    so.add_provider_for_devices([devs[0]], opts)
     res["stage"]="session_creation"
     s=ort.InferenceSession(model, so)
     res["stage"]="input_probe"
-    rng=np.random.default_rng(9)
-    feeds={}
-    for i in s.get_inputs():
-        dims=[]
-        for d in i.shape:
-            dims.append(d if isinstance(d,int) else (3 if "encoder/image" in i.name or i.name=="x" else 1))
-        feeds[i.name]=(rng.standard_random() if False else rng.standard_normal(dims)*0.1+0.45).astype(np.float32)
+    rng=np.random.default_rng(20261201)
+    first=s.get_inputs()[0]
+    shape=[1,1,384,384] if "FormulaNet" in model or "mfr" in model.lower() else [1,3,488,488]
+    if inputmode=="b03":
+        arr=rng.standard_normal(shape).astype(np.float32)
+    else:
+        arr=(rng.standard_normal(shape)*0.1+0.45).astype(np.float32)
+    feeds={first.name:arr}
+    for extra in s.get_inputs()[1:]:
+        dims=[d if isinstance(d,int) else 1 for d in extra.shape]
+        feeds[extra.name]=(rng.standard_normal(dims)*0.1+0.45).astype(np.float32)
     res["stage"]="first_inference"
     s.run(None, feeds)
+    import json as _j
+    prof=_j.loads(pathlib.Path(s.end_profiling()).read_text(encoding="utf-8"))
+    node_events=[e for e in prof if e.get("cat")=="Node"]
+    provs=[str((e.get("args") or {}).get("provider","?")) for e in node_events]
+    res["node_accounting"]={"executed_node_events":len(node_events),
+                            "providers":sorted(set(provs)),
+                            "all_on_amdgpu":bool(node_events) and all(p=="AMDGPUExecutionProvider" for p in provs)}
     res["stage"]="completed"; res["rc"]=0
 except Exception as e:
-    res["rc"]=1; res["stage_error"]=f"{type(e).__name__}: {str(e)[:600]}"
+    res["rc"]=1; res["stage_error"]=f"{type(e).__name__}: {str(e)[:400]}"
 pathlib.Path(out).write_text(json.dumps(res), encoding="utf-8")
 '''
 
@@ -77,11 +91,11 @@ def utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def probe(model: pathlib.Path, workdir: pathlib.Path, tag: str) -> dict:
+def probe(model: pathlib.Path, workdir: pathlib.Path, tag: str, use_cache: str = "1", inputmode: str = "b03") -> dict:
     out = workdir / f"{tag}.json"
     proc = subprocess.run(
-        [str(VENV_PY), "-I", "-c", RUNNER, str(model), str(out), str(CACHE)],
-        capture_output=True, text=True, timeout=900,
+        [str(VENV_PY), "-I", "-c", RUNNER, str(model), str(out), str(CACHE), use_cache, inputmode],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
         env={**{k: os.environ.get(k, "") for k in
                 ("PATH", "SYSTEMROOT", "TEMP", "USERPROFILE")}})
     rec = {"tag": tag, "model": model.name, "returncode": proc.returncode,
@@ -119,7 +133,14 @@ def main() -> int:
         if not model.exists():
             results[name] = {"missing": str(model)}
             continue
-        r = probe(model, workdir, name)
+        for use_cache in ("1", "0"):
+          for inputmode in ("b03", "mild"):
+            tag = f"{name}_c{use_cache}_i{inputmode}"
+            r = probe(model, workdir, tag, use_cache, inputmode)
+            results[tag] = r
+            print(tag, "->", json.dumps({k: r.get(k) for k in ("returncode", "crash_av", "inner")})[:260], flush=True)
+        continue
+        r = probe(model, workdir, f"{name}_cache{use_cache}", use_cache)
         if name == "slanet":
             r["graph_loop_inventory"] = loop_inventory(model)
         results[name] = r

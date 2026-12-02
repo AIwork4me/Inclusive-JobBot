@@ -65,7 +65,7 @@
 ### F04(进行中)
 - slanet:图中无静态 Tile;失败真身为 Loop+Shape 动态维度机制(PARSE_TILE 为 MIGraphX 过程名)——静态特化评估对象明确
 - layout:历史 AV 复现 ✓(原始 B03 探针);**判决(F04_LAYOUT_OPT_SEED_MAP.json)**:输入分布依赖(std=1 全种子崩;mild 0.45±0.1 完好)+ **ORT 图优化级别因果**(≥BASIC 崩、DISABLE_ALL 完成于同输入同种子)→ 崩溃内核为 ORT 优化后递交 MIGraphX 的子图;可用缓解=layout 走 EP 需 ORT_DISABLE_ALL(性能代价待测);上游复现器已精确化;重序列化全前缀不崩(输出缓冲布局敏感);机制假设:数据推导 GridSample(×18)坐标 OOB
-- mfr:复现脚本就绪(排队)
+- mfr/slanet:节点账目复现完成(F04_MFR_SLANET_REPRO.json)——两者 EP 节点运行时失败→**静默 100% CPU 回退**(历史"standard layout"/"PARSE_TILE"文本即回退流程中的底层 EP 错误);EP-BLOCKED 维持;DISABLE_ALL 对 layout 同样只是 CPU 回退而非缓解(F04_LAYOUT_DISABLE_ALL_ATTRIBUTION.json);"rc=0 完成≠EP 执行"的方法教训已入档;F04_ROOT_CAUSE_REPORT.md 定稿
 - 运营发现:EP 异常终止(原生崩溃或强杀)后,下一会话创建可无限期挂起直至僵死进程回收
 
 ## H. F05 ROCm 10.2 VLM — BLOCKED(B-005 工具链;配方已钉;机主决策包在案)
