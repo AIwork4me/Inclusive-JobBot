@@ -64,7 +64,7 @@
 
 ### F04(进行中)
 - slanet:图中无静态 Tile;失败真身为 Loop+Shape 动态维度机制(PARSE_TILE 为 MIGraphX 过程名)——静态特化评估对象明确
-- layout:历史 AV 复现 ✓(原始 B03 探针);**输入值依赖**确认(std=1 崩、0.45±0.1 完好,同会话选项);重序列化全前缀不崩 → 序列化/输出缓冲敏感;机制假设:数据推导 GridSample(×18)坐标 OOB;优化级别×种子图 PENDING
+- layout:历史 AV 复现 ✓(原始 B03 探针);**判决(F04_LAYOUT_OPT_SEED_MAP.json)**:输入分布依赖(std=1 全种子崩;mild 0.45±0.1 完好)+ **ORT 图优化级别因果**(≥BASIC 崩、DISABLE_ALL 完成于同输入同种子)→ 崩溃内核为 ORT 优化后递交 MIGraphX 的子图;可用缓解=layout 走 EP 需 ORT_DISABLE_ALL(性能代价待测);上游复现器已精确化;重序列化全前缀不崩(输出缓冲布局敏感);机制假设:数据推导 GridSample(×18)坐标 OOB
 - mfr:复现脚本就绪(排队)
 - 运营发现:EP 异常终止(原生崩溃或强杀)后,下一会话创建可无限期挂起直至僵死进程回收
 
