@@ -118,8 +118,19 @@ def list_devices() -> dict:
         return {"error": repr(exc)[:200], "rocm0_7900xtx": False}
 
 
+def redact(text: str) -> str:
+    """Strip local identities from captured log lines (redaction-at-capture)."""
+    import os
+    r = str(REPO)
+    text = text.replace(r.replace("\\", "\\\\"), "<repo>").replace(r, "<repo>")
+    home = os.environ.get("USERPROFILE", "")
+    if home:
+        text = text.replace(home.replace("\\", "\\\\"), "<home>").replace(home, "<home>")
+    return text
+
+
 def boot_log_facts() -> dict:
-    txt = LOG.read_text(encoding="utf-8", errors="replace")
+    txt = redact(LOG.read_text(encoding="utf-8", errors="replace"))
     facts = {"device_lines": [l.strip()[:160] for l in txt.splitlines()
                               if " ROCm" in l or "gfx" in l][:10],
              "offload_lines": [l.strip()[:160] for l in txt.splitlines()
