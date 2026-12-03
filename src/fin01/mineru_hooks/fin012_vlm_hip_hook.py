@@ -45,12 +45,30 @@ def _sha256(path: pathlib.Path) -> str:
     return h.hexdigest()
 
 
+def _find_repo() -> pathlib.Path:
+    """Locate the repo root from either install site (tracked source under
+    src/fin01/mineru_hooks or the venv site-packages copy): walk up until a
+    directory contains .runtime/upstream/llamacpp-b9892-win-hip. An explicit
+    FIN012_REPO_ROOT env override wins."""
+    env_root = os.environ.get("FIN012_REPO_ROOT")
+    if env_root:
+        p = pathlib.Path(env_root)
+        if (p / ".runtime/upstream/llamacpp-b9892-win-hip").is_dir():
+            return p
+    here = pathlib.Path(__file__).resolve()
+    for cand in [here, *here.parents]:
+        if (cand / ".runtime/upstream/llamacpp-b9892-win-hip").is_dir():
+            return cand
+    raise FileNotFoundError(
+        "repo root not locatable (no .runtime/upstream/"
+        "llamacpp-b9892-win-hip upward of " + str(here) + ")")
+
+
 def activate() -> None:
     if _STATUS["active"]:
         return
     try:
-        # repo root = .../scripts/fin001/../..
-        repo = pathlib.Path(__file__).resolve().parents[2]
+        repo = _find_repo()
         eng = repo / ".runtime/upstream/llamacpp-b9892-win-hip/extracted"
         exe = eng / "llama-server.exe"
         if not exe.is_file():

@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_R10_INPROCESS_ABI_FORENSICS",
+ "generated_utc": "2026-12-03T02:30:00Z",
+ "mission_ref": "FIN01.2-R R10 (integrate the HIP engine into MinerU)",
+ "question": "can the pinned b9892 win-hip engine serve MinerU's IN-PROCESS VLM path (mineru_llama_cpp pyd)?",
+ "package_facts": {
+  "wheel": "mineru_llama_cpp 0.2.3 cp311-abi3 win_amd64 (PyPI, sizes byte-match installed)",
+  "pyd_hard_imports": ["ggml-base.dll", "ggml.dll", "llama-common.dll", "llama.dll", "mtmd.dll"],
+  "bundled_engine": "llama-server 1.0.0-dev build 1 commit 4577932 (MSVC 19.44), Vulkan-only (ggml-vulkan.dll, no ggml-hip.dll)",
+  "upstream_variants": "PyPI 0.1.0..0.2.3 all ship the same Vulkan-only Windows set; no HIP variant exists upstream"
+ },
+ "route_B_full_swap": {
+  "method": "r10_install_hip_engine.py: rename bin -> bin.vulkan-orig, copy the b9892 HIP dll set into bin (all five pyd import names present in the asset)",
+  "result": "FAIL - ImportError DLL load failed: 找不到指定的程序 (ERROR_PROC_NOT_FOUND)",
+  "interpretation": "the pyd binds exported symbols of the 4577932 build that do not all exist in b9892's llama.dll/ggml.dll - C API drift across the two builds; ABI-pinned, by design not loadable",
+  "rollback": "--remove restored the Vulkan bundle (verified)"
+ },
+ "route_A_backend_inject": {
+  "method": "restore Vulkan bundle; additionally copy ggml-hip.dll + libhipblas.dll + libhipblaslt.dll (b9892) into bin/; PATH-stitch rocm102 wheel bins; Engine(...) init with n_gpu_layers=99 verbosity 6",
+  "result": "FAIL for HIP - engine initialized on Vulkan0 ('Vulkan0 compute buffer size'), process modules list contains ggml-vulkan.dll only; ggml-hip.dll never loaded",
+  "interpretation": "llama.cpp backend dynamic-loading interface version guard silently skips a backend dll built against a different ggml host version; the registry keeps Vulkan",
+  "residue_cleanup": "injected dlls removed from bin/ after the experiment"
+ },
+ "blocker_note": "an ABI-matched in-process HIP path requires either an upstream mineru_llama_cpp HIP wheel or a local HIP build of llama.cpp at commit 4577932 (B-005 toolchain, owner decision pending)",
+ "selected_route": "model.vlm.server_url -> pinned b9892 win-hip llama-server via the upstream http-client backend ('远程地址优先于本地引擎'); ABI-clean, source-pinned, local-only transport; see R10_VLM_INTEGRATION.json"
+}

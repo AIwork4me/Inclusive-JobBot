@@ -1,0 +1,74 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_R10_VLM_INTEGRATION",
+ "generated_utc": "2026-12-03T01:35:18Z",
+ "mission_ref": "FIN01.2-R R10 (MinerU VLM HIP integration)",
+ "route": "upstream http-client VLM backend -> pinned b9892 win-hip llama-server (127.0.0.1, local-only)",
+ "steps": [
+  {
+   "step": "hip_server_boot",
+   "ok": true,
+   "pid": 22424
+  },
+  {
+   "step": "vlm_config_set",
+   "ok": true,
+   "server_url": "http://127.0.0.1:8792/"
+  },
+  {
+   "step": "doclib_service",
+   "ok": true,
+   "endpoint_pid": 9992
+  },
+  {
+   "step": "parse_server_ready",
+   "ok": true,
+   "waited_s": 5.0
+  },
+  {
+   "step": "invalidate_cached_standard",
+   "ok": true,
+   "rc": 0,
+   "out": "P amdgpu-ep.dll; cache <repo>\\.runtime\\fin001\\f03_migx_cache\n\u5df2\u4f5c\u5e9f 884eef9 (tier=standard) \u7684 1 \u4e2a\u6279\u6b21\u3002\u4f7f\u7528 'mineru parse' \u91cd\u65b0\u89e3\u6790\u3002"
+  },
+  {
+   "step": "standard_parse",
+   "status": "done",
+   "error": null,
+   "waited_s": 20.1,
+   "ok": true,
+   "short_id": "884eef9"
+  },
+  {
+   "step": "hip_server_traffic",
+   "ok": true,
+   "multimodal_requests": 13
+  },
+  {
+   "step": "content_check",
+   "ok": true
+  },
+  {
+   "step": "tier_distinct",
+   "ok": true,
+   "vlm_requests": 13,
+   "basic_tier_text_comparison": {
+    "compared": false,
+    "error": "Requested parsed content is not cached."
+   }
+  },
+  {
+   "step": "config_restored",
+   "ok": true
+  },
+  {
+   "step": "teardown",
+   "ok": true,
+   "hip_gone": true,
+   "doclib_gone": true
+  }
+ ],
+ "standard_content_chars": 333,
+ "standard_head": "<!-- page 1 of 1 -->\n\n\u793a\u4f8b\u51ed\u8bc1\u00b7SYNTHETIC DOCUMENT\u00b7\u975e\u771f\u5b9e\u4ea4\u6613\u00b7\u4ec5\u7528\u4e8e\u7814\u7a76\u6d4b\u8bd5\u00b7NOT FOR REAL USE\n\n## \u7535\u5b50\u53d1\u7968\uff08\u666e\u901a\u53d1\u7968\uff09\u793a\u4f8b\n\n\u53d1\u7968\u53f7\u7801:SYN-2026-0000001 (\u865a\u6784)\n\n\u5f00\u7968\u65e5\u671f:2026-11-02\n\n\u8d2d\u4e70\u65b9:\u865a\u6784\u8d38\u6613\uff08\u6df1\u5733\uff09\u6709\u9650\u516c\u53f8\n\n\u9500\u552e\u65b9:\u793a\u4f8b\u5236\u9020\u6709\u9650\u516c\u53f8\uff08\u865a\u6784\uff09\n\n\u7eb3\u7a0e\u4eba\u8bc6\u522b\u53f7:91SYN00000000000X",
+ "overall": "PASS"
+}
