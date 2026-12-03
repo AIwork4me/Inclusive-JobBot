@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_C04_AUTH_LOADER_EFFECTIVE_SCOPE_TEST",
+ "generated_utc": "2026-12-03T04:59:24Z",
+ "loader": "src/fin01/authorization.py::evaluate_use (production gate, no bypass)",
+ "registry_of_record": "contracts/FIN001/authorization/DATA_USE_AUTHORIZATION_REGISTRY.json",
+ "dataset": "OmniDocBench-v1.6",
+ "purpose": "internal_research_evaluation",
+ "artifact_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+ "results": {
+  "A_real_state_denied": {
+   "allowed": false,
+   "reasons": [
+    "authorization registry review_status='DRAFT_READY'; only an independently reviewed registry can authorize execution",
+    "dataset 'OmniDocBench-v1.6' missing from admission registry",
+    "effective-use record status='EFFECTIVE_SCOPE_LIMITED' (not APPROVED)"
+   ],
+   "expectation": "DENIED (EFFECTIVE_SCOPE_LIMITED is a registration, not an execution grant)",
+   "verdict": "PASS"
+  },
+  "B_descriptive_purpose_not_canonical": {
+   "record_purpose_string": "fin012_mission_order_mandated_evaluation (M05 quality arms Q0-Q4; development debugging on small samples)",
+   "loader_decision": {
+    "allowed": false,
+    "reasons": [
+     "unknown purpose 'fin012_mission_order_mandated_evaluation (M05 quality arms Q0-Q4; development debugging on small samples)'"
+    ]
+   },
+   "note": "canonical vocabulary requires e.g. 'internal_research_evaluation'; registry repair adds the canonical string (format repair only - execution still fails closed until independent review)",
+   "verdict": "DISCLOSED"
+  },
+  "C_simulated_review_completion_allows": {
+   "allowed": true,
+   "reasons": [],
+   "expectation": "ALLOWED with GT digest bound (record structurally consumable)",
+   "simulation_note": "in-memory only; NEVER written to the registry; the real reviewer remains NOT_ASSIGNED and execution stays denied",
+   "verdict": "PASS"
+  }
+ },
+ "overall": "PASS",
+ "consequence": "M05 formal evaluation predictions remain BLOCKED until an independent reviewer moves the decision to APPROVED; development debugging on small samples proceeds per the order-mandated scope recorded in the registry"
+}
