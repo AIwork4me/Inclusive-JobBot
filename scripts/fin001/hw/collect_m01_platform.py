@@ -39,8 +39,9 @@ import collect_f00_readiness as f00  # noqa: E402  (same-directory reuse)
 OUT_DIR = REPO / "evidence" / "FIN001" / "FIN012_FULL"
 OUT = OUT_DIR / "M01_PLATFORM_PREFLIGHT.json"
 ROCM_PY = REPO / ".runtime" / "rocm102" / "venv" / "Scripts" / "python.exe"
-DEFAULT_ENV_LOCK = pathlib.Path(
-    r"C:\Users\Rocm\Desktop\Job\MinerU-ROCm\missions\FIN012\ENVIRONMENT_LOCK.json")
+# sibling engineering checkout of AIwork4me/MinerU-ROCm (keeps the path
+# host-relative; override with --env-lock when laid out differently)
+DEFAULT_ENV_LOCK = REPO.parent / "MinerU-ROCm" / "missions" / "FIN012" / "ENVIRONMENT_LOCK.json"
 
 SUSTAINED_SECONDS = 600
 
