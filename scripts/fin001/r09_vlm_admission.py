@@ -33,6 +33,8 @@ import time
 import urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import vlm_telemetry as vt  # noqa: E402  (C03 server-timing-first telemetry)
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ENG = REPO / ".runtime/upstream/llamacpp-b9892-win-hip/extracted"
 MODELS = REPO / ".runtime/mineru/home/models/MinerU2.5-Pro-2605-1.2B-GGUF"
@@ -222,21 +224,15 @@ def chat(b64: str, max_tokens: int = 800) -> dict:
                  "image_url": {"url": "data:image/png;base64," + b64}},
                 {"type": "text", "text": EXTRACT_PROMPT}]}]}
     t0 = time.perf_counter()
+    t0w = time.time()
     req = urllib.request.Request(
         f"http://127.0.0.1:{PORT}/v1/chat/completions",
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"})
     resp = json.loads(urllib.request.urlopen(req, timeout=600).read())
-    dt = time.perf_counter() - t0
-    u = resp.get("usage", {})
-    ptoks = u.get("prompt_tokens", 0) or 0
-    ctoks = u.get("completion_tokens", 0) or 0
-    return {"latency_s": round(dt, 1), "prompt_tokens": ptoks,
-            "completion_tokens": ctoks,
-            "prompt_tok_s": round(ptoks / dt, 1) if dt else None,
-            "gen_tok_s": round(ctoks / (dt - ptoks * 0.0007), 1)
-            if dt and ctoks else None,
-            "text": resp["choices"][0]["message"]["content"]}
+    fields = vt.telemetry_fields(resp, t0, t0w)  # C03 fix
+    fields["text"] = resp["choices"][0]["message"]["content"]
+    return fields
 
 
 def dll_provenance(pid: int) -> list:

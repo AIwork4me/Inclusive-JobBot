@@ -30,6 +30,7 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import r09_vlm_admission as r09  # noqa: E402  (same-directory reuse)
+import vlm_telemetry as vt  # noqa: E402  (C03 server-timing-first telemetry)
 
 REPO = r09.REPO
 ENG = r09.ENG
@@ -86,19 +87,15 @@ def chat_multi(images: list[str], text: str, max_tokens: int = 800) -> dict:
     body = {"model": "mineru-pro", "temperature": 0, "max_tokens": max_tokens,
             "messages": [{"role": "user", "content": content}]}
     t0 = time.perf_counter()
+    t0w = time.time()
     req = urllib.request.Request(
         f"http://127.0.0.1:{r09.PORT}/v1/chat/completions",
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"})
     resp = json.loads(urllib.request.urlopen(req, timeout=900).read())
-    dt = time.perf_counter() - t0
-    u = resp.get("usage", {})
-    return {"latency_s": round(dt, 1),
-            "prompt_tokens": u.get("prompt_tokens", 0),
-            "completion_tokens": u.get("completion_tokens", 0),
-            "prompt_tok_s": round(u.get("prompt_tokens", 0) / dt, 1) if dt else None,
-            "gen_tok_s": round(u.get("completion_tokens", 0) / max(dt - u.get("prompt_tokens", 0) * 0.0007, 1e-6), 1) if dt else None,
-            "text": resp["choices"][0]["message"]["content"]}
+    fields = vt.telemetry_fields(resp, t0, t0w)
+    fields["text"] = resp["choices"][0]["message"]["content"]
+    return fields
 
 
 def list_devices() -> dict:
