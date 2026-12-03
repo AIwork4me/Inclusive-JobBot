@@ -145,3 +145,18 @@ FIN01.2 running verdicts: F09 lane operational through the pinned AMDGPU-EP onnx
 R04/R05/R06 (layout AV, mfr, slanet) remain BLOCKED upstream-side; VLM physical admission
 pending GPU-window smoke; no combined GO issued.
 
+
+## FIN01.2-FULL production qualification campaign (mission/fin012-mineru-production-qualified-integration)
+
+Primary lane: AIwork4me/MinerU-ROCm `mission/mineru-windows-gfx1100-rocm102-production-rc`
+(governance artifacts + formal engineering live there; see its missions/FIN012/).
+
+| ID | Task | Progress | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| M00.1 | Repository/GitHub/asset audit (both repos, PRs, branch collisions, reusable assets) | done | PASS | MinerU-ROCm missions/FIN012/EXPERIMENT_PREREGISTRATION.md |
+| M00.2 | Historical FIN01.1/FIN01.2-R classification (PHYSICAL_VERIFIED/HISTORICAL_REFERENCE/etc.) | done | PASS | MinerU-ROCm missions/FIN012/EXPERIMENT_PREREGISTRATION.md |
+| M00.3 | Preregistration frozen (order verbatim + 11 governance artifacts; thresholds PROPOSED) | done | FROZEN / REVIEW_PENDING | MinerU-ROCm missions/FIN012/ |
+
+Predecessor four-tier evidence (evidence/FIN001/FIN012/) stays immutable; new
+campaign evidence lands in evidence/FIN001/FIN012_FULL/ and on the MinerU-ROCm
+mission branch. No gate credit inherited from predecessor runs.
