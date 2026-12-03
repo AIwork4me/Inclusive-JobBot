@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "artifact_id": "FIN012_FULL_M01_PLATFORM_PREFLIGHT",
- "generated_utc": "2026-12-03T02:34:35Z",
+ "generated_utc": "2026-12-03T05:32:27Z",
  "collector": "scripts/fin001/hw/collect_m01_platform.py",
  "predecessor": "evidence/FIN001/FIN012/F00_HOST_READINESS.json (immutable)",
  "mission_gate": "M01.1/M01.2 (GPU_EXECUTION_PLAN phase 1)",
@@ -12,7 +12,7 @@
   "note": "Hardware/runtime identity only; local paths redacted."
  },
  "git": {
-  "head": "dabe56c7f5b9b8b83f0d09dc5c79cb9a67dfadb6"
+  "head": "d094038b89e3690150640ebd6cea5524b87130bb"
  },
  "windows_build": {
   "product": "Windows 10 Pro",
@@ -30,36 +30,29 @@
      "description": "AMD Radeon RX 7900 XTX",
      "vendor_id": "0x1002",
      "device_id": "0x744c",
-     "dedicated_video_memory_bytes": 25753026560,
-     "adapter_luid": "00000000-00011ff4"
-    },
-    {
-     "description": "AMD Radeon RX 7900 XTX",
-     "vendor_id": "0x1002",
-     "device_id": "0x744c",
-     "dedicated_video_memory_bytes": 25753026560,
-     "adapter_luid": "00000000-0001e3da"
+     "dedicated_video_memory_bytes": 25728102400,
+     "adapter_luid": "00000000-0001285c"
     },
     {
      "description": "Intel(R) UHD Graphics 770",
      "vendor_id": "0x8086",
      "device_id": "0xa780",
      "dedicated_video_memory_bytes": 134217728,
-     "adapter_luid": "00000000-00013e5a"
+     "adapter_luid": "00000000-0001459c"
     },
     {
      "description": "AMD Radeon RX 7900 XTX",
      "vendor_id": "0x1002",
      "device_id": "0x744c",
-     "dedicated_video_memory_bytes": 25753026560,
-     "adapter_luid": "00000000-03729836"
+     "dedicated_video_memory_bytes": 25728102400,
+     "adapter_luid": "00000000-0001d9a4"
     },
     {
      "description": "Microsoft Basic Render Driver",
      "vendor_id": "0x1414",
      "device_id": "0x008c",
      "dedicated_video_memory_bytes": 0,
-     "adapter_luid": "00000000-00013def"
+     "adapter_luid": "00000000-00014531"
     }
    ]
   }
@@ -71,14 +64,9 @@
    "DriverDate": "/Date(1772236800000)/"
   },
   {
-   "Name": "Microsoft Remote Display Adapter",
-   "DriverVersion": "10.0.26100.9818",
-   "DriverDate": "/Date(1150848000000)/"
-  },
-  {
    "Name": "AMD Radeon RX 7900 XTX",
-   "DriverVersion": "32.0.21030.2001",
-   "DriverDate": "/Date(1758758400000)/"
+   "DriverVersion": "32.0.32029.2010",
+   "DriverDate": "/Date(1794960000000)/"
   },
   {
    "Name": "Intel(R) UHD Graphics 770",
@@ -2785,10 +2773,8 @@
   {
    "env": "system-python",
    "present": true,
-   "python": "<home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
-   "packages": [
-    "jsonschema==4.26.0"
-   ]
+   "python": "<repo>\\.runtime\\rocm102\\venv\\Scripts\\python.exe",
+   "packages": []
   }
  ],
  "cpp_toolchain": {
@@ -2799,18 +2785,23 @@
  },
  "gpu_process_check": {
   "note": "candidate GPU-consuming processes at collection time (self excluded)",
-  "processes": []
+  "processes": [
+   {
+    "pid": 3020,
+    "name": "python"
+   }
+  ]
  },
  "storage": {
   "drive": "C:\\",
-  "free_bytes": 321042853888,
+  "free_bytes": 306358480896,
   "total_bytes": 998953185280
  },
  "rocm102_physical_sanity": {
   "status": "EXECUTED",
-  "run_id": "FIN012-M01-HW01-20261203T103437Z",
+  "run_id": "FIN012-M01-HW01-20261203T133231Z",
   "returncode": 0,
-  "stdout_tail": "verdict=PASS\n  [PASS] torch.version.hip_present: torch.version.hip = '7.17.26434'\n  [PASS] device.arch_is_gfx1100: gcnArchName = 'gfx1100'\n  [PASS] memory.write_read_roundtrip: arange(4096) copied back intact\n  [PASS] matmul.tensor_on_gpu: result device = cuda:0\n  [PASS] matmul.fp32_matches_cpu_reference: relative max abs error = 8.676e-07 (tolerance 1e-5)\n  [PASS] matmul.repeatable_bitwise: two identical runs are bitwise equal\n  [PASS] matmul.fp16_runs_on_gpu: fp16 relative max abs error = 2.936e-04\n  [PASS] matmul.bf16_runs_on_gpu: bf16 relative max abs error = 2.344e-03\n  [PASS] conv2d.runs_and_matches: conv2d relative max abs error = 1.875e-07\n  [PASS] attention.sdpa_runs_and_matches: sdpa max abs error = 6.587e-07\n  [PASS] sync.sustained_loop: 20 iterations synchronised in 0.033 s\ndevice=AMD Radeon RX 7900 XTX arch=gfx1100\nWROTE <repo>\\evidence\\FIN001\\FIN012_FULL\\M01_ROCM102_SANITY.json\n",
+  "stdout_tail": "verdict=PASS\n  [PASS] torch.version.hip_present: torch.version.hip = '7.17.26434'\n  [PASS] device.arch_is_gfx1100: gcnArchName = 'gfx1100'\n  [PASS] memory.write_read_roundtrip: arange(4096) copied back intact\n  [PASS] matmul.tensor_on_gpu: result device = cuda:0\n  [PASS] matmul.fp32_matches_cpu_reference: relative max abs error = 8.676e-07 (tolerance 1e-5)\n  [PASS] matmul.repeatable_bitwise: two identical runs are bitwise equal\n  [PASS] matmul.fp16_runs_on_gpu: fp16 relative max abs error = 2.936e-04\n  [PASS] matmul.bf16_runs_on_gpu: bf16 relative max abs error = 2.344e-03\n  [PASS] conv2d.runs_and_matches: conv2d relative max abs error = 1.875e-07\n  [PASS] attention.sdpa_runs_and_matches: sdpa max abs error = 6.587e-07\n  [PASS] sync.sustained_loop: 20 iterations synchronised in 0.051 s\ndevice=AMD Radeon RX 7900 XTX arch=gfx1100\nWROTE <repo>\\evidence\\FIN001\\FIN012_FULL\\M01_ROCM102_SANITY.json\n",
   "stderr_tail": "MIOpen: Warning [ParseAndLoadDb] File is unreadable: \"<repo>\\\\.runtime\\\\rocm102\\\\venv\\\\Lib\\\\site-packages\\\\_rocm_sdk_libraries\\\\bin\\\\gfx110060.HIP.fdb.txt\"\n",
   "wrote": "evidence/FIN001/FIN012_FULL/M01_ROCM102_SANITY.json"
  },
@@ -2820,9 +2811,9 @@
   "result": {
    "device": "AMD Radeon RX 7900 XTX",
    "gcn_arch_name": "gfx1100",
-   "iterations": 493184,
+   "iterations": 488081,
    "elapsed_s": 600.0,
-   "iters_per_s": 821.972,
+   "iters_per_s": 813.467,
    "max_memory_allocated_bytes": 150994944,
    "errors": [],
    "bitwise_repeat_probe": true
@@ -2832,10 +2823,12 @@
  "env_lock_diff": {
   "status": "DIFFED",
   "lock_sha256": "f47958a44433b567e7b857303eba3316c87722b0df2614b186b6590bbf6f7d36",
-  "drift": "NONE (os_build comparator fixed pre-commit; build 26300.9974 matches lock)"
- },
- "post_collection_fixes": [
-  "winml_venv probe path corrected to .runtime/upstream/radeon-ep/.venv-winml and re-probed pre-commit; physical sections unchanged",
-  "env_lock_diff os_build comparator bug fixed pre-commit (string extraction); driver/EP diff logic unchanged, result NONE"
- ]
+  "drift": [
+   {
+    "field": "gpu_driver",
+    "locked": "32.0.21030.2001",
+    "now": "32.0.32029.2010"
+   }
+  ]
+ }
 }
