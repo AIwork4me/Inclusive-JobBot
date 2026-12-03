@@ -3,6 +3,8 @@
 #   doclib ensure -> W04 corpus parse -> W03 execution map -> FIN-001 demo
 set -e
 cd /c/Users/Rocm/Desktop/Job/Inclusive-JobBot
+export MINERU_HOME="$PWD/.runtime/mineru/home"
+export MINERU_MODEL_SMALL_BACKEND=onnx
 PY=.runtime/mineru/venv/Scripts/python.exe
 echo "=== [1/4] doclib service ensure ==="
 $PY -I scripts/fin001/f09_server_ctl.py ensure
