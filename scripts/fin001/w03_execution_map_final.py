@@ -86,7 +86,8 @@ def parse_via_api(doc: pathlib.Path, tier: str) -> dict:
 def parse_via_cli(doc: pathlib.Path, tier: str) -> dict:
     t0 = time.perf_counter()
     r = subprocess.run([str(MINERU_EXE), "parse", "--tier", tier, str(doc)],
-                       capture_output=True, text=True, timeout=600,
+                       capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=600,
                        cwd=str(REPO))
     return {"route": "cli", "rc": r.returncode,
             "stdout_tail": r.stdout.strip()[-160:].replace(str(REPO), "<repo>"),
