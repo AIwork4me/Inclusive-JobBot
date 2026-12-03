@@ -85,7 +85,8 @@ def patch_f09(f09, home: pathlib.Path, extra_env: dict | None) -> None:
     f09.ENV = env
 
 
-def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None) -> dict:
+def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
+            docs: str = "crosstab_01") -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if arm == "PP":
         f09 = load_f09()  # unpatched: production home + cache
@@ -100,6 +101,15 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None) -
             home = prepare_isolated(arm.lower())
         patch_f09(f09, home, extra_env)
 
+    if docs == "crosstab_01":
+        doc_list = [DOC]
+    elif docs == "all71":
+        oracle = json.loads((REPO / "datasets/FIN001/fin012/AGENT_FIRST_ORACLE_LOCK.json")
+                            .read_text(encoding="utf-8"))
+        doc_list = [REPO / ".runtime/fin001/dev_docs/synthetic/w04" / f"{d['doc_id']}.pdf"
+                    for d in oracle["doc_index"]]
+        doc_list = [p for p in doc_list if p.exists()]
+
     cache_dir = pathlib.Path(f09.ENV["FIN012_MIGX_CACHE_DIR"]) if arm != "PP" \
         else REPO / ".runtime/fin001/f03_migx_cache"
     mxr_before = {p.name for p in cache_dir.iterdir()} if cache_dir.exists() else set()
@@ -108,6 +118,7 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None) -
            "arm": arm, "utc_start": utc(), "home": str(home),
            "cache_dir": str(cache_dir),
            "env_overrides": extra_env or {},
+           "doc_set": docs, "n_docs": len(doc_list),
            "mxr_count_before": len(mxr_before)}
 
     rc = f09.ensure()
@@ -124,40 +135,49 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None) -
     import mineru.doclib.base as base
     import hashlib
     import sqlite3
-    sha = hashlib.sha256(DOC.read_bytes()).hexdigest()
     client = DoclibClient()
     t0 = time.perf_counter()
-    resp = client.ensure_parse(base.ParseRequest(path=str(DOC), tier="basic", force=True))
-    enqueue_s = time.perf_counter() - t0
-    deadline = time.perf_counter() + 3600
+    per_doc = []
     status = None
-    dbp = home / "doclib.db"
-    while time.perf_counter() < deadline:
-        db = sqlite3.connect(str(dbp))
-        row = db.execute(
-            "SELECT status FROM parses WHERE sha256=? AND tier='basic' "
-            "ORDER BY id DESC LIMIT 1", (sha,)).fetchone()
-        db.close()
-        if row and row[0] in ("done", "failed", "superseded"):
-            status = row[0]
-            break
-        time.sleep(5)
+    for docp in doc_list:
+        sha = hashlib.sha256(docp.read_bytes()).hexdigest()
+        d0 = time.perf_counter()
+        client.ensure_parse(base.ParseRequest(path=str(docp), tier="basic", force=True))
+        deadline = time.perf_counter() + 3600
+        status = None
+        dbp = home / "doclib.db"
+        while time.perf_counter() < deadline:
+            db = sqlite3.connect(str(dbp))
+            row = db.execute(
+                "SELECT status FROM parses WHERE sha256=? AND tier='basic' "
+                "ORDER BY id DESC LIMIT 1", (sha,)).fetchone()
+            db.close()
+            if row and row[0] in ("done", "failed", "superseded"):
+                status = row[0]
+                break
+            time.sleep(5)
+        per_doc.append({"doc": docp.stem, "status": status,
+                        "latency_s": round(time.perf_counter() - d0, 1)})
+        print(f"  [{arm}] {docp.stem}: {status} {per_doc[-1]['latency_s']}s", flush=True)
     latency_s = time.perf_counter() - t0
+    enqueue_s = None
     mxr_after = {p.name for p in cache_dir.iterdir()} if cache_dir.exists() else set()
 
     rec.update({
-        "utc_end": utc(), "enqueue_s": round(enqueue_s, 3),
-        "final_status": status, "latency_s": round(latency_s, 1),
+        "utc_end": utc(),
+        "per_doc": per_doc,
+        "final_status": per_doc[-1]["status"] if per_doc else None,
+        "latency_s": round(latency_s, 1),
         "mxr_count_after": len(mxr_after),
         "mxr_created_this_arm": len(mxr_after - mxr_before),
-        "doc": "w04_crosstab_01.pdf (7 pages, tier=basic)",
-        "historical_reference_s": 1659.5,
+        "doc": "w04_crosstab_01.pdf (7 pages, tier=basic)" if docs == "crosstab_01" else f"{len(doc_list)}-doc W04 roster",
+        "historical_reference_s": 1659.5 if docs == "crosstab_01" else None,
     })
     f09.stop()
     out = OUT_DIR / f"R04R09_{arm}.json"
     out.write_text(json.dumps(rec, indent=1), encoding="utf-8")
-    print(f"[{arm}] status={status} latency={latency_s:.1f}s "
-          f"mxr_new={rec['mxr_created_this_arm']} (hist 1659.5s) -> {out.name}")
+    print(f"[{arm}] docs={len(per_doc)} latency={latency_s:.1f}s "
+          f"mxr_new={rec['mxr_created_this_arm']} -> {out.name}")
     return rec
 
 
@@ -165,10 +185,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", required=True, choices=["P0", "P1", "P2", "PP"])
     ap.add_argument("--reuse-home", default="")
+    ap.add_argument("--docs", default="crosstab_01", choices=["crosstab_01", "all71"])
     args = ap.parse_args()
     extra = {"MIGRAPHX_SKIP_BENCHMARKING": "1"} if args.arm == "P1" else None
     reuse = pathlib.Path(args.reuse_home) if args.reuse_home else None
-    run_arm(args.arm, reuse, extra)
+    run_arm(args.arm, reuse, extra, args.docs)
     return 0
 
 
