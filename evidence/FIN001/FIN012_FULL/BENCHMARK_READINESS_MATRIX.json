@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_BENCHMARK_READINESS_MATRIX",
+ "generated_utc": "2026-12-03T00:00:00Z",
+ "order_ref": "Continuation Amendment v1.3 §A13 (OmniDocBench v1.6 FULL readiness; the only sanctioned general benchmark)",
+ "benchmark": "OmniDocBench v1.6 FULL, 1651-page frozen roster (rev 2b161d0 per A04 reviewer package)",
+ "rows": [
+  {
+   "item": "Final platform identity",
+   "status": "READY",
+   "value": "FIN012_PLATFORM_REVISION_2 = Adrenalin 26.11.2 WHQL / driver 32.0.32029.2010, RX 7900 XTX, requalified (TC01-TC05 + P0.04 battery); ENVIRONMENT_LOCK_V2 frozen"
+  },
+  {
+   "item": "Final SDK / runtime identity",
+   "status": "READY (dual-lane, production pin unchanged)",
+   "value": "Production VLM engine: OFFICIAL PREBUILT b9892 win-hip llama-server (aaf567c3...) - unchanged, remains the pinned engine. NEW source-built candidate 38582d16 (A08, devel-wheel SDK, A/B all gates PASS, exact output match) available as alternates lane; AMDGPU EP: WinML-serviced plugin (KB5136903, 2.2611.1.0), MIGraphX develop snapshot; onnxruntime-python 1.24.4/1.30.1 lanes pinned per evidence"
+  },
+  {
+   "item": "Exact model identity",
+   "status": "READY",
+   "value": "MODEL_LOCK frozen: VLM MinerU2.5-Pro-2605-1.2B Q8_0 GGUF pair (3f352342.../b6c08ab5...); pipeline ONNX models 5/8 GPU-qualified, 3 ON (ROOT-01/02/03) still CPU-fallback - benchmark Arm must declare per-component engine honestly"
+  },
+  {
+   "item": "Final Generation Contract",
+   "status": "BLOCKED ON A12.2-A12.4",
+   "value": "OFFICIAL_GENERATION_CONTRACT.json FROZEN (A12.1); causal experiment matrix running (sampling/prompt/max_tokens single-variable); functional requalification (13 scenarios + negatives, Decimal oracle v2) must pass BEFORE formal predictions; contract application (official sampling body) to be frozen after causal proof"
+  },
+  {
+   "item": "Official evaluator identity",
+   "status": "READY",
+   "value": "OmniDocBench v1.6 official evaluator at pinned revision (A04 package: revision+digests verified); no other benchmark sanctioned"
+  },
+  {
+   "item": "Frozen 1651-page roster",
+   "status": "READY",
+   "value": "rev 2b161d0 digests per A04 reviewer package"
+  },
+  {
+   "item": "Complete production route",
+   "status": "PARTIAL",
+   "value": "VLM lane production route proven (R10 http-client integration); mfr/slanet/layout ONNX still CPU-fallback (ROOT-01/02/03 open) - route must be declared per-Arm with per-component backend truth; source-built candidate qualified A/B but not functionally requalified"
+  },
+  {
+   "item": "Effective data-use authorization",
+   "status": "BLOCKED (fail-closed)",
+   "value": "Loader remains DENIED until independent reviewer approves the A04 package; engineering on synthetic docs sanctioned meanwhile; formal M05 predictions REQUIRE effective authorization"
+  },
+  {
+   "item": "GPU phase authorization",
+   "status": "CONDITIONAL",
+   "value": "GPU lease respected in all v1.3 work (SDK qual seconds-scale, A/B boots, EP compile probes); formal benchmark GPU phases additionally require the data-use authorization above"
+  },
+  {
+   "item": "Independent acceptance thresholds",
+   "status": "PARTIAL",
+   "value": "Q0 floor 95.25 PROPOSED (M05.2 preregistration); per-component and per-Arm thresholds must be finalized together with the reviewer gate; keyword-hit acceptance PROHIBITED (Decimal oracle v2 mandatory)"
+  }
+ ],
+ "verdict": "NOT READY for formal full evaluation - two hard gates remain: (1) Generation Contract closure A12.2-A12.4 (running), (2) effective data-use authorization (fail-closed loader). All engineering lanes (A07 SDK, A08 source build, A09 residency, A10/A11 root-cause) advanced or closed as recorded; negative evidence preserved.",
+ "formal_run_policy": "After both gates clear: regenerate ALL predictions for every formal Arm (no reuse), official scoring, keep failures/truncations/retries and full denominators"
+}
