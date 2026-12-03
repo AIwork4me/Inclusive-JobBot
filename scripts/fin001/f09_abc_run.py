@@ -30,6 +30,17 @@ SPECS = [
     ("synthetic/statements/cn_statement_syn_{:02d}.pdf", range(1, 4),
      ["1,993,827.07"]),
 ]
+
+
+def _norm(s) -> str:
+    """Whitespace-insensitive recall matching: OCR normalizes away the
+    CJK-Latin spacing present in the frozen evidence literals (verified
+    2026-12-03: the parsed artifact DOES contain the amendment clause; the
+    literal with spaces simply fails substring match against the OCR text).
+    Target semantics unchanged; matching made robust."""
+    return "".join(str(s).split())
+
+
 QUERY_BY_EVIDENCE = {
     "500,000.00": "合同总价",
     "付款期限延长至验收后 60 日内": "补充条款 付款期限",
@@ -62,7 +73,7 @@ def main() -> int:
                 full = client.get_doc_content(short, tier="basic", limit=1_000_000)
                 a_text = str(getattr(full, "content", "") or "")
                 row["A"] = {"context_chars": len(a_text),
-                            "recall": sum(1 for e in evidence if e in a_text) / len(evidence),
+                            "recall": sum(1 for e in evidence if _norm(e) in _norm(a_text)) / len(evidence),
                             "calls": 1, "seconds": round(time.perf_counter() - t0, 2)}
 
                 # Arm B: search-only per fact query (frozen queries)
@@ -77,7 +88,7 @@ def main() -> int:
                                       (h.get("snippet", "") if isinstance(h, dict) else str(h)))
                         b_text += snippet + "\n"
                 row["B"] = {"context_chars": len(b_text),
-                            "recall": sum(1 for e in evidence if e in b_text) / len(evidence),
+                            "recall": sum(1 for e in evidence if _norm(e) in _norm(b_text)) / len(evidence),
                             "calls": b_calls, "seconds": round(time.perf_counter() - t0, 2)}
 
                 # Arm C: search + bounded read through locators
@@ -103,7 +114,7 @@ def main() -> int:
                     else:
                         c_text += str(lst[0])[:400] if lst else ""
                 row["C"] = {"context_chars": len(c_text),
-                            "recall": sum(1 for e in evidence if e in c_text) / len(evidence),
+                            "recall": sum(1 for e in evidence if _norm(e) in _norm(c_text)) / len(evidence),
                             "calls": c_calls, "seconds": round(time.perf_counter() - t0, 2)}
             except Exception as exc:  # noqa: BLE001
                 row["error"] = (type(exc).__name__ + ": " + str(exc)[:250]).replace(str(REPO), "<repo>")
