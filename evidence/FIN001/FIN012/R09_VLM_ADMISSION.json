@@ -1,0 +1,237 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_R09_VLM_ADMISSION",
+ "generated_utc": "2026-12-03T01:12:04Z",
+ "mission_ref": "FIN01.2-R R09 (VLM component-level admission)",
+ "identity": {
+  "llama_server_sha256": "aaf567c3f717614370e013e3e28e0a668c9c77a00b11f65932c273f98f121c68",
+  "pinned_match": true,
+  "gguf_sha256": "3f3523429c880d675c0330cb3de78240452bc40a961d037e24f91ab8488f03e7",
+  "gguf_pinned_match": true,
+  "mmproj_sha256": "b6c08ab50352677f7396af45ee60682f353f55488e26911d8154bfc37514d3f8",
+  "mmproj_pinned_match": true,
+  "fixed_args": "-c 8192 -np 1 -fa on --image-min-tokens 1024 --image-max-tokens 1600 --special -a mineru-pro",
+  "port": 8791
+ },
+ "canaries": [
+  {
+   "canary": "cn_invoice",
+   "fixture": "invoices/cn_invoice_syn_01.pdf",
+   "expected": [
+    "电子发票",
+    "咨询服务费"
+   ],
+   "found": [
+    "电子发票",
+    "咨询服务费"
+   ],
+   "ok": true,
+   "image_tokens_in_prompt": true,
+   "latency_s": 1.8,
+   "prompt_tokens": 1587,
+   "completion_tokens": 227,
+   "prompt_tok_s": 871.3,
+   "gen_tok_s": 319.5,
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n电子发票（普通发票）示例\n发票号码：SYN-2026-000001（虚构）\n开票日期：2026-11-02\n购买方：虚构贸易（深圳）有限公司\n销售方：示例制造有限公司（虚构）\n纳税人识别号：91SYN0000000000XK\n项目名称 金额（元） 税率\n咨询服务费 14,757.27 13%\n价税合计（大写）：零壹贰叁肆伍陆柒捌"
+  },
+  {
+   "canary": "cn_receipt",
+   "fixture": "receipts/cn_receipt_syn_01.pdf",
+   "expected": [
+    "电子回单",
+    "交易类型"
+   ],
+   "found": [
+    "电子回单",
+    "交易类型"
+   ],
+   "ok": true,
+   "image_tokens_in_prompt": true,
+   "latency_s": 1.4,
+   "prompt_tokens": 1587,
+   "completion_tokens": 115,
+   "prompt_tok_s": 1169.8,
+   "gen_tok_s": 468.0,
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n电子回单（示例）\n回单编号：SYN-RCPT-0001（虚构）\n付款户名：示例商贸（北京）虚构公司\n收款户名：虚构工业集团股份有限公司\n金额：¥30,990.74\n交易类型：货款（虚构）\n本回单为虚构研究样例。<|txt_contd_src|>\n</p>\n</p><|im_end|>"
+  },
+  {
+   "canary": "fin_table",
+   "fixture": "statements/cn_statement_syn_01.pdf",
+   "expected": [
+    "利润表",
+    "12,345,678.90"
+   ],
+   "found": [
+    "利润表",
+    "12,345,678.90"
+   ],
+   "ok": true,
+   "image_tokens_in_prompt": true,
+   "latency_s": 3.3,
+   "prompt_tokens": 1587,
+   "completion_tokens": 800,
+   "prompt_tok_s": 483.9,
+   "gen_tok_s": 368.9,
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n虚构有限公司利润表（示例1）\n期间：2026年1月—6月（虚构）\n单位：元 币种：人民币\n项目 本期金额 上期金额\n一、营业收入 12,345,678.90 11,234,567.89\n减：营业成本 9,876,543.21 9,012,345.67\n税金及附加 123,456.78 111,222.33\n(续下页，合计见第2页"
+  },
+  {
+   "canary": "complex_layout",
+   "fixture": "contracts/cn_contract_syn_01.pdf",
+   "expected": [
+    "采购合同",
+    "500,000.00"
+   ],
+   "found": [
+    "采购合同",
+    "500,000.00"
+   ],
+   "ok": true,
+   "image_tokens_in_prompt": true,
+   "latency_s": 1.4,
+   "prompt_tokens": 1587,
+   "completion_tokens": 142,
+   "prompt_tok_s": 1125.1,
+   "gen_tok_s": 473.8,
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n采购合同（虚构示例）\n合同编号：SYN-CT-0001（虚构）\n甲方（买方）：虚构贸易（深圳）有限公司\n乙方（卖方）：虚构工业集团股份有限公司\n第一条 标的：咨询服务（虚构）\n第二条 合同总价：人民币 500,000.00 元（虚构）\n第三条 付款：验收后 30 日内支付（见第 3 页例外条款）<|txt_contd_src|>"
+  },
+  {
+   "canary": "formula",
+   "fixture": "formulas/cn_formula_syn_01.pdf",
+   "expected": [
+    "NPV",
+    "净现值"
+   ],
+   "found": [
+    "NPV",
+    "净现值"
+   ],
+   "ok": true,
+   "image_tokens_in_prompt": true,
+   "latency_s": 1.5,
+   "prompt_tokens": 1600,
+   "completion_tokens": 178,
+   "prompt_tok_s": 1050.1,
+   "gen_tok_s": 441.0,
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n财务公式（虚构示例）\n一、净现值（NPV）\nNPV = Σ [ CFt / (1 + r)^t ] - C0 , t = 1..n\n其中 CFt 为第 t 期现金流，r 为折现率，C0 为初始投资。\n二、内部收益率（IRR）\n使 NPV = 0 的折现率 r 即为 IRR。\n三、债券定价\nP = Σ [ C / (1 + y)^"
+  },
+  {
+   "canary": "fin_chart",
+   "fixture": "charts/cn_chart_syn_01.pdf",
+   "expected": [
+    "营业收入",
+    "净利润"
+   ],
+   "found": [
+    "营业收入",
+    "净利润"
+   ],
+   "ok": true,
+   "image_tokens_in_prompt": true,
+   "latency_s": 1.3,
+   "prompt_tokens": 1600,
+   "completion_tokens": 96,
+   "prompt_tok_s": 1217.2,
+   "gen_tok_s": 493.5,
+   "text_head": "虚构公司季度财务图表示例 (单位: 万元)\n| 季度 | 营业收入 (万元) | 净利润 (万元) |\n| :--- | :--- | :--- |\n| 一季度 | 320 | — |\n| 二季度 | 450 | — |\n| 三季度 | 510 | — |\n| 四季度 | 620 | — |<|content_end|><|im_end|>"
+  }
+ ],
+ "witnesses": {
+  "boot_gpu_s": 2.0,
+  "dll_provenance": [
+   {
+    "dll": "ggml-base.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "ggml.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "ggml-hip.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "libhipblas.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "amdhip64_7.dll",
+    "from": "rocm102_wheels"
+   },
+   {
+    "dll": "libhipblaslt.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "amd_comgr.dll",
+    "from": "rocm102_wheels"
+   },
+   {
+    "dll": "ggml-rpc.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "ggml-cpu-alderlake.dll",
+    "from": "b9892_asset"
+   }
+  ],
+  "warm_repeats": [
+   {
+    "latency_s": 0.7,
+    "prompt_tok_s": 2226.9
+   },
+   {
+    "latency_s": 0.7,
+    "prompt_tok_s": 2198.5
+   },
+   {
+    "latency_s": 0.7,
+    "prompt_tok_s": 2237.6
+   }
+  ],
+  "fresh_process": {
+   "boot_s": 2.0,
+   "first_request_s": 1.8,
+   "wall_incl_boot_s": 3.8
+  },
+  "vram": {
+   "available": true,
+   "peak_bytes_local_usage": 2254565376
+  },
+  "cpu_differential": {
+   "ngl": 0,
+   "same_canary": "invoices/cn_invoice_syn_01.pdf",
+   "latency_s": 2.2,
+   "prompt_tokens": 1587,
+   "gpu_log_timings": {
+    "prompt_tok_s": 1421.56,
+    "decode_tok_s": 372.18,
+    "decode_ms_per_token": 2.69
+   },
+   "cpu_log_timings": {
+    "prompt_tok_s": 1043.12,
+    "decode_tok_s": 102.53,
+    "decode_ms_per_token": 9.75
+   },
+   "decode_speedup_x": 3.63,
+   "prompt_speedup_x": 1.36,
+   "gate_metric": "decode_speedup_x (memory-bound; CPU prompt eval legitimately approaches GPU on a 1.2B model)",
+   "threshold": 3.0
+  }
+ },
+ "gates": {
+  "identity": true,
+  "dll_provenance": true,
+  "canary_roster": true,
+  "vision_encoder_projector": true,
+  "greedy_determinism": true,
+  "gpu_differential": true,
+  "teardown": true
+ },
+ "fixtures_generated": {
+  "formula": ".runtime/fin001/dev_docs/synthetic/formulas/cn_formula_syn_01.pdf",
+  "chart": ".runtime/fin001/dev_docs/synthetic/charts/cn_chart_syn_01.pdf"
+ },
+ "overall": "PASS",
+ "gates_not_passed": []
+}

@@ -58,7 +58,9 @@ def main() -> int:
         return 1
 
     env = ";".join([str(ENG), *[str(p) for p in ROCM_BINS]])
-    full_env = {"PATH": env + ";" + __import__("os").environ.get("PATH", "")}
+    # AUGMENT the inherited environment; a PATH-only env breaks HIP init
+    full_env = {**__import__("os").environ,
+                "PATH": env + ";" + __import__("os").environ.get("PATH", "")}
 
     r = subprocess.run([str(exe), "--list-devices"], capture_output=True,
                        text=True, env=full_env, timeout=120)
