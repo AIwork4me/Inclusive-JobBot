@@ -1,0 +1,114 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_OFFICIAL_GENERATION_CONTRACT",
+ "frozen_utc": "2026-12-03T00:00:00Z",
+ "order_ref": "Continuation Amendment v1.3 §A12.1 (freeze before formal full evaluation)",
+ "model_in_scope": "MinerU2.5-Pro-2605-1.2B (lane GGUF pair pinned sha 3f352342\u2026/b6c08ab5\u2026); official non-GGUF upstream opendatalab/MinerU2.5-Pro-2605-1.2B",
+ "research_basis": {
+  "sources": [
+    "hf-mirror.com/opendatalab/MinerU2.5-2509-1.2B (card, chat_template.json, generation_config.json, preprocessor_config.json, config.json)",
+    "hf-mirror.com/opendatalab/MinerU2.5-Pro-2605-1.2B (generation_config, preprocessor_config, README, chat_template_jinja)",
+    "arxiv.org/html/2509.22186v1 (MinerU2.5 technical report: architecture, prompt appendix 8, deployment repetition-penalty engineering)",
+    "github.com/opendatalab/mineru-vl-utils @ v2.0.9 (mineru_client.py, base_client.py, http_client.py, llama_cpp_engine_client.py, vllm_engine_client.py, transformers_client.py, post_process/*)",
+    "github.com/opendatalab/MinerU @ mineru-4.3.0-released (model/registry.py, kit/vlm_server/llama_cpp_server.py, kit/vlm_server/vllm_server.py, model/vlm/selector.py, model/vlm/runtime.py)",
+    "hf-mirror.com/api/models/jinzhenj/MinerU2.5-Pro-2605-1.2B-GGUF (embedded chat_template, arch qwen2vl, context_length 8192)",
+    "local venv audit: mineru 4.2.3 + mineru-vl-utils 2.0.9 installed under .runtime/mineru/venv (local code paths verified byte-level)"
+  ],
+  "verified_local_install_matches_upstream": "local .runtime/mineru/venv mineru_vl_utils 2.0.9 sources match upstream v2.0.9 constants (DEFAULT_PROMPTS, DEFAULT_SAMPLING_PARAMS, resize_by_need, http_client wire format)"
+ },
+
+ "official_contract": {
+  "architecture": {
+   "value": "Qwen2VLForConditionalGeneration (model_type qwen2_vl); Qwen2-VL-style native-resolution ViT + 2x2 pixel-unshuffle merger + Qwen2-0.5B-class decoder; 1,156,026,624 BF16 params",
+   "status": "VERIFIED"
+  },
+  "chat_template": {
+   "value": "Qwen2-VL ChatML: '<|im_start|>system\\nYou are a helpful assistant.<|im_end|>\\n' auto-injected when no system message; '<|im_start|>user\\n<|vision_start|><|image_pad|><|vision_end|>{text}<|im_end|>\\n'; generation prompt '<|im_start|>assistant\\n'; no add_vision_id (no 'Picture N:' prefix)",
+   "gguf_embedding": "jinzhenj GGUF metadata carries the identical template (VERIFIED via repo API metadata)",
+   "status": "VERIFIED"
+  },
+  "system_prompt": {"value": "You are a helpful assistant.", "status": "VERIFIED"},
+  "message_order": {"value": "image parts first, then text part", "status": "VERIFIED"},
+  "prompts_by_block_type": {
+   "value": {
+    "[layout]": "\\nLayout Detection:",
+    "[default]/text": "\\nText Recognition:",
+    "equation": "\\nFormula Recognition:",
+    "table": "\\nTable Recognition:",
+    "image": "\\nImage Analysis:",
+    "chart": "\\nImage Analysis:",
+    "[cross_page_table_merge]": "dynamic, built from table content"
+   },
+   "status": "VERIFIED",
+   "note": "single-pass 'Extract all text\u2026' style prompts are NOT part of the official contract; legacy MinerU 2.x single-pass prompt was 'Document Parsing:'"
+  },
+  "sampling": {
+   "value": {
+    "temperature": 0.0, "top_p": 0.01, "top_k": 1, "repetition_penalty": 1.0,
+    "presence_penalty": 1.0,
+    "frequency_penalty": {"default/text/image/chart/equation": 0.05, "table": 0.005},
+    "no_repeat_ngram_size": 100,
+    "max_new_tokens": null,
+    "skip_special_tokens": false,
+    "stop": "EOS only (<|im_end|> 151645; <|endoftext|> 151643) \u2014 no stop strings"
+   },
+   "engine_variants": {
+    "llama.cpp": "repeat_penalty=1.0 (repetition_penalty), repeat_last_n=512 for image/chart/equation/[default]; no no_repeat_ngram equivalent in in-process engine; HTTP route still sends penalties + vllm_xargs",
+    "lmdeploy": "repetition_penalty=1.05, do_sample=true, top_k=1, top_p=1.0, temperature=1.0, random_seed=0",
+    "vllm": "full set incl. no_repeat_ngram_size=100 via MinerULogitsProcessor (VllmV1NoRepeatNGramLogitsProcessor)"
+   },
+   "rationale_paper_quote": "\u201cA key challenge during deployment was suppressing degenerate token repetition without penalizing legitimate repetitive structures (e.g., tables, equations, or structured content). To address this, we dynamically adjust sampling parameters like frequency_penalty and presence_penalty in Stage II based on the layout type detected in Stage I.\u201d (arXiv:2509.22186v1 \u00a73.4)",
+   "status": "VERIFIED"
+  },
+  "generation_config_model_repo": {
+   "value": {"do_sample": true, "temperature": 0.01, "top_p": 0.001, "top_k": 1, "repetition_penalty": 1.0, "eos_token_id": [151645, 151643], "bos/pad": 151643},
+   "status": "VERIFIED",
+   "note": "near-greedy safety config; pipeline does NOT read it (imposes DEFAULT_SAMPLING_PARAMS) \u2014 [INFERRED]"
+  },
+  "vision_preprocessing": {
+   "layout_pass": "whole page resized to 1036x1036 BICUBIC (paper appendix 8 confirms 1036x1036)",
+   "per_block": "native-resolution crops; aspect>50:1 white-padded to 50:1; min edge <28px upscaled to 28; no tiling",
+   "processor_budget": {"min_pixels": "3136 (Pro-2605: 50176)", "max_pixels": "1605632 = 2048*28*28", "image_tokens_per_crop": "4-2048", "patch": 14, "merge": 2},
+   "status": "VERIFIED"
+  },
+  "llama_cpp_server_flags_official_wrapper": {
+   "value": ["--port 30000", "--grammar 'root ::= .*'", "--special (mandatory: <|box_start|> etc. must survive detokenize)", "--parallel 4", "--n-gpu-layers 99", "--no-kv-unified", "--cache-ram 0", "--ctx-size = n_ctx_train*4", "--alias MinerU2.5-Pro-2605-1.2B-GGUF"],
+   "image_token_flags": "none (engine defaults)",
+   "status": "VERIFIED"
+  },
+  "postprocessing": {
+   "value": ["strip trailing <|im_end|> (MINERU_VLM_END_TOKEN)", "layout regex <|box_start|>x1 x2 y1 y2<|box_end|><|ref_start|>type<|ref_end|>[rotation]content", "OTSL->HTML (otsl2html)", "equation fixers (8 modules)", "repetition repair (chart_invalid_repetition, mermaid_* x4)", "text fixers (inline spacing, display2inline, underscores)", "cross_page_table", "json2markdown"],
+   "status": "VERIFIED"
+  },
+  "truncation_policy": {
+   "value": "finish_reason == 'length' raises RequestError unless allow_truncated_content=True; llama.cpp engine requires finish_reason == 'stop'; MinerU host sets allow_truncated_content=True",
+   "status": "VERIFIED"
+  }
+ },
+
+ "current_lane_divergences": {
+  "harness_vs_official": [
+   {"axis": "prompt", "current": "EXTRACT_PROMPT 'Extract all text from this image in reading order. Output plain text only.' (r09/m03/a03)", "official": "per-block-type prompts", "severity": "HIGH - content+format expectations differ"},
+   {"axis": "presence_penalty", "current": "absent (0.0 default)", "official": 1.0, "severity": "HIGH - F1 repetition degeneration suspect #1"},
+   {"axis": "frequency_penalty", "current": "absent (0.0)", "official": "0.05 / 0.005 (table)", "severity": "HIGH - F1 suspect #2"},
+   {"axis": "no_repeat_ngram_size", "current": "absent (llama.cpp has no direct equivalent; closest: repeat_penalty window)", "official": 100, "severity": "HIGH - F1 suspect #3; llama.cpp official variant substitutes repeat_last_n=512"},
+   {"axis": "top_p/top_k", "current": "server defaults (top_k 1? request omits -> server default chain incl. min_p 0.05 per slot params)", "official": "top_p 0.01, top_k 1", "severity": "MEDIUM - greedy-equivalent either way but min_p 0.05 observed in slot params may alter argmax? (temperature 0 flattens - to verify)"},
+   {"axis": "max_tokens", "current": 4096, "official": "unset (engine/context bound)", "severity": "MEDIUM - truncation classification (F2) and repetition-at-cap (F1) interact with this"},
+   {"axis": "image token budget", "current": "--image-min-tokens 1024 --image-max-tokens 1600", "official": "no flags (engine defaults; paper 4-2048/crop)", "severity": "MEDIUM - vision fidelity on small crops/large crops"},
+   {"axis": "grammar", "current": "none", "official": "root ::= .* (permissive)", "severity": "LOW"},
+   {"axis": "parallel", "current": "-np 1 (frozen, -np 4 disproven perf-wise)", "official": "--parallel 4 with ctx 4x", "severity": "LOW - deliberate FIN012 deviation, quality-neutral per FIN012 evidence"},
+   {"axis": "chat template", "current": "GGUF-embedded Qwen2-VL ChatML via llama-server", "official": "same template", "severity": "NONE - aligned (VERIFIED)"},
+   {"axis": "--special + strip", "current": "--special + transport-token strip in oracle", "official": "--special + skip_special_tokens=false + <|im_end|> strip", "severity": "LOW - aligned in mechanism; F3 leakage classification must map to official strip point"}
+  ],
+  "f1_hypothesis": "Official deployment explicitly engineered against degenerate repetition via presence_penalty=1.0 + per-block frequency_penalty + no_repeat_ngram_size=100 (paper \u00a73.4). The FIN012 harness sends none of these; F1 (repetition at 4096 cap) is therefore the EXPECTED behavior of the raw contract-less sampling, not necessarily a model defect. A12.2 must prove causally (single-variable) before F1 closure."
+ },
+
+ "unknowns": [
+  "whether llama.cpp b9892 /v1/chat/completions applies min_p/top_p after temperature=0 in a way that changes argmax vs pure official greedy (to be settled by V-experiment logprob/equality check)",
+  "exact engine-default image-min/max-tokens values in b9892 (to be read from source/params before V4)",
+  "whether jinzhenj Q8_0 quantization interacts with penalties differently than BF16 vLLM (quantization axis in A12.2 matrix)",
+  "GGUF mmproj vision tower exact token budget behavior at 4-2048 (paper) vs 1024-1600 (lane)"
+ ],
+
+ "freeze_note": "This contract is FROZEN for FIN01.2 A12+. Changes require a new amendment. Divergence axes above define the A12.2 single-variable experiment matrix; no multi-variable fix may be claimed causal without ablation."
+}

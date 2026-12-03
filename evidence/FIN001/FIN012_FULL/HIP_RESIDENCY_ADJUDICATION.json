@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_A09_HIP_RESIDENCY_ADJUDICATION",
+ "generated_utc": "2026-12-03T00:00:00Z",
+ "order_ref": "Continuation Amendment v1.3 §A09 (strict GPU residency adjudication for the A03 mmproj CPU Buffer 19.11 MiB)",
+ "engine": "HIP_PREBUILT_REFERENCE llama.cpp b9892 win-hip (llama-server sha256 aaf567c3\u2026)",
+ "platform": "FIN012_PLATFORM_REVISION_2 (Adrenalin 26.11.2 / 32.0.32029.2010)",
+ "input_evidence": {
+  "a03_gpu_log": ".runtime/upstream/llamacpp-b9892-win-hip/a03_gpu.log (--verbose --log-file diagnostic run)",
+  "key_lines": [
+   "0.00.260.895 D srv load_model: [mtmd] adding 943.60 MiB to fit_params_target for device ROCm0",
+   "0.00.260.896 D srv load_model: [mtmd] adding 19.11 MiB to fit_params_target for device CPU",
+   "0.00.976.924 I clip_ctx: CLIP using ROCm0 backend",
+   "0.00.976.975 I load_hparams: image_min_pixels: 802816 (custom value)",
+   "0.01.429.208 I get_dummy_batch: warmup with image size = 1288 x 1288",
+   "0.01.448.074 I reserve_compute_meta: ROCm0 compute buffer size = 267.08 MiB",
+   "0.01.448.079 I reserve_compute_meta: CPU compute buffer size = 19.11 MiB",
+   "0.01.448.080 I reserve_compute_meta: graph splits = 1, nodes = 1085",
+   "0.00.441.431 I load_tensors: offloaded 25/25 layers to GPU",
+   "0.00.453.7xx D llama_kv_cache: layer 0..24: dev = ROCm0"
+  ],
+  "no_unsupported_op_warnings": true,
+  "mmproj_tensor_count": 520,
+  "mmproj_weights_total": "943.60 MiB"
+ },
+
+ "attribution": {
+  "buffer_class": "CPU compute-graph buffer of the CLIP (mmproj vision) context — INPUT STAGING, not weights, not learned-operator compute",
+  "composition": [
+   {
+    "tensor": "inp_raw",
+    "kind": "preprocessed pixel input (f32, planar RGB, batch dim)",
+    "reserved_size": "3 * 1288 * 1288 * 4 bytes = 19.00 MiB",
+    "producer": "clip_image_batch_encode() channel-to-planar copy (clip.cpp ~:3600-3641, 'copying image 1/1 to input buffer')",
+    "source_ref": "tools/mtmd/clip.cpp:547 ggml_new_tensor_4d(...GGML_TYPE_F32, nx, ny, channels, n_batch); :549 ggml_set_input(inp_raw)"
+   },
+   {
+    "tensor": "positions / pos_h / pos_w / omega / vit_merger_window_idx / vit_merger_inv_window_idx / vit_merger_window_mask",
+    "kind": "positional and window-mask metadata inputs (i32/f32, O(#patches))",
+    "reserved_size": "~0.11 MiB combined at 1288x1288 worst case",
+    "source_ref": "tools/mtmd/clip.cpp:3585-3754 set_input_* graph inputs"
+   }
+  ],
+  "mechanism": [
+   "1. clip_ctx always appends the CPU backend LAST to its scheduler: tools/mtmd/clip.cpp:213-214 (backend_ptrs.push_back(backend_cpu))",
+   "2. ggml scheduler hard-assigns every tensor flagged GGML_TENSOR_FLAG_INPUT to the last backend: ggml/src/ggml-backend.cpp:905-909 'graph input -> cur_backend_id = sched->n_backends - 1; // last backend (assumed CPU)'",
+   "3. All 520 mmproj weight tensors are allocated from the GPU backend buffer type: tools/mtmd/clip.cpp:2820-2821 (weights buft = backend default of ROCm0) — this is the 943.60 MiB ROCm0 entry",
+   "4. reserve_compute_meta() reserves worst-case graph buffers per backend at warmup image 1288x1288: tools/mtmd/clip.cpp:2983-2999 — CPU entry is exactly the input-tensor buffer; mem_usage (weights) vs mem_compute (graph) are summed by clip_get_mem_usage (clip.cpp:4655) and reported per device by server-context.cpp:1066-1080",
+   "5. graph splits = 1 (single compute segment): every executable node of the 1085-node vision graph runs on ROCm0; input leaves are copied H2D by the scheduler's split input-copy mechanism, which does not create CPU compute segments",
+   "6. Zero 'unsupported operators by the backend' warnings in the verbose log — no op fallback to CPU exists for this graph"
+  ],
+  "arithmetic_check": "reserved CPU = 19.11 MiB; inp_raw alone = 3*1288*1288*4 = 19,925,588 B = 19.00 MiB; remainder ~0.11 MiB matches positional/merger metadata inputs. No learned weights are accounted to the CPU device."
+ },
+
+ "adjudication": {
+  "cpu_buffer_participates_in_learned_model_compute": false,
+  "learned_model_residency": "vision encoder + merger (all 520 mmproj tensors) fully resident on gfx1100 (ROCm0 weights buffer 943.60 MiB + ROCm0 compute buffer 267.08 MiB)",
+  "cpu_buffer_role": "upstream llama.cpp DESIGNED input staging for ANY backend (the 'last backend assumed CPU' rule is backend-independent, applies equally to CUDA builds) — not a HIP-build fallback, not partial offload, not quantization residue",
+  "gpu_kernel_execution_evidence": [
+   "R5 (A03-2): vision request prompt eval 1587 tok @ 1307.47 tok/s, decode 227 tok @ 365.20 tok/s — throughput only achievable with GPU kernel execution of encoder+merger+LLM",
+   "clip_image_batch_encode activity: image encode performed per request (copying image 1/1 (nx=924, ny=1316) then encode); CPU-only pass of the same request takes 4.01 s vs 1.94 s GPU (2.1x), with exact full-string output match (R6 differential)",
+   "25/25 LLM layers + all 25 KV caches on ROCm0 (load_tensors + llama_kv_cache debug lines)"
+  ],
+  "verdict": "FULL_GPU_RESIDENCY for all learned model compute is SUPPORTED: the 19.11 MiB CPU buffer is (a) exactly the upstream input-staging buffer, (b) contains zero learned parameters, (c) no vision-graph node executes on CPU (splits=1, no unsupported-op warnings), (d) its size is a warmup worst-case reservation driven by image_min_pixels=802816 / image token budget, not by model capacity. Residency classification: GPU_RESIDENT_MODEL_WITH_CPU_INPUT_STAGING (contract-compliant: the FIN012/MINERU VLM contract governs model execution, input staging on host is intrinsic to llama.cpp's scheduler design for all backends).",
+  "caveat": "This adjudication covers the PREBUILT engine. The A08 source-built candidate must re-run the same adjudication (buffer sizes/splits may differ per build)."
+ },
+
+ "followups": [
+  "A08 source-built engine: repeat this adjudication before any admission decision",
+  "If a future contract requires literal zero-CPU buffers, an upstream change (input tensors on GPU buft) would be required for ALL backends — out of scope for FIN01.2"
+ ]
+}
