@@ -211,3 +211,27 @@ class SpecialTokenAndMidContentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HtmlTableParsingTests(unittest.TestCase):
+    """A12.4: official otsl2html output must be assessed like pipe tables."""
+
+    def test_html_table_structural_ok(self):
+        html = ("<table><tr><td>项目</td><td>本期</td></tr>"
+                "<tr><td>一、营业收入</td><td>12,345,678.90</td></tr>"
+                "<tr><td>减：营业成本</td><td>9,876,543.21</td></tr></table>")
+        r = co.check_tables(html, required_cells=["12,345,678.90"])
+        self.assertTrue(r["tables_found"] >= 1)
+        self.assertTrue(r["structural_ok"])
+        self.assertTrue(r["all_cells_present"])
+
+    def test_html_table_missing_cell_detected(self):
+        html = ("<table><tr><td>项目</td><td>本期</td></tr>"
+                "<tr><td>一、营业收入</td><td>0.00</td></tr></table>")
+        r = co.check_tables(html, required_cells=["12,345,678.90"])
+        self.assertFalse(r["all_cells_present"])
+
+    def test_html_single_row_not_structural(self):
+        html = "<table><tr><td>only header</td></tr></table>"
+        r = co.check_tables(html, required_cells=[])
+        self.assertFalse(r["structural_ok"])

@@ -216,7 +216,37 @@ def parse_md_tables(text: str) -> list[dict[str, Any]]:
             tables.append(_table_summary(cur)); cur = []
     if cur:
         tables.append(_table_summary(cur))
+    # A12.4: the official Generation Contract's table postprocess
+    # (otsl2html) emits HTML tables - assess them with the same summary.
+    tables.extend(_parse_html_tables(text))
     return tables
+
+
+_HTML_TR = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S | re.I)
+_HTML_TD = re.compile(r"<t[dh]([^>]*)>(.*?)</t[dh]>", re.S | re.I)
+_HTML_TABLE = re.compile(r"<table[^>]*>(.*?)</table>", re.S | re.I)
+_HTML_COLSPAN = re.compile(r"colspan\s*=\s*[\"']?(\d+)", re.I)
+
+
+def _parse_html_tables(text: str) -> list[dict[str, Any]]:
+    out = []
+    for tm in _HTML_TABLE.finditer(text or ""):
+        rows = []
+        for tr in _HTML_TR.finditer(tm.group(1)):
+            cells: list[str] = []
+            for g in _HTML_TD.finditer(tr.group(1)):
+                val = re.sub(r"\s+", " ", g.group(2)).strip()
+                span_m = _HTML_COLSPAN.search(g.group(1) or "")
+                span = int(span_m.group(1)) if span_m else 1
+                cells.append(val)
+                # colspan expands the cell's column footprint (empty
+                # padding keeps later cells' column indices truthful)
+                cells.extend([""] * (span - 1))
+            if any(c for c in cells):
+                rows.append(cells)
+        if rows:
+            out.append(_table_summary(rows))
+    return out
 
 
 def _table_summary(rows: list[list[str]]) -> dict[str, Any]:
