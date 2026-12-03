@@ -1,0 +1,38 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_OVERNIGHT_AUTH_PREFLIGHT",
+ "generated_local": "2026-12-03 22:02 +0800",
+ "order_ref": "MinerU-ROCm missions/FIN012/MISSION_ORDER_OVERNIGHT_V1_0.md §4 W00.2",
+ "loader_invoked": "src/fin01/authorization.py::gate_use (real call, no mock)",
+ "registry_file": "contracts/FIN001/authorization/DATA_USE_AUTHORIZATION_REGISTRY.json",
+ "registry_sha256": "e80e8881d5a205eb4c48b6504a6d0eb31b4d90d86bdd15453482d9465c3ff3ce",
+ "registry_review_status": "DRAFT_READY",
+ "decision_status_of_record": "EFFECTIVE_SCOPE_LIMITED",
+ "probes": [
+  {
+   "dataset_id": "OmniDocBench-v1.6",
+   "purpose": "internal_research_evaluation",
+   "artifact_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+   "allowed": false,
+   "reasons": [
+    "authorization registry review_status='DRAFT_READY'; only an independently reviewed registry can authorize execution",
+    "dataset 'OmniDocBench-v1.6' missing from admission registry",
+    "effective-use record status='EFFECTIVE_SCOPE_LIMITED' (not APPROVED)"
+   ]
+  },
+  {
+   "dataset_id": "OmniDocBench-v1.6",
+   "purpose": "internal_research_evaluation",
+   "artifact_sha256": "4f96301809f2afdc65aad3f16add56b602f3b120ad8d16a0148cea74b5b2ad50",
+   "allowed": false,
+   "reasons": [
+    "authorization registry review_status='DRAFT_READY'; only an independently reviewed registry can authorize execution",
+    "dataset 'OmniDocBench-v1.6' missing from admission registry",
+    "effective-use record status='EFFECTIVE_SCOPE_LIMITED' (not APPROVED)"
+   ]
+  }
+ ],
+ "verdict": "DENIED (fail-closed) on every axis: registry review_status='DRAFT_READY' (requires INDEPENDENTLY_REVIEWED); dataset absent from admission registry; record status='EFFECTIVE_SCOPE_LIMITED' != APPROVED",
+ "marker": "FORMAL_BENCHMARK_BLOCKED_AUTHORIZATION",
+ "consequence": "No formal OmniDocBench v1.6 predictions tonight. Synthetic engineering lane proceeds (order §14 Wave 1 DENIED branch). Resume entry: OVERNIGHT_OWNER_AND_REVIEWER_ACTIONS.md (MinerU-ROCm missions/FIN012/)."
+}

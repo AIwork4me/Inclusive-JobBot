@@ -1,9 +1,9 @@
 {
  "schema_version": 1,
  "artifact_id": "FIN012_BENCHMARK_READINESS_MATRIX",
- "generated_utc": "2026-12-03T00:00:00Z",
+ "generated_utc": "2026-12-03T22:10:00+08:00",
  "order_ref": "Continuation Amendment v1.3 §A13 (OmniDocBench v1.6 FULL readiness; the only sanctioned general benchmark)",
- "benchmark": "OmniDocBench v1.6 FULL, 1651-page frozen roster (rev 2b161d0 per A04 reviewer package)",
+ "benchmark": "OmniDocBench v1.6 FULL, 1651-page frozen roster (dataset HF rev d386947f7fc3bafdcd756c8485845a2f43a19875; evaluator 2b161d010d2e3aff77a0edef359ea3a6411d23cd per A04 reviewer package)",
  "rows": [
   {
    "item": "Final platform identity",
@@ -22,8 +22,8 @@
   },
   {
    "item": "Final Generation Contract",
-   "status": "BLOCKED ON A12.2-A12.4",
-   "value": "OFFICIAL_GENERATION_CONTRACT.json FROZEN (A12.1); causal experiment matrix running (sampling/prompt/max_tokens single-variable); functional requalification (13 scenarios + negatives, Decimal oracle v2) must pass BEFORE formal predictions; contract application (official sampling body) to be frozen after causal proof"
+   "status": "READY (closure done; scope note)",
+   "value": "OFFICIAL_GENERATION_CONTRACT.json FROZEN (A12.1); A12.2 causal study COMPLETE (F1 primary=single-pass harness prompt, secondary=missing official anti-repetition sampling; max_tokens not causal); A12.3/A12.4 functional requalification COMPLETE 11/12 PASS + 5/5 negative controls + 0 FAIL_CONTENT (sole non-PASS: max_context = real 4-dense-page capacity boundary, product-contract disposition <=2 dense pages + W02 segmentation). Remaining benchmark blocker is data-use authorization only."
   },
   {
    "item": "Official evaluator identity",
@@ -43,7 +43,7 @@
   {
    "item": "Effective data-use authorization",
    "status": "BLOCKED (fail-closed)",
-   "value": "Loader remains DENIED until independent reviewer approves the A04 package; engineering on synthetic docs sanctioned meanwhile; formal M05 predictions REQUIRE effective authorization"
+   "value": "DENIED at overnight preflight 2026-12-03 (real gate_use invocation, OVERNIGHT_AUTH_PREFLIGHT.json): registry DRAFT_READY, no admission record, EFFECTIVE_SCOPE_LIMITED != APPROVED. FORMAL_BENCHMARK_BLOCKED_AUTHORIZATION. Engineering on synthetic docs sanctioned meanwhile; formal M05 predictions REQUIRE effective authorization."
   },
   {
    "item": "GPU phase authorization",
@@ -57,5 +57,6 @@
   }
  ],
  "verdict": "NOT READY for formal full evaluation - two hard gates remain: (1) Generation Contract closure A12.2-A12.4 (running), (2) effective data-use authorization (fail-closed loader). All engineering lanes (A07 SDK, A08 source build, A09 residency, A10/A11 root-cause) advanced or closed as recorded; negative evidence preserved.",
- "formal_run_policy": "After both gates clear: regenerate ALL predictions for every formal Arm (no reuse), official scoring, keep failures/truncations/retries and full denominators"
+ "formal_run_policy": "After both gates clear: regenerate ALL predictions for every formal Arm (no reuse), official scoring, keep failures/truncations/retries and full denominators",
+ "overnight_reconciliation": "W00.1 (MinerU-ROCm missions/FIN012/W00_STATE_RECONCILIATION.json): dataset HF revision d386947f7fc3bafdcd756c8485845a2f43a19875 and evaluator commit 2b161d010d2e3aff77a0edef359ea3a6411d23cd are SEPARATE identities (historical dataset_revision=2b161d0 matched no dataset commit; it is the evaluator commit)"
 }

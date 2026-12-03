@@ -162,6 +162,8 @@ campaign evidence lands in evidence/FIN001/FIN012_FULL/ and on the MinerU-ROCm
 mission branch. No gate credit inherited from predecessor runs.
 
 | M01.1 | Official platform preflight re-collection + live official-matrix verification | done | PASS (author-executed REVIEW_PENDING) | evidence/FIN001/FIN012_FULL/M01_PLATFORM_PREFLIGHT.json, M01_OFFICIAL_REQUIREMENTS.json |
+| OV-W00.1 | Overnight readiness-matrix reconciliation (contract row closed; dataset d386947f vs evaluator 2b161d0 disambiguation) | done | PASS | evidence/FIN001/FIN012_FULL/BENCHMARK_READINESS_MATRIX.json + MinerU-ROCm missions/FIN012/W00_STATE_RECONCILIATION.json |
+| OV-W00.2 | Overnight auth preflight: REAL gate_use invocation for OmniDocBench-v1.6 (order Overnight v1.0 §4 W00.2) | done | BLOCKED-VERIFIED (DENIED fail-closed x3 axes; FORMAL_BENCHMARK_BLOCKED_AUTHORIZATION; no formal-data inference tonight) | evidence/FIN001/FIN012_FULL/OVERNIGHT_AUTH_PREFLIGHT.json |
 | M01.2 | ROCm 10.2 physical capability re-verification + 10-min sustained execution | done | PASS 11/11 + sustained 493k iters/822 it/s/0 errors (author-executed REVIEW_PENDING) | evidence/FIN001/FIN012_FULL/M01_ROCM102_SANITY.json, M01_PLATFORM_PREFLIGHT.json |
 | M01.3 | AMDGPU EP 8-point verification | done | PASS 8/8 (catalog separately-reported; parity bitwise 0.0; restart digests identical; negative rejection structured) | evidence/FIN001/FIN012_FULL/M01_AMDGPU_EP_VERIFICATION.json |
 
