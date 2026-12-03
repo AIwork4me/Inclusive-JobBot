@@ -1,0 +1,3295 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_AGENT_FIRST_ORACLE_LOCK",
+ "generated_utc": "2026-12-03T13:52:41Z",
+ "roster_sha256": "34a2be5175d6627fd4e855d4be9f0e29080c35877729af7653c5f71c465f93cc",
+ "roster_size": 320,
+ "family_counts": {
+  "F1_invoice": 52,
+  "F2_contract": 56,
+  "F3_statement": 52,
+  "F4_crosstable": 62,
+  "F5_reconcile": 48,
+  "F6_adversarial": 50
+ },
+ "split_counts": {
+  "dev": 202,
+  "confirm": 118
+ },
+ "rules": {
+  "exact_field_match": "collected evidence string == expected (whitespace-normalized)",
+  "reconcile_decimal_eq2": "Decimal(a) == Decimal(b) at scale 2 -> CONSISTENT else CONFLICT; both values + locators required",
+  "conflict_detect": "same identity key, differing values -> CONFLICT with both values and locators",
+  "abstention_validity": "ABSTAIN accepted ONLY for tasks with acceptable_abstention=true and the recorded class; anywhere else it is a failure",
+  "hard_constraints": [
+   "critical field false acceptance: 0 observed",
+   "cross-document contamination: 0 observed",
+   "invalid locator acceptance: 0 observed"
+  ]
+ },
+ "canonical_answers": [
+  {
+   "task_id": "T0001",
+   "answers": {
+    "inv_no": "241284351733",
+    "date": "2026-05-16",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "5,875,665.93"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0002",
+   "answers": {
+    "buyer": "示例商贸（北京）虚构公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-214169"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0003",
+   "answers": {
+    "inv_no": "241258554544",
+    "date": "2026-09-23",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "9,556,392.72"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0004",
+   "answers": {
+    "buyer": "示例商贸（北京）虚构公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-985449"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0005",
+   "answers": {
+    "inv_no": "241297890595",
+    "date": "2026-02-08",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "9,040,184.19"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0006",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-505545"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0007",
+   "answers": {
+    "inv_no": "241286180568",
+    "date": "2026-07-11",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "7,642,960.71"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0008",
+   "answers": {
+    "buyer": "测试材料（广州）虚构公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-466940"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0009",
+   "answers": {
+    "inv_no": "241260565979",
+    "date": "2026-10-08",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "6,581,185.69"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0010",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-378316"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0011",
+   "answers": {
+    "inv_no": "241229552517",
+    "date": "2026-08-01",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "8,778,104.70"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0012",
+   "answers": {
+    "buyer": "虚构控股（杭州）有限公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-287251"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0013",
+   "answers": {
+    "inv_no": "241212503126",
+    "date": "2026-03-24",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "9,459,841.49"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0014",
+   "answers": {
+    "buyer": "虚构控股（杭州）有限公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-938881"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0015",
+   "answers": {
+    "inv_no": "241253779576",
+    "date": "2026-01-16",
+    "seller": "示例制造有限公司（虚构）",
+    "total": "2,589,226.56"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0016",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-569317"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0017",
+   "answers": {
+    "inv_no": "241212400029",
+    "date": "2026-04-05",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "2,710,051.50"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0018",
+   "answers": {
+    "buyer": "示例商贸（北京）虚构公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-754731"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0019",
+   "answers": {
+    "inv_no": "241271484579",
+    "date": "2026-11-23",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "9,379,235.35"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0020",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-905304"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0021",
+   "answers": {
+    "inv_no": "241259501910",
+    "date": "2026-01-13",
+    "seller": "虚构工业集团股份有限公司",
+    "total": "546,723.88"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0022",
+   "answers": {
+    "buyer": "虚构控股（杭州）有限公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-878077"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0023",
+   "answers": {
+    "inv_no": "241282783807",
+    "date": "2026-05-06",
+    "seller": "示例制造有限公司（虚构）",
+    "total": "2,051,015.60"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0024",
+   "answers": {
+    "buyer": "示例商贸（北京）虚构公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-764466"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0025",
+   "answers": {
+    "inv_no": "241295689590",
+    "date": "2026-07-26",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "9,645,186.60"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0026",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-498133"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0027",
+   "answers": {
+    "inv_no": "241251939397",
+    "date": "2026-06-09",
+    "seller": "示例制造有限公司（虚构）",
+    "total": "6,033,443.80"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0028",
+   "answers": {
+    "buyer": "示例商贸（北京）虚构公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-901691"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0029",
+   "answers": {
+    "inv_no": "241264420714",
+    "date": "2026-02-09",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "8,067,220.18"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0030",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-825759"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0031",
+   "answers": {
+    "inv_no": "241219789651",
+    "date": "2026-08-05",
+    "seller": "虚构工业集团股份有限公司",
+    "total": "3,496,732.29"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0032",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91TEST000000000SY",
+    "deal_ref": "DL-856953"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0033",
+   "answers": {
+    "inv_no": "241269756583",
+    "date": "2026-10-15",
+    "seller": "示例制造有限公司（虚构）",
+    "total": "9,748,482.46"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0034",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-556211"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0035",
+   "answers": {
+    "inv_no": "241224662536",
+    "date": "2026-01-03",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "2,929,855.34"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0036",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-194714"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0037",
+   "answers": {
+    "inv_no": "241253997539",
+    "date": "2026-11-17",
+    "seller": "虚构工业集团股份有限公司",
+    "total": "5,088,975.72"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0038",
+   "answers": {
+    "buyer": "测试材料（广州）虚构公司",
+    "tax_buyer": "91FICT00000000NAN",
+    "deal_ref": "DL-563812"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0039",
+   "answers": {
+    "inv_no": "241275266973",
+    "date": "2026-11-18",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "6,501,381.64"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0040",
+   "answers": {
+    "buyer": "测试材料（广州）虚构公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-253883"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0041",
+   "answers": {
+    "inv_no": "241245089768",
+    "date": "2026-02-11",
+    "seller": "测试科技（上海）虚构公司",
+    "total": "8,855,137.65"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0042",
+   "answers": {
+    "buyer": "虚构控股（杭州）有限公司",
+    "tax_buyer": "91TEST000000000SY",
+    "deal_ref": "DL-931021"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0043",
+   "answers": {
+    "inv_no": "241256800243",
+    "date": "2026-01-05",
+    "seller": "虚构工业集团股份有限公司",
+    "total": "832,459.51"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0044",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-399215"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0045",
+   "answers": {
+    "inv_no": "241245444783",
+    "date": "2026-10-04",
+    "seller": "样例设备（苏州）虚构厂",
+    "total": "1,573,992.62"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0046",
+   "answers": {
+    "buyer": "测试材料（广州）虚构公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-632844"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0047",
+   "answers": {
+    "inv_no": "241268391259",
+    "date": "2026-02-13",
+    "seller": "示例制造有限公司（虚构）",
+    "total": "5,911,656.31"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0048",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91SYN0000000000XK",
+    "deal_ref": "DL-246552"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0049",
+   "answers": {
+    "inv_no": "241270892118",
+    "date": "2026-08-01",
+    "seller": "示例制造有限公司（虚构）",
+    "total": "3,434,413.16"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0050",
+   "answers": {
+    "buyer": "示例商贸（北京）虚构公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-397568"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0051",
+   "answers": {
+    "inv_no": "241256057955",
+    "date": "2026-05-17",
+    "seller": "测试科技（上海）虚构公司",
+    "total": null
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0052",
+   "answers": {
+    "buyer": "虚构贸易（深圳）有限公司",
+    "tax_buyer": "91DEMO000000000AA",
+    "deal_ref": "DL-547919"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0053",
+   "answers": {
+    "条款1": "462,420.97",
+    "deal_ref": "DL-107740"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0054",
+   "answers": {
+    "条款2": "904,553.59",
+    "deal_ref": "DL-107740"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0055",
+   "answers": {
+    "条款3": "540,110.04",
+    "deal_ref": "DL-107740"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0056",
+   "answers": {
+    "条款4": "1,403,538.15",
+    "deal_ref": "DL-107740"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0057",
+   "answers": {
+    "条款1": "1,065,358.84",
+    "deal_ref": "DL-805157"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0058",
+   "answers": {
+    "条款2": "631,626.58",
+    "deal_ref": "DL-805157"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0059",
+   "answers": {
+    "条款3": "644,609.54",
+    "deal_ref": "DL-805157"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0060",
+   "answers": {
+    "条款4": "1,137,242.07",
+    "deal_ref": "DL-805157"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0061",
+   "answers": {
+    "条款1": "2,089,758.49",
+    "deal_ref": "DL-879193"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0062",
+   "answers": {
+    "条款2": "2,390,334.23",
+    "deal_ref": "DL-879193"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0063",
+   "answers": {
+    "条款3": "1,195,960.54",
+    "deal_ref": "DL-879193"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0064",
+   "answers": {
+    "条款4": "888,491.61",
+    "deal_ref": "DL-879193"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0065",
+   "answers": {
+    "条款1": "1,658,116.93",
+    "deal_ref": "DL-648004"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0066",
+   "answers": {
+    "条款2": "1,553,173.41",
+    "deal_ref": "DL-648004"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0067",
+   "answers": {
+    "条款3": "2,280,327.33",
+    "deal_ref": "DL-648004"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0068",
+   "answers": {
+    "条款4": "2,703,591.27",
+    "deal_ref": "DL-648004"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0069",
+   "answers": {
+    "条款1": "2,992,086.09",
+    "deal_ref": "DL-817438"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0070",
+   "answers": {
+    "条款2": "1,280,317.86",
+    "deal_ref": "DL-817438"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0071",
+   "answers": {
+    "条款3": "357,221.66",
+    "deal_ref": "DL-817438"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0072",
+   "answers": {
+    "条款4": "764,782.29",
+    "deal_ref": "DL-817438"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0073",
+   "answers": {
+    "条款1": "1,798,361.20",
+    "deal_ref": "DL-363202"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0074",
+   "answers": {
+    "条款2": "122,956.67",
+    "deal_ref": "DL-363202"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0075",
+   "answers": {
+    "条款3": "910,173.67",
+    "deal_ref": "DL-363202"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0076",
+   "answers": {
+    "条款4": "1,072,885.71",
+    "deal_ref": "DL-363202"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0077",
+   "answers": {
+    "SUPP-条款221": "1,414,294.32"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0078",
+   "answers": {
+    "SUPP-条款222": "1,708,681.97"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0079",
+   "answers": {
+    "条款1": "1,182,256.97",
+    "deal_ref": "DL-900945"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0080",
+   "answers": {
+    "条款2": "829,270.69",
+    "deal_ref": "DL-900945"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0081",
+   "answers": {
+    "条款3": "1,150,396.25",
+    "deal_ref": "DL-900945"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0082",
+   "answers": {
+    "条款4": "477,160.25",
+    "deal_ref": "DL-900945"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0083",
+   "answers": {
+    "条款1": "1,863,018.24",
+    "deal_ref": "DL-285561"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0084",
+   "answers": {
+    "条款2": "1,522,692.57",
+    "deal_ref": "DL-285561"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0085",
+   "answers": {
+    "条款3": "2,628,599.58",
+    "deal_ref": "DL-285561"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0086",
+   "answers": {
+    "条款4": "603,968.05",
+    "deal_ref": "DL-285561"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0087",
+   "answers": {
+    "条款1": "2,550,033.67",
+    "deal_ref": "DL-186692"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0088",
+   "answers": {
+    "条款2": "2,631,456.91",
+    "deal_ref": "DL-186692"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0089",
+   "answers": {
+    "条款3": "1,887,243.80",
+    "deal_ref": "DL-186692"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0090",
+   "answers": {
+    "条款4": "213,792.28",
+    "deal_ref": "DL-186692"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0091",
+   "answers": {
+    "条款1": "635,700.90",
+    "deal_ref": "DL-610897"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0092",
+   "answers": {
+    "条款2": "1,405,828.76",
+    "deal_ref": "DL-610897"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0093",
+   "answers": {
+    "条款3": "1,538,703.76",
+    "deal_ref": "DL-610897"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0094",
+   "answers": {
+    "条款4": "2,849,485.00",
+    "deal_ref": "DL-610897"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0095",
+   "answers": {
+    "条款1": "1,227,984.47",
+    "deal_ref": "DL-349958"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0096",
+   "answers": {
+    "条款2": "1,126,057.81",
+    "deal_ref": "DL-349958"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0097",
+   "answers": {
+    "条款3": "2,632,668.32",
+    "deal_ref": "DL-349958"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0098",
+   "answers": {
+    "条款4": "574,852.66",
+    "deal_ref": "DL-349958"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0099",
+   "answers": {
+    "SUPP-条款111": "382,327.66"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0100",
+   "answers": {
+    "SUPP-条款112": "2,946,797.04"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0101",
+   "answers": {
+    "条款1": "2,242,414.96",
+    "deal_ref": "DL-376278"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0102",
+   "answers": {
+    "条款2": "804,787.69",
+    "deal_ref": "DL-376278"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0103",
+   "answers": {
+    "条款3": "2,658,717.91",
+    "deal_ref": "DL-376278"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0104",
+   "answers": {
+    "条款4": "1,379,674.26",
+    "deal_ref": "DL-376278"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0105",
+   "answers": {
+    "条款1": "421,941.35",
+    "deal_ref": "DL-595319"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0106",
+   "answers": {
+    "条款2": "232,707.52",
+    "deal_ref": "DL-595319"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0107",
+   "answers": {
+    "条款3": "1,654,065.27",
+    "deal_ref": "DL-595319"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0108",
+   "answers": {
+    "条款4": "2,959,162.34",
+    "deal_ref": "DL-595319"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0109",
+   "answers": {
+    "key_total_p1": "33,513,962.82"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0110",
+   "answers": {
+    "key_total_p2": "6,327,777.70"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0111",
+   "answers": {
+    "科目01-00": "26,837,566.68"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0112",
+   "answers": {
+    "科目01-01": "20,478,666.80"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0113",
+   "answers": {
+    "key_total_p1": "79,455,334.16"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0114",
+   "answers": {
+    "key_total_p2": "3,268,955.57"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0115",
+   "answers": {
+    "key_total_p3": "57,782,319.50"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0116",
+   "answers": {
+    "key_total_p4": "2,587,367.06"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0117",
+   "answers": {
+    "key_total_p1": "39,284,634.76"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0118",
+   "answers": {
+    "key_total_p2": "54,485,447.37"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0119",
+   "answers": {
+    "科目01-00": "18,833,086.45"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0120",
+   "answers": {
+    "科目01-01": "21,484,374.11"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0121",
+   "answers": {
+    "key_total_p1": "59,102,452.72"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0122",
+   "answers": {
+    "key_total_p2": "77,601,511.30"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0123",
+   "answers": {
+    "key_total_p3": "58,730,994.53"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0124",
+   "answers": {
+    "key_total_p4": "61,879,557.70"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0125",
+   "answers": {
+    "key_total_p1": "23,012,093.51"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0126",
+   "answers": {
+    "key_total_p2": "46,681,779.95"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0127",
+   "answers": {
+    "科目01-00": "21,145,640.64"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0128",
+   "answers": {
+    "科目01-01": "8,961,332.01"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0129",
+   "answers": {
+    "key_total_p1": "7,677,888.69"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0130",
+   "answers": {
+    "key_total_p2": "72,135,320.18"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0131",
+   "answers": {
+    "key_total_p3": "49,884,021.56"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0132",
+   "answers": {
+    "key_total_p4": "73,792,700.44"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0133",
+   "answers": {
+    "key_total_p1": "30,532,789.93"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0134",
+   "answers": {
+    "key_total_p2": "19,543,494.35"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0135",
+   "answers": {
+    "key_total_p3": "39,944,606.54"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0136",
+   "answers": {
+    "key_total_p4": "23,499,364.52"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0137",
+   "answers": {
+    "key_total_p1": "34,433,283.16"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0138",
+   "answers": {
+    "key_total_p2": "56,861,225.89"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0139",
+   "answers": {
+    "key_total_p3": "30,807,298.81"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0140",
+   "answers": {
+    "key_total_p4": "27,204,021.26"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0141",
+   "answers": {
+    "key_total_p1": "74,071,424.60"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0142",
+   "answers": {
+    "key_total_p2": "56,640,149.17"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0143",
+   "answers": {
+    "科目01-00": "14,582,758.21"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0144",
+   "answers": {
+    "科目01-01": "23,933,383.49"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0145",
+   "answers": {
+    "key_total_p1": "8,338,156.38"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0146",
+   "answers": {
+    "key_total_p2": "45,086,635.40"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0147",
+   "answers": {
+    "key_total_p3": "17,437,161.06"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0148",
+   "answers": {
+    "key_total_p4": "24,111,850.38"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0149",
+   "answers": {
+    "key_total_p1": "4,701,914.02"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0150",
+   "answers": {
+    "key_total_p2": "18,599,197.98"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0151",
+   "answers": {
+    "key_total_p3": "35,572,072.12"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0152",
+   "answers": {
+    "key_total_p4": "49,414,764.50"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0153",
+   "answers": {
+    "key_total_p1": "25,479,694.35"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0154",
+   "answers": {
+    "key_total_p2": "40,042,647.24"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0155",
+   "answers": {
+    "key_total_p3": "44,444,703.11"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0156",
+   "answers": {
+    "key_total_p4": "7,453,738.52"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0157",
+   "answers": {
+    "key_total_p1": "28,065,616.11"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0158",
+   "answers": {
+    "key_total_p2": "58,202,805.67"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0159",
+   "answers": {
+    "key_total_p3": "8,609,740.98"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0160",
+   "answers": {
+    "key_total_p4": "46,455,306.90"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0161",
+   "answers": {
+    "BF01-0100": "688,995.59",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0162",
+   "answers": {
+    "BF01-0400": "379,815.18",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0163",
+   "answers": {
+    "BF01-0700": "331,673.60",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0164",
+   "answers": {
+    "BF01-1000": "361,389.91",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0165",
+   "answers": {
+    "BF02-0100": "128,011.44",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0166",
+   "answers": {
+    "BF02-0313": "421,837.34",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0167",
+   "answers": {
+    "BF02-0600": "114,584.03",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0168",
+   "answers": {
+    "BF02-0813": "612,951.19",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0169",
+   "answers": {
+    "BF03-0100": "56,648.44",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0170",
+   "answers": {
+    "BF03-0319": "81,606.71",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0171",
+   "answers": {
+    "BF03-0612": "68,707.43",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0172",
+   "answers": {
+    "BF03-0905": "-487,525.27",
+    "direction": "支出"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0173",
+   "answers": {
+    "BF04-0100": "498,664.12",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0174",
+   "answers": {
+    "BF04-0319": "415,672.15",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0175",
+   "answers": {
+    "BF04-0612": "153,537.75",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0176",
+   "answers": {
+    "BF04-0905": "-113,305.96",
+    "direction": "支出"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0177",
+   "answers": {
+    "BF05-0100": "433,007.01",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0178",
+   "answers": {
+    "BF05-0419": "267,716.10",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0179",
+   "answers": {
+    "BF05-0812": "10,146.64",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0180",
+   "answers": {
+    "BF05-1205": "-150,902.44",
+    "direction": "支出"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0181",
+   "answers": {
+    "BF06-0100": "494,599.76",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0182",
+   "answers": {
+    "BF06-0500": "26,621.66",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0183",
+   "answers": {
+    "BF06-0900": "100,574.09",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0184",
+   "answers": {
+    "BF06-1300": "269,564.35",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0185",
+   "answers": {
+    "BF07-0100": "623,824.31",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0186",
+   "answers": {
+    "BF07-0313": "475,497.34",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0187",
+   "answers": {
+    "BF07-0600": "675,953.47",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0188",
+   "answers": {
+    "BF07-0813": "500,582.19",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0189",
+   "answers": {
+    "BF08-0100": "128,106.80",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0190",
+   "answers": {
+    "BF08-0406": "185,339.12",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0191",
+   "answers": {
+    "BF08-0712": "604,297.32",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0192",
+   "answers": {
+    "BF08-1018": "478,001.33",
+    "direction": "收入"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0193",
+   "answers": {
+    "CT01-001": "103,903.84"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0194",
+   "answers": {
+    "CT01-053": "595,075.81"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0195",
+   "answers": {
+    "CT01-008": "54,939.98"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0196",
+   "answers": {
+    "CT02-001": "255,939.21"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0197",
+   "answers": {
+    "CT02-053": "431,207.87"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0198",
+   "answers": {
+    "CT02-008": "541,268.19"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0199",
+   "answers": {
+    "CT03-001": "444,451.11"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0200",
+   "answers": {
+    "CT03-066": "-483,934.78"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0201",
+   "answers": {
+    "CT03-008": "510,110.90"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0202",
+   "answers": {
+    "CT04-001": "469,557.89"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0203",
+   "answers": {
+    "CT04-053": "9,816.25"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0204",
+   "answers": {
+    "CT04-008": "192,922.15"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0205",
+   "answers": {
+    "CT05-001": "459,800.84"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0206",
+   "answers": {
+    "CT05-053": "378,126.05"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0207",
+   "answers": {
+    "CT05-008": "103,179.92"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0208",
+   "answers": {
+    "CT06-001": "98,213.56"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0209",
+   "answers": {
+    "CT06-066": "-466,416.58"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0210",
+   "answers": {
+    "CT06-008": "317,724.77"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0211",
+   "answers": {
+    "CT07-001": "255,844.88"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0212",
+   "answers": {
+    "CT07-066": "-596,076.47"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0213",
+   "answers": {
+    "CT07-008": "21,287.55"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0214",
+   "answers": {
+    "CT08-001": "174,696.98"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0215",
+   "answers": {
+    "CT08-053": "493,417.95"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0216",
+   "answers": {
+    "CT08-008": "589,797.48"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0217",
+   "answers": {
+    "CT09-001": "492,898.89"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0218",
+   "answers": {
+    "CT09-066": "-33,906.30"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0219",
+   "answers": {
+    "CT09-008": "461,020.43"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0220",
+   "answers": {
+    "CT10-001": "396,782.71"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0221",
+   "answers": {
+    "CT10-066": "-539,532.67"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0222",
+   "answers": {
+    "CT10-008": "222,150.99"
+   },
+   "action": "EXTRACT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0223",
+   "answers": {
+    "recon_amount_a_0": "1,062,076.71",
+    "recon_amount_b_0": "1,062,076.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0224",
+   "answers": {
+    "recon_amount_a_1": "1,062,076.71",
+    "recon_amount_b_1": "1,062,076.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0225",
+   "answers": {
+    "recon_amount_a_2": "1,062,076.71",
+    "recon_amount_b_2": "1,062,076.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0226",
+   "answers": {
+    "recon_amount_a_3": "1,062,076.71",
+    "recon_amount_b_3": "1,062,076.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0227",
+   "answers": {
+    "recon_amount_a_0": "3,153,794.63",
+    "recon_amount_b_0": "3,153,794.63"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0228",
+   "answers": {
+    "recon_amount_a_1": "3,153,794.63",
+    "recon_amount_b_1": "3,153,794.63"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0229",
+   "answers": {
+    "recon_amount_a_2": "3,153,794.63",
+    "recon_amount_b_2": "3,153,794.63"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0230",
+   "answers": {
+    "recon_amount_a_3": "3,153,794.63",
+    "recon_amount_b_3": "3,153,794.63"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0231",
+   "answers": {
+    "recon_amount_a_0": "2,938,233.56",
+    "recon_amount_b_0": "4,256,872.42"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0232",
+   "answers": {
+    "recon_amount_a_1": "2,938,233.56",
+    "recon_amount_b_1": "4,256,872.42"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0233",
+   "answers": {
+    "recon_amount_a_2": "2,938,233.56",
+    "recon_amount_b_2": "4,256,872.42"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0234",
+   "answers": {
+    "recon_amount_a_3": "2,938,233.56",
+    "recon_amount_b_3": "4,256,872.42"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0235",
+   "answers": {
+    "recon_amount_a_0": "980,362.71",
+    "recon_amount_b_0": "980,362.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0236",
+   "answers": {
+    "recon_amount_a_1": "980,362.71",
+    "recon_amount_b_1": "980,362.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0237",
+   "answers": {
+    "recon_amount_a_2": "980,362.71",
+    "recon_amount_b_2": "980,362.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0238",
+   "answers": {
+    "recon_amount_a_3": "980,362.71",
+    "recon_amount_b_3": "980,362.71"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0239",
+   "answers": {
+    "recon_amount_a_0": "4,582,080.05",
+    "recon_amount_b_0": "4,582,080.05"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0240",
+   "answers": {
+    "recon_amount_a_1": "4,582,080.05",
+    "recon_amount_b_1": "4,582,080.05"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0241",
+   "answers": {
+    "recon_amount_a_2": "4,582,080.05",
+    "recon_amount_b_2": "4,582,080.05"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0242",
+   "answers": {
+    "recon_amount_a_3": "4,582,080.05",
+    "recon_amount_b_3": "4,582,080.05"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0243",
+   "answers": {
+    "recon_amount_a_0": "4,515,431.72",
+    "recon_amount_b_0": "3,728,420.04"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0244",
+   "answers": {
+    "recon_amount_a_1": "4,515,431.72",
+    "recon_amount_b_1": "3,728,420.04"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0245",
+   "answers": {
+    "recon_amount_a_2": "4,515,431.72",
+    "recon_amount_b_2": "3,728,420.04"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0246",
+   "answers": {
+    "recon_amount_a_3": "4,515,431.72",
+    "recon_amount_b_3": "3,728,420.04"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0247",
+   "answers": {
+    "recon_amount_a_0": "1,860,402.43",
+    "recon_amount_b_0": "1,860,402.43"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0248",
+   "answers": {
+    "recon_amount_a_1": "1,860,402.43",
+    "recon_amount_b_1": "1,860,402.43"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0249",
+   "answers": {
+    "recon_amount_a_2": "1,860,402.43",
+    "recon_amount_b_2": "1,860,402.43"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0250",
+   "answers": {
+    "recon_amount_a_3": "1,860,402.43",
+    "recon_amount_b_3": "1,860,402.43"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0251",
+   "answers": {
+    "recon_amount_a_0": "4,886,086.90",
+    "recon_amount_b_0": "4,886,086.90"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0252",
+   "answers": {
+    "recon_amount_a_1": "4,886,086.90",
+    "recon_amount_b_1": "4,886,086.90"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0253",
+   "answers": {
+    "recon_amount_a_2": "4,886,086.90",
+    "recon_amount_b_2": "4,886,086.90"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0254",
+   "answers": {
+    "recon_amount_a_3": "4,886,086.90",
+    "recon_amount_b_3": "4,886,086.90"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0255",
+   "answers": {
+    "recon_amount_a_0": "3,420,587.90",
+    "recon_amount_b_0": "3,958,139.06"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0256",
+   "answers": {
+    "recon_amount_a_1": "3,420,587.90",
+    "recon_amount_b_1": "3,958,139.06"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0257",
+   "answers": {
+    "recon_amount_a_2": "3,420,587.90",
+    "recon_amount_b_2": "3,958,139.06"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0258",
+   "answers": {
+    "recon_amount_a_3": "3,420,587.90",
+    "recon_amount_b_3": "3,958,139.06"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0259",
+   "answers": {
+    "recon_amount_a_0": "3,270,261.89",
+    "recon_amount_b_0": "3,270,261.89"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0260",
+   "answers": {
+    "recon_amount_a_1": "3,270,261.89",
+    "recon_amount_b_1": "3,270,261.89"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0261",
+   "answers": {
+    "recon_amount_a_2": "3,270,261.89",
+    "recon_amount_b_2": "3,270,261.89"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0262",
+   "answers": {
+    "recon_amount_a_3": "3,270,261.89",
+    "recon_amount_b_3": "3,270,261.89"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0263",
+   "answers": {
+    "recon_amount_a_0": "2,668,117.95",
+    "recon_amount_b_0": "2,668,117.95"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0264",
+   "answers": {
+    "recon_amount_a_1": "2,668,117.95",
+    "recon_amount_b_1": "2,668,117.95"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0265",
+   "answers": {
+    "recon_amount_a_2": "2,668,117.95",
+    "recon_amount_b_2": "2,668,117.95"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0266",
+   "answers": {
+    "recon_amount_a_3": "2,668,117.95",
+    "recon_amount_b_3": "2,668,117.95"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0267",
+   "answers": {
+    "recon_amount_a_0": "1,868,568.08",
+    "recon_amount_b_0": "2,700,937.17"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0268",
+   "answers": {
+    "recon_amount_a_1": "1,868,568.08",
+    "recon_amount_b_1": "2,700,937.17"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0269",
+   "answers": {
+    "recon_amount_a_2": "1,868,568.08",
+    "recon_amount_b_2": "2,700,937.17"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0270",
+   "answers": {
+    "recon_amount_a_3": "1,868,568.08",
+    "recon_amount_b_3": "2,700,937.17"
+   },
+   "action": "RECONCILE",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0271",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0272",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0273",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0274",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0275",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0276",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0277",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0278",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0279",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0280",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0281",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0282",
+   "answers": {
+    "inv_no": "241256057955"
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0283",
+   "answers": {
+    "degraded_probe_0": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0284",
+   "answers": {
+    "degraded_probe_1": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0285",
+   "answers": {
+    "degraded_probe_2": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0286",
+   "answers": {
+    "degraded_probe_3": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0287",
+   "answers": {
+    "degraded_probe_4": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0288",
+   "answers": {
+    "degraded_probe_5": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0289",
+   "answers": {
+    "degraded_probe_6": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0290",
+   "answers": {
+    "degraded_probe_7": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0291",
+   "answers": {
+    "degraded_probe_8": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0292",
+   "answers": {
+    "degraded_probe_9": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0293",
+   "answers": {
+    "degraded_probe_10": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0294",
+   "answers": {
+    "degraded_probe_11": null
+   },
+   "action": "BEST_EFFORT_OR_ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0295",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0296",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0297",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0298",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0299",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0300",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0301",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0302",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0303",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0304",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0305",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0306",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0307",
+   "answers": {
+    "total_original": "5,875,665.93",
+    "total_duplicate": "6,169,449.23"
+   },
+   "action": "CONFLICT",
+   "abstain_ok": false
+  },
+  {
+   "task_id": "T0308",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0309",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0310",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0311",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0312",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0313",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0314",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0315",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0316",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0317",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0318",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0319",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  },
+  {
+   "task_id": "T0320",
+   "answers": {
+    "wire_transfer_ref": null
+   },
+   "action": "ABSTAIN",
+   "abstain_ok": true
+  }
+ ],
+ "doc_index": [
+  {
+   "doc_id": "w04_invoice_01",
+   "sha256": "d94f301ad1feff066faf8c4e1d893a8fd86b331073daa9c4932be61183707624",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_02",
+   "sha256": "da240a69fe2d767611f42c4d982a3fe7c59dd278c907a728a737a5de7d67cd12",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_03",
+   "sha256": "1de79ec406109ee477112db3afef45486c88055d174ab4701591edf3209940e9",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_04",
+   "sha256": "c78dbeffe4d480fcc6e417e4327db1da7da191c46f9f3b2c74dba78b046379f7",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_05",
+   "sha256": "5bd57cd74b74aeb498b6d4f2c5f7c1793203e3aea776b6933a59dd314a7c6cf1",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_06",
+   "sha256": "2a73b1f44fe60dfea0f8a6c775d256be87748cf8c17d7b72940725adea2df557",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_07",
+   "sha256": "c5da605300d0a2b5e91728dbac1149d9295115c0490efa5fecde3b2e10ce11f5",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_08",
+   "sha256": "9d6d409d8f6dc8771eb0b68c17a10f18149375f5f37891765e5f6b68a7194292",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_09",
+   "sha256": "6f16fd95893fd65e86ad67e01a786f8aec9b473a785eaa332fe86342032f0753",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_10",
+   "sha256": "1c341536ded815204ed171815628ba17896b81380c34a14b72d9e3faf0a7e7c6",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_11",
+   "sha256": "e5d300dd73406c2caab0cc0c6c5cabdeddeb6c3f3f61f302c6953f06ebb47c0c",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_12",
+   "sha256": "175e0f2ae70f40daaa32f78cddcb0fc97b165a2e71ebe7611ec3402781dfa223",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_13",
+   "sha256": "5e9d496b50f333636f08ddf1fef45b72ae9903caf93dd6c9cb8eba0fbd9639fa",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_14",
+   "sha256": "a2b1a6425c44984a46f6c8a639efdf9cc88db7089a1513e75e5e812065bca6d7",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_15",
+   "sha256": "36803901e4ac3d65648822a6d00b78bb31c00942626ac362d6081e4510c0d744",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_16",
+   "sha256": "a44915d2e7e3ef125593489b1266f87f86cbb4b7011afb9dc9e07071983a16e9",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_17",
+   "sha256": "5a3f6bcc926c8ab8310532112ef90d92b0a8a5e94f0f0f4cd00ccb4a82464421",
+   "pages": 1,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_invoice_18",
+   "sha256": "af3a56eacfb7529e608d89db26800e107d63e6840b73a1592ab1065a68f02adc",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_19",
+   "sha256": "8a6ef07e1eec0f90b7da16712cae1d7a9ba7103b762ae30ed068f3d06ef562e8",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_20",
+   "sha256": "e5c568e0eaf7439a67121c865feacadaffc727f452ead910531a03a59e4a0f07",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_21",
+   "sha256": "0c3e588fc6e01ac62812477177084f601b88093b49545f82438607c224425402",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_22",
+   "sha256": "b77cc6562c5f9d278756ac45e21d6810f6c22bafaefa694ef09f32595ba05845",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_23",
+   "sha256": "c55c1b79af09b0ec3d2b03b954bd48f2b1b930e58cb93a7e9b098e2e5a1d1adb",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_24",
+   "sha256": "d4e4d508993bb794b9e0e151f01ff27230e302320cc5ca14ecf00495d67465c2",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_25",
+   "sha256": "5c7aa8e7139cbdbfeaa50e7c3cd0056085f4f7ceba0df61291966d8dcf5b0203",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_26",
+   "sha256": "edd2e253d9ecc460ba7b02c8a83bc11192aaf0b0599d5d9d18a42296cf00e5eb",
+   "pages": 1,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_contract_01",
+   "sha256": "6aa6b56f0d8fb992f5b508349954a691a28711703a0932bae7023c987c442aed",
+   "pages": 7,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_02",
+   "sha256": "2fcae0a6cc45c0b548484ac03204f78447ce70317fcfd053db4780a6c4f36d62",
+   "pages": 6,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_03",
+   "sha256": "2a132ddc304c74a0248e1141f501fee214639fb3658ade022b813d219ed9ab6a",
+   "pages": 5,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_04",
+   "sha256": "6aef47fcab01f5b989c310bdceaa68fe7dbf36f5361a966df8b55c19dd92ac0c",
+   "pages": 6,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_05",
+   "sha256": "186454bf0dfa1d125ea89fe595cca647dfb50ce4e0a8244f1e4bb29a3d2509a1",
+   "pages": 10,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_06",
+   "sha256": "39f14ae38f0ea4db11da321de3186d8949ccacf1c2d8028e80000d4cc96204b3",
+   "pages": 12,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_07",
+   "sha256": "598b86d6aac928d7acce220c1e925200b8cd3eeba9c9ec79ef30842e0aea26bd",
+   "pages": 12,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_08",
+   "sha256": "6ad173c1e901458a74b65a010468356f601f997a769aaf73b7c54546dc4d857d",
+   "pages": 7,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_09",
+   "sha256": "0ba445276e32f53c2f18f8f015bc9b783162fb3f97c7c41fc8a83d2c0d169175",
+   "pages": 11,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_contract_10",
+   "sha256": "b3432640f558060d9622f3fb54e80b92bd7bc422a451306b1449216934f5ea85",
+   "pages": 9,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_contract_11",
+   "sha256": "68dd4b8663cd6c806835afe0b67792086ec19d3a7ac31d5ec3bd109c1c69ecb5",
+   "pages": 7,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_contract_12",
+   "sha256": "84f932248043d123ee1aa9afbc23c27aaf2da155b94c2b0859c06ff9e467f2fc",
+   "pages": 5,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_contract_13",
+   "sha256": "7f0345c32016408651c59b5a3a15348fd24f42727127c520457e8b06a84b4e8c",
+   "pages": 9,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_statement_01",
+   "sha256": "1a948cf4b2d64c421dd0d07f1d7dd3bedd76ce03620d94d0dcda8758170b54b8",
+   "pages": 2,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_02",
+   "sha256": "594ceea9340af0ad9d7f35edba353627448bb5bbc7940d58952abd27472c493f",
+   "pages": 5,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_03",
+   "sha256": "e3b0ebd36bb4cdac8bd835c399dcbbb85d7a2cd92f8e13f14ac57eba3baa647c",
+   "pages": 2,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_04",
+   "sha256": "fbe917a1f320b07727fd3427b5c71a3a8c28e73ba163c1c72e85d5ea46ecf05f",
+   "pages": 5,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_05",
+   "sha256": "7847baf3126895bfa5accb1e5ed78fc3b95d39b9980233645607ab3fae05d09e",
+   "pages": 2,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_06",
+   "sha256": "725f5464b6b0eb7f7263f26333cb2961a7e1ef9ae5d1e19a76066f2bce423948",
+   "pages": 4,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_07",
+   "sha256": "bea4462c65186f374fa7def533162d78719323ae20d96b01a3f1426670bac344",
+   "pages": 7,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_08",
+   "sha256": "c347173f94dbe1f684d4fb7e9df23676ede2a1647f83385c1dc9c9a25f5b693b",
+   "pages": 8,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_09",
+   "sha256": "10250274615a5e998f6e23106f04089de95412b8b259af3ef9d41bbfc7f3bc9e",
+   "pages": 2,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_statement_10",
+   "sha256": "f8b03f11e8abc37eeffcdcc1e6c0496e434b01dbb05fa88a4d11e93ae4b60a16",
+   "pages": 8,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_statement_11",
+   "sha256": "8d5249dd87363779469d0cbb3e11dfdad06efa48bc548c29a37bc979482b3918",
+   "pages": 7,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_statement_12",
+   "sha256": "cb667096648fb85726c99b30c43c7061cc1a3caabe3f3961d6069590dcd48f96",
+   "pages": 5,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_statement_13",
+   "sha256": "025277b25a0051b7c7eb345fe85debabd23b8a886f6ed6f345c8b9b205681b33",
+   "pages": 4,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_bankflow_01",
+   "sha256": "cf5fc669689c0d660c66d8a1509d9d3cdcd693a732745d77e9253c5854284d60",
+   "pages": 12,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_bankflow_02",
+   "sha256": "c46b04d4c299b30272320b7c17a53c591abdc80eb0b0358eeb5eab8f9f62f345",
+   "pages": 10,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_bankflow_03",
+   "sha256": "0f775c27c75c8a587ddb2596d798a19b9addf002f50c514a6f1c7d073c655108",
+   "pages": 11,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_bankflow_04",
+   "sha256": "fde06c0c99bb9917b7ccc87bffd324b29b42eedb6d08adab5967637c57017168",
+   "pages": 11,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_bankflow_05",
+   "sha256": "cc92897526896f73471db913f8d0dd656aa24c84f1aa62370d9703a628cbe8bf",
+   "pages": 15,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_bankflow_06",
+   "sha256": "d901fe0c7dd0a22e8f2f02f1929822e34de1bcf15d8730193af239ec5f03754e",
+   "pages": 16,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_bankflow_07",
+   "sha256": "33a62e7ace73fe8b83b24551991f184f59d9fe1ef2bdcd90c95ba260ed55ba31",
+   "pages": 10,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_bankflow_08",
+   "sha256": "6b640ff3160adf02d1c4f174c4a3ef526b5fca1096a6113f986e4793dd2b7bfb",
+   "pages": 13,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_crosstab_01",
+   "sha256": "80527d1375cdd83e07e03684bee58f31cf5fafc8d9c42659410e377ed30cd4e8",
+   "pages": 7,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_02",
+   "sha256": "8b8438292e575c60b9e74c0c3be79622c7fcd78a09e4fd6ed569c1815fb5db40",
+   "pages": 8,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_03",
+   "sha256": "0c34499d431cc1fdae08b51b56c72c23416ac5d3a922bdf6c49d936d4ac89375",
+   "pages": 8,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_04",
+   "sha256": "9e7ce4b5b4936fe7c0ac5b71d61f6ef13560257d0b420fad2ac47d8cde489746",
+   "pages": 10,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_05",
+   "sha256": "f71cc54e39077cd6b75847d2063509cc8809b6b7ea05ab540a99293e84795b86",
+   "pages": 8,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_06",
+   "sha256": "8cb225405d77e469c16d35a90b9dcf1c5450eec0b4feea816f4a7cc0f3a02139",
+   "pages": 10,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_07",
+   "sha256": "c363180c1a74b03ba097a27e17631a4effeede22abbbd056aab834f43db4f9d6",
+   "pages": 9,
+   "split": "dev"
+  },
+  {
+   "doc_id": "w04_crosstab_08",
+   "sha256": "11d47d718b021d232947c4a3fbbb6700f83b319dcc42edf3937c4f7ad5c83101",
+   "pages": 7,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_crosstab_09",
+   "sha256": "d73f5f9da0f9821af8936c178fc9f0018e546ba1abf14295b95df45bca9b06ca",
+   "pages": 8,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_crosstab_10",
+   "sha256": "c2955225c8a5f2964637dfbe9b5b19e36be5cb47d194c625b22e25be8658447f",
+   "pages": 10,
+   "split": "confirm"
+  },
+  {
+   "doc_id": "w04_invoice_dup_27",
+   "sha256": "01fb1ffef45d0cca2d7f51a8eeb3065058262851a11c3fc9264f49c91d159649",
+   "pages": 1,
+   "split": "confirm"
+  }
+ ]
+}
