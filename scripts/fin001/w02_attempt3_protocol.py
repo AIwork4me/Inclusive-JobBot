@@ -130,6 +130,10 @@ def run_c3_pages(pages: list[dict], max_tokens: int) -> tuple[list, list]:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--docs", nargs="*", default=None)
+    args = ap.parse_args()
     OUT3.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(MANIFEST_P.read_text(encoding="utf-8"))
     proc = camp.boot()
@@ -167,6 +171,8 @@ def main() -> int:
     alpha = calib["alpha"]
     for doc in manifest["documents"]:
         doc_id = doc["doc_id"]
+        if args.docs and doc_id not in args.docs:
+            continue
         pages = load_page_images(doc)
         page_vt = []
         for p in pages:
