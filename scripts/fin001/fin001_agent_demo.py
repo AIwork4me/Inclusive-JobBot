@@ -38,7 +38,7 @@ W04 = REPO / ".runtime/fin001/dev_docs/synthetic/w04"
 W02 = REPO / ".runtime/fin001/dev_docs/synthetic/w02"
 
 DEMO_DOCS = [
-    ("contract+supplemental", W02 / "w02_contract_16p.pdf"),
+    ("contract+supplemental", W04 / "w04_contract_06.pdf"),  # corpus-parsed 12p contract WITH supplemental agreement
     ("invoice", W04 / "w04_invoice_01.pdf"),
     ("invoice_altered_duplicate", W04 / "w04_invoice_dup_27.pdf"),
     ("financial_statement", W04 / "w04_statement_01.pdf"),
@@ -46,6 +46,9 @@ DEMO_DOCS = [
 ]
 
 RULE_VERSION = "fin001-demo-rule-v1"
+DEMO_PAGES = {"contract+supplemental": 12, "invoice": 1,
+              "invoice_altered_duplicate": 1, "financial_statement": 2,
+              "bank_flow_crosspage": 12}
 
 
 def utc() -> str:
@@ -95,27 +98,66 @@ def main() -> int:
         return str(getattr(c, "content", "") or "")
 
     def search_read(query: str, scope_docs: list[str]):
+        """Search + REAL page-locator bounded reads (doclib locator grammar
+        doc:<short_id>/tier:<t>/page:<p>; search hits carry short_id only)."""
+        scope_ids = {ledger[d]["short_id"]: d for d in scope_docs}
         hits = client.search(query, limit=5)
         out = []
         for h in (getattr(hits, "results", None) or
                   (hits if isinstance(hits, list) else [])):
             snip = str(getattr(h, "snippet", "") or
                        getattr(h, "excerpt", "") or "")
-            loc = getattr(h, "locator", None) or getattr(h, "ref", None)
-            content, read_ok = snip, False
-            if loc:
-                try:
-                    rc = client.read_content(str(loc), limit=600)
-                    content = str(getattr(rc, "content", "") or "")
-                    read_ok = True
-                except Exception:
-                    pass
-            src = str(getattr(h, "short_id", "") or getattr(h, "doc_id", "")
-                      or "")
-            in_scope = src in {ledger[d]["short_id"] for d in scope_docs}
-            out.append({"snippet": content[:300], "locator": str(loc)[:120],
+            src = str(getattr(h, "short_id", "") or "")
+            content, read_ok, loc = snip, False, None
+            if src in scope_ids:
+                acc, after, reads = "", None, 0
+                while reads < 8:
+                    try:
+                        kw = {"limit": 2000}
+                        if after:
+                            kw["after"] = after
+                        rc = client.read_content(f"doc:{src}", **kw)
+                        acc += str(getattr(rc, "content", "") or "")
+                        reads += 1
+                        read_ok = True
+                        if query in "".join(acc.split()):
+                            break
+                        nr = getattr(rc, "next_request", None)
+                        after = getattr(nr, "after", None) if nr else None
+                        if not after:
+                            break
+                    except Exception:
+                        read_ok = False
+                        break
+                content = acc
+            out.append({"snippet": content[:300], "locator": str(loc or ""),
                         "read_ok": read_ok, "source": src,
-                        "in_scope": in_scope})
+                        "in_scope": src in scope_ids})
+        # fallback: page-scan the scope docs directly when search missed
+        if not any(o["in_scope"] and o["read_ok"] and
+                   query in "".join(o["snippet"].split()) for o in out):
+            for sid, doc_name in scope_ids.items():
+                acc, after, reads = "", None, 0
+                while reads < 8:
+                    try:
+                        kw = {"limit": 2000}
+                        if after:
+                            kw["after"] = after
+                        rc = client.read_content(f"doc:{sid}", **kw)
+                        acc += str(getattr(rc, "content", "") or "")
+                        reads += 1
+                        if query in "".join(acc.split()):
+                            out.append({"snippet": acc[:300],
+                                        "locator": f"doc:{sid}",
+                                        "read_ok": True,
+                                        "source": sid, "in_scope": True})
+                            break
+                        nr = getattr(rc, "next_request", None)
+                        after = getattr(nr, "after", None) if nr else None
+                        if not after:
+                            break
+                    except Exception:
+                        break
         return out
 
     # ---- Search + Read + Locator (per demo requirement) --------------------

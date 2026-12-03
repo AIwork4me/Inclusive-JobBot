@@ -214,8 +214,9 @@ def arm_b(client, task, index, tok: Tok) -> dict:
 
 
 def arm_c(client, task, index, tok: Tok) -> dict:
-    """Search + REAL page-locator bounded reads: top hit -> page-scoped
-    read_content scan with early exit (records reads + failed reads)."""
+    """Search + REAL bounded locator reads: top hit -> whole-doc locator
+    (doclib stores whole-doc markdown; page-scoped reads return not_cached)
+    read with char limit + cursor continuation until evidence or budget."""
     m = Meter()
     ev_out = []
     failed_reads = 0
@@ -224,25 +225,31 @@ def arm_c(client, task, index, tok: Tok) -> dict:
         hits = client.search(query_for(e["field"]), limit=1)
         m.search += 1
         lst = getattr(hits, "results", None) or []
-        got = ""
         exp = e.get("expected")
+        got = ""
         if lst:
             sid = getattr(lst[0], "short_id", "") or ""
-            npages = next((index[d["doc_id"]]["pages"]
-                           for d in task["source_docs"]
-                           if index[d["doc_id"]]["short_id"] == sid), 0) or 12
-            for pg in range(1, min(npages, 16) + 1):
-                loc = f"doc:{sid}/tier:basic/page:{pg}"
+            acc, after, reads = "", None, 0
+            while reads < 6:
                 try:
-                    rc = client.read_content(loc, limit=2000)
-                    txt = str(getattr(rc, "content", "") or "")
+                    kw = {"limit": 2000}
+                    if after:
+                        kw["after"] = after
+                    rc = client.read_content(f"doc:{sid}", **kw)
                     m.read += 1
-                    got += "\n" + txt
-                    if exp is not None and norm(exp) in norm(txt):
+                    reads += 1
+                    acc += str(getattr(rc, "content", "") or "")
+                    if exp is None or norm(exp) in norm(acc):
+                        break
+                    nr = getattr(rc, "next_request", None)
+                    after = getattr(nr, "after", None) if nr else None
+                    if not after:
                         break
                 except Exception:
                     failed_reads += 1
-        ctx += "\n" + got
+                    break
+            got = acc
+        ctx += "\\n" + got
         m.add(got)
     nctx = norm(ctx)
     for e in task["required_evidence"]:
@@ -274,29 +281,33 @@ def arm_d(client, task, index, tok: Tok) -> dict:
         return out
 
     def read_loc(h, limit=2000):
-        """Page-locator bounded read with early exit on evidence hit.
-        Returns (text, page_bound, ok)."""
+        """Bounded locator read: whole-doc locator + cursor continuation
+        with early exit on the wanted value. Returns (text, ok)."""
         sid = getattr(h, "short_id", "") or ""
         if not sid:
-            return None, None, False
-        npages = next((index[d["doc_id"]]["pages"]
-                       for d in task["source_docs"]
-                       if index[d["doc_id"]]["short_id"] == sid), 0) or 12
-        acc = ""
-        for pg in range(1, min(npages, 16) + 1):
+            return None, False
+        acc, after, reads = "", None, 0
+        while reads < 6:
             try:
-                rc = client.read_content(
-                    f"doc:{sid}/tier:basic/page:{pg}", limit=limit)
-                txt = str(getattr(rc, "content", "") or "")
+                kw = {"limit": limit}
+                if after:
+                    kw["after"] = after
+                rc = client.read_content(f"doc:{sid}", **kw)
                 m.read += 1
-                acc += "\n" + txt
+                reads += 1
+                acc += str(getattr(rc, "content", "") or "")
                 exp = getattr(read_loc, "_want", None)
-                if exp is not None and norm(exp) in norm(txt):
-                    return acc, pg, True
+                if exp is not None and norm(exp) in norm(acc):
+                    return acc, True
+                nr = getattr(rc, "next_request", None)
+                after = getattr(nr, "after", None) if nr else None
+                if not after:
+                    break
             except Exception:
-                return None, None, False
-        return acc, None, True
+                return None, False
+        return acc, True
 
+    abstain_class = None
     abstain_class = None
     action = task["expected_action"]
     conflict = None
@@ -308,27 +319,25 @@ def arm_d(client, task, index, tok: Tok) -> dict:
         read_loc._want = e.get("expected")
         hits = scoped_search(query_for(f), limit=8)
         for h in hits:
-            txt, page_bound, loc_ok = read_loc(h)
+            txt, loc_ok = read_loc(h)
             if txt is not None:
                 m.add(txt)
                 exp = e.get("expected")
                 if exp is not None and norm(exp) in norm(txt):
                     got = exp
-                    locators[f] = {"valid": loc_ok, "resolved": True,
-                                   "page": page_bound}
+                    locators[f] = {"valid": loc_ok, "resolved": True}
                     break
         # 2) bounded continuation: widen search window
         if got is None:
             hits = scoped_search(query_for(f), limit=20)
             for h in hits:
-                txt, page_bound, loc_ok = read_loc(h)
+                txt, loc_ok = read_loc(h)
                 if txt is not None:
                     m.add(txt)
                     exp = e.get("expected")
                     if exp is not None and norm(exp) in norm(txt):
                         got = exp
                         locators[f] = {"valid": loc_ok, "resolved": True,
-                                       "page": page_bound,
                                        "continuation": True}
                         break
         # 3) full-document recovery (scoped to THIS doc set only)
@@ -491,6 +500,23 @@ def main() -> int:
 
     for task in roster:
         if task["split"] not in args.splits:
+            continue
+        # NOT_RUN preservation: a task executes only when ALL its source
+        # docs have completed parses; otherwise every arm records NOT_RUN
+        # (allocated denominator never shrinks — order W04.3/W04.5)
+        missing = [d["doc_id"] for d in task["source_docs"]
+                   if d["doc_id"] not in index]
+        if missing:
+            for arm in args.arms:
+                if (task["task_id"], arm) in done:
+                    continue
+                row = {"task_id": task["task_id"], "arm": arm,
+                       "family": task["family"], "split": task["split"],
+                       "status": "NOT_RUN",
+                       "not_run_reason": "source docs not parsed by cutoff",
+                       "missing_docs": missing[:4]}
+                with RESULTS_P.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(row, ensure_ascii=False) + chr(10))
             continue
         for arm in args.arms:
             if (task["task_id"], arm) in done:
