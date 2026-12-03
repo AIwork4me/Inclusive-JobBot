@@ -53,6 +53,10 @@ ENV = {
     # source=huggingface caused an unauthenticated duplicate VLM fetch).
     "MINERU_MODEL_SMALL_BACKEND": "onnx",
     "MINERU_MODEL_SOURCE": "auto",
+    # 2026-12-03/04 overnight (W03): activate the R10-proven HIP VLM hook so
+    # standard-tier parses route to the pinned prebuilt llama-server (the
+    # hook is fail-closed on the pinned sha).
+    "FIN012_VLM_HIP": "1",
 }
 
 
