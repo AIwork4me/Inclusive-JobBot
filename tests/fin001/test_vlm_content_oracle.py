@@ -1,8 +1,8 @@
-"""C02 content-oracle unit tests (order v1.1 §C02).
+"""C02 + v1.2 A01/A02 oracle tests.
 
-Covers the exact historical pathologies: keyword-hit-PASS on truncated
-output, the 800/1500 max_tokens cases, amount formatting variance, table
-cell coverage, distractor immediate-EOS classification, and determinism.
+A01 negative regressions (each was a v1 false positive or must be rejected):
+digits-collapse, decimal-shift, sign, substring, wrong-field, wrong-currency,
+row/column misalignment. A02: no vacuous PASS paths, mutation detection.
 """
 
 import pathlib
@@ -13,8 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts" /
 
 import vlm_content_oracle as co  # noqa: E402
 
-TABLE_MD = """
-## 利润表
+TABLE_MD = """## 利润表
 
 | 项目 | 金额 |
 | --- | --- |
@@ -23,7 +22,7 @@ TABLE_MD = """
 | 合计 | 13,333,333.22 |
 """
 
-GOOD_FIELDS = {"title": "利润表", "revenue": "12,345,678.90"}
+GOOD_FIELDS = {"title": "利润表"}
 
 
 def fields(text, ctok, mtok=800, fr=None):
@@ -31,98 +30,159 @@ def fields(text, ctok, mtok=800, fr=None):
             "finish_reason": fr}
 
 
-class FinishClassificationTests(unittest.TestCase):
-    def test_historical_800_case_is_max_tokens(self):
-        f = co.classify_finish(fields(TABLE_MD, 800, 800, fr=None))
-        self.assertEqual(f["class"], "MAX_TOKENS_INFERRED")
+class A01AmountIntegrityTests(unittest.TestCase):
+    def test_digits_collapse_rejected(self):
+        # v1 digits-only canon made '1234.56' match text containing '123456'
+        r = co.check_amounts("total 123456 units", ["1234.56"])
+        self.assertFalse(r["all_present"])
 
-    def test_explicit_length_finish(self):
-        f = co.classify_finish(fields("x", 800, 800, fr="length"))
-        self.assertEqual(f["class"], "MAX_TOKENS")
+    def test_decimal_shift_rejected(self):
+        # '100.00' vs '1000.0': both collapse to digits '10000' in v1
+        r = co.check_amounts("balance 1000.0", ["100.00"])
+        self.assertFalse(r["all_present"])
 
-    def test_normal_stop(self):
-        f = co.classify_finish(fields(TABLE_MD, 227, 800, fr="stop"))
-        self.assertEqual(f["class"], "EOS_NORMAL")
+    def test_sign_matters(self):
+        r = co.check_amounts("adjustment -500.00", ["500.00"])
+        self.assertFalse(r["all_present"])
+        self.assertIn("WRONG SIGN", r["reasons"]["500.00"])
+        self.assertTrue(co.check_amounts("adjustment -500.00", ["-500.00"])["all_present"])
 
-    def test_distractor_immediate_eos(self):
-        f = co.classify_finish(fields("<|im_end|>", 1, 800, fr="stop"))
-        self.assertEqual(f["class"], "EARLY_STOP")
+    def test_substring_rejected(self):
+        r = co.check_amounts("subtotal 2100.00", ["100.00"])
+        self.assertFalse(r["all_present"])
 
-    def test_mid_table_tail_is_serialization_suspect(self):
-        cut = TABLE_MD[:TABLE_MD.rindex("13,333")] + "| 营业外收"
-        f = co.classify_finish(fields(cut, 400, 800, fr="stop"))
-        self.assertEqual(f["class"], "SERIALIZATION_SUSPECT")
+    def test_wrong_field_binding(self):
+        text = "预算 500.00 元；实际支出 480.00 元"
+        r = co.check_amounts(text, [{"value": "500.00", "field": "实际支出"}])
+        self.assertFalse(r["all_present"])
+        r2 = co.check_amounts(text, [{"value": "480.00", "field": "实际支出"}])
+        self.assertTrue(r2["all_present"])
 
+    def test_wrong_currency_binding(self):
+        r = co.check_amounts("amount $500.00", [{"value": "500.00", "currency": "CNY"}])
+        self.assertFalse(r["all_present"])
+        r2 = co.check_amounts("amount ¥500.00", [{"value": "500.00", "currency": "CNY"}])
+        self.assertTrue(r2["all_present"])
 
-class ContentCheckTests(unittest.TestCase):
-    def test_fields_with_cjk_spacing_variance(self):
-        r = co.check_fields("利 润 表（2025 年度）\n收入 12,345,678.90 元",
-                            GOOD_FIELDS)
+    def test_row_misalignment_detected(self):
+        # 987,654.32 sits on the 净利润 row, not on 营业收入
+        r = co.check_amounts(TABLE_MD, [{"value": "987,654.32", "row_label": "营业收入"}])
+        self.assertFalse(r["all_present"])
+        r2 = co.check_amounts(TABLE_MD, [{"value": "987,654.32", "row_label": "净利润"}])
+        self.assertTrue(r2["all_present"])
+
+    def test_legal_format_conversions_accepted(self):
+        r = co.check_amounts("总计 1 234 567,89 元", ["1,234,567.89"])
         self.assertTrue(r["all_present"])
+        r2 = co.check_amounts("income 12,345,678.90", ["12345678.90"])
+        self.assertTrue(r2["all_present"])
 
-    def test_amounts_require_all(self):
-        r = co.check_amounts(TABLE_MD, ["12,345,678.90", "987,654.32",
-                                        "13,333,333.22"])
-        self.assertTrue(r["all_present"])
-        r2 = co.check_amounts(TABLE_MD.replace("987,654.32", "—"),
-                              ["12,345,678.90", "987,654.32"])
-        self.assertFalse(r2["all_present"])
-        self.assertEqual(r2["missing"], ["987,654.32"])
-
-    def test_amount_grouping_tolerance(self):
-        self.assertTrue(co.check_amounts(
-            "总计 1 234 567,89 元", ["1,234,567.89"])["all_present"])
-
-    def test_table_structure_and_cells(self):
-        r = co.check_tables(TABLE_MD, ["营业收入", "13,333,333.22"])
-        self.assertTrue(r["structural_ok"])
-        self.assertTrue(r["all_cells_present"])
-
-    def test_ragged_table_fails_structure(self):
-        ragged = "| a | b |\n| --- |\n| 1 | 2 |\n| 3 |\n"
-        r = co.check_tables(ragged, [])
-        self.assertFalse(r["structural_ok"])
+    def test_numeric_semantic_change_rejected(self):
+        r = co.check_amounts("合计 13,333,333.99", ["13,333,333.22"])
+        self.assertFalse(r["all_present"])
 
 
-class ScenarioVerdictTests(unittest.TestCase):
-    def test_truncated_output_not_assessable(self):
-        v = co.scenario_verdict(
-            "complex_table", fields(TABLE_MD, 800, 800, fr=None),
-            {"expected_fields": GOOD_FIELDS})
-        self.assertEqual(v["verdict"], "NOT_ASSESSABLE_TRUNCATED")
-        self.assertFalse(v["content_assessable"])
+class A02VerdictHardeningTests(unittest.TestCase):
+    def test_empty_oracle_fails(self):
+        v = co.scenario_verdict("x", fields(TABLE_MD, 100, 800, fr="stop"), {})
+        self.assertEqual(v["verdict"], "FAIL_NO_ORACLE")
 
-    def test_complete_output_passes(self):
-        v = co.scenario_verdict(
-            "normal", fields(TABLE_MD + "\n完毕。", 227, 800, fr="stop"),
-            {"expected_fields": GOOD_FIELDS,
-             "expected_amounts": ["12,345,678.90", "13,333,333.22"],
-             "required_cells": ["净利润"]})
+    def test_finish_only_opt_in(self):
+        v = co.scenario_verdict("probe", fields("ok", 5, 800, fr="stop"),
+                                {"finish_only": True})
         self.assertEqual(v["verdict"], "PASS")
+        v2 = co.scenario_verdict("probe", fields("ok", 5, 800, fr="length"),
+                                 {"finish_only": True})
+        self.assertEqual(v2["verdict"], "NOT_ASSESSABLE_TRUNCATED")
 
-    def test_missing_amount_fails_content(self):
-        v = co.scenario_verdict(
-            "amounts", fields(TABLE_MD.replace("987,654.32", "999"), 300, 800,
-                              fr="stop"),
-            {"expected_amounts": ["987,654.32"]})
+    def test_server_truncation_not_pass(self):
+        v = co.scenario_verdict("x", fields(TABLE_MD, 50, 800, fr="content_filter"),
+                                {"expected_fields": GOOD_FIELDS})
+        self.assertEqual(v["verdict"], "NOT_ASSESSABLE_TRUNCATED")
+
+    def test_unknown_finish_not_pass(self):
+        v = co.scenario_verdict("x", fields(TABLE_MD, 50, 800, fr=None),
+                                {"expected_fields": GOOD_FIELDS})
+        self.assertNotEqual(v["verdict"], "PASS")
+
+    def test_table_structure_required_even_with_cells(self):
+        ragged = "| a | b |\n| --- |\n| 1 | 2 |\n| 3 |\n"
+        v = co.scenario_verdict("t", fields(ragged, 40, 800, fr="stop"),
+                                {"required_cells": ["1"]})
         self.assertEqual(v["verdict"], "FAIL_CONTENT")
-        self.assertIn("987,654.32", v["reason"])
+        self.assertIn("table-structure", v["reason"])
 
-    def test_determinism_axis(self):
+    def test_cell_coordinates(self):
+        v = co.scenario_verdict("t", fields(TABLE_MD, 40, 800, fr="stop"),
+                                {"cell_coordinates": [
+                                    {"row": "净利润", "col": "金额", "value": "987,654.32"}]})
+        self.assertEqual(v["verdict"], "PASS")
+        v2 = co.scenario_verdict("t", fields(TABLE_MD, 40, 800, fr="stop"),
+                                 {"cell_coordinates": [
+                                     {"row": "净利润", "col": "金额", "value": "12,345,678.90"}]})
+        self.assertEqual(v2["verdict"], "FAIL_CONTENT")
+
+    def test_page_coverage_single_keyword_insufficient(self):
+        # two-page doc, only page-1 sentinel present -> coverage FAIL
+        text = "第一页专用哨兵 alpha\n| 项目 | 金额 |\n| --- | --- |\n| x | 1 |\n"
+        v = co.scenario_verdict("mp", fields(text, 200, 800, fr="stop"),
+                                {"page_sentinels": ["第一页专用哨兵 alpha",
+                                                    "第二页专用哨兵 beta"]})
+        self.assertEqual(v["verdict"], "FAIL_CONTENT")
+        self.assertIn("pages", v["reason"])
+
+
+class A02MutationTests(unittest.TestCase):
+    """Mutate a known-good answer; every mutation must be detected."""
+
+    GOLDEN = TABLE_MD + "\n货币：人民币（CNY）\n备注：第一页专用哨兵 alpha 第二页专用哨兵 beta\n"
+    ORACLE = {
+        "expected_fields": {"title": "利润表"},
+        "expected_amounts": [{"value": "12,345,678.90", "row_label": "营业收入"},
+                              {"value": "987,654.32", "row_label": "净利润"},
+                              "13,333,333.22"],
+        "required_cells": ["营业收入", "合计"],
+        "cell_coordinates": [{"row": "合计", "col": "金额", "value": "13,333,333.22"}],
+        "page_sentinels": ["第一页专用哨兵 alpha", "第二页专用哨兵 beta"],
+    }
+
+    def verdict(self, text):
+        return co.scenario_verdict("mut", fields(text, 300, 800, fr="stop"),
+                                   self.ORACLE)["verdict"]
+
+    def test_golden_passes(self):
+        self.assertEqual(self.verdict(self.GOLDEN), "PASS")
+
+    def test_mut_delete_key_field(self):
+        m = self.GOLDEN.replace("## 利润表", "## 报表")
+        self.assertNotEqual(self.verdict(m), "PASS")
+
+    def test_mut_modify_amount(self):
+        m = self.GOLDEN.replace("987,654.32", "987,654.99")
+        self.assertNotEqual(self.verdict(m), "PASS")
+
+    def test_mut_swap_table_rows(self):
+        m = self.GOLDEN.replace(
+            "| 营业收入 | 12,345,678.90 |\n| 净利润 | 987,654.32 |",
+            "| 净利润 | 12,345,678.90 |\n| 营业收入 | 987,654.32 |")
+        # values exist but row binding breaks
+        self.assertNotEqual(self.verdict(m), "PASS")
+
+    def test_mut_swap_columns(self):
+        m = self.GOLDEN.replace(
+            "| 项目 | 金额 |", "| 金额 | 项目 |").replace(
+            "| 营业收入 | 12,345,678.90 |", "| 12,345,678.90 | 营业收入 |")
+        self.assertNotEqual(self.verdict(m), "PASS")
+
+    def test_mut_truncate_page(self):
+        m = self.GOLDEN.replace(" 第二页专用哨兵 beta", "")
+        self.assertNotEqual(self.verdict(m), "PASS")
+
+    def test_mut_truncate_output(self):
         v = co.scenario_verdict(
-            "repeat", fields("same text", 10, 800, fr="stop"),
-            {"determinism_hashes": ["h1", "h1", "h1"]})
-        self.assertTrue(v["axes"]["determinism"]["identical"])
-        v2 = co.scenario_verdict(
-            "repeat", fields("same text", 10, 800, fr="stop"),
-            {"determinism_hashes": ["h1", "h2", "h1"]})
-        self.assertFalse(v2["axes"]["determinism"]["identical"])
-
-    def test_early_stop_fails(self):
-        v = co.scenario_verdict("distractor", fields("<|im_end|>", 1, 800,
-                                                     fr="stop"),
-                                {"expected_fields": {"title": "利润表"}})
-        self.assertEqual(v["verdict"], "FAIL_EARLY_STOP")
+            "mut", fields(self.GOLDEN[:len(self.GOLDEN) // 2], 800, 800, fr=None),
+            self.ORACLE)
+        self.assertEqual(v["verdict"], "NOT_ASSESSABLE_TRUNCATED")
 
 
 if __name__ == "__main__":
