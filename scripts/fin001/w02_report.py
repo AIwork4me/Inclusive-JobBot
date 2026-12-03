@@ -18,16 +18,22 @@ A3 = D / "attempt3"
 
 
 def load_attempts() -> dict:
-    out = {}
-    for p, tag in ((D / "RESULTS.jsonl", "attempt2"),
-                   (A3 / "RESULTS_ATTEMPT3.jsonl", "attempt3")):
-        if p.exists():
-            out[tag] = {}
-            for line in p.read_text(encoding="utf-8").splitlines():
-                if not line.strip():
-                    continue
-                r = json.loads(line)
-                out[tag].setdefault((r["doc"], r["arm"]), []).append(r)
+    """attempt2 summaries come from W02_EXPERIMENT.json (the ledger holds
+    per-segment rows); attempt3 rows from its ledger (they ARE summaries,
+    appended per doc/arm, last row wins)."""
+    out: dict = {"attempt2": {}, "attempt3": {}}
+    exp = D / "W02_EXPERIMENT.json"
+    if exp.exists():
+        for r in json.loads(exp.read_text(encoding="utf-8")).get("results",
+                                                                 []):
+            out["attempt2"][(r["doc"], r["arm"])] = [r]
+    p3 = A3 / "RESULTS_ATTEMPT3.jsonl"
+    if p3.exists():
+        for line in p3.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            out["attempt3"].setdefault((r["doc"], r["arm"]), []).append(r)
     return out
 
 
@@ -45,7 +51,13 @@ def main() -> int:
         encoding="utf-8")) if (A3 / "PROBE_CONTINUATION_TURN.json").exists() \
         else {}
 
-    docs = sorted({d for (d, _) in att.get("attempt2", {})})
+    man = {}
+    manp = REPO / "datasets/FIN001/fin012/W02_WORKLOAD_MANIFEST.json"
+    if manp.exists():
+        for d in json.loads(manp.read_text(encoding="utf-8"))["documents"]:
+            man[d["doc_id"]] = d["pages"]
+    docs = sorted({d for (d, _) in att.get("attempt2", {})} |
+                  {d for (d, _) in att.get("attempt3", {})})
     md = ["# W02 — Deterministic Token-budget Segmentation (v1.4 A17)",
           "",
           "Overnight mission 2026-12-03/04. Synthetic workload only (order "
@@ -93,8 +105,10 @@ def main() -> int:
             "C2_per_page_continuation": c2_s, "C3_per_page_independent": c3_s})
         def f(x):
             return "—" if x is None else f"{x:.3f}"
-        md.append(f"| {doc} | ? | {f(a_cov)} | {f((a_s or {}).get('critical_field_correctness'))} "
-                  f"| {f(b_cov)} | {f((b_s or {}).get('critical_field_correctness'))} "
+        md.append(f"| {doc} | {man.get(doc, '?')} | {f(a_cov)} | "
+                  f"{f((a_s or {}).get('critical_field_correctness'))} "
+                  f"| {f(b_cov)} | "
+                  f"{f((b_s or {}).get('critical_field_correctness'))} "
                   f"| {f(c_cov)} | {f(c2_cov)} | {f(c3_cov)} |")
 
     md += ["",
