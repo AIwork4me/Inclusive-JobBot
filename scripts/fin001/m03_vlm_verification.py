@@ -31,6 +31,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import r09_vlm_admission as r09  # noqa: E402  (same-directory reuse)
 import vlm_telemetry as vt  # noqa: E402  (C03 server-timing-first telemetry)
+import vlm_content_oracle as vco  # noqa: E402  (C02 structured verdicts)
 
 REPO = r09.REPO
 ENG = r09.ENG
@@ -76,7 +77,7 @@ def page_png_b64(rel: str, page: int = 0, scale: float = 2.0) -> tuple[str, str]
     return base64.b64encode(png.read_bytes()).decode(), str(png)
 
 
-def chat_multi(images: list[str], text: str, max_tokens: int = 800) -> dict:
+def chat_multi(images: list[str], text: str, max_tokens: int = 4096) -> dict:
     """chat() variant accepting multiple image parts (multi-page scenario)."""
     import urllib.request
     content: list[dict] = []
@@ -95,6 +96,9 @@ def chat_multi(images: list[str], text: str, max_tokens: int = 800) -> dict:
     resp = json.loads(urllib.request.urlopen(req, timeout=900).read())
     fields = vt.telemetry_fields(resp, t0, t0w)
     fields["text"] = resp["choices"][0]["message"]["content"]
+    # C02: finish classification inputs (never captured by the old collector)
+    fields["finish_reason"] = resp.get("choices", [{}])[0].get("finish_reason")
+    fields["max_tokens"] = max_tokens
     return fields
 
 
@@ -213,56 +217,61 @@ def main() -> int:
                        "The committee examined quarterly results, variance against budget, "
                        "cash-flow adequacy, contractual obligations and tax provisions. ") * 185
 
-        S = []  # (name, kind, payload-builder, expected, note)
+        S = []  # (name, kind, payload-builder, expected, note, oracle)
 
-        def s(name, note, expected, fn):
-            S.append({"name": name, "note": note, "expected": expected, "fn": fn})
+        def s(name, note, expected, fn, oracle=None):
+            S.append({"name": name, "note": note, "expected": expected, "fn": fn,
+                      "oracle": oracle or {}})
 
         s("normal_text", "CN financial statement, standard render",
           ["利润表", "12,345,678.90"],
           lambda: chat_multi([page_png_b64("statements/cn_statement_syn_01.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"title": "利润表"},
+                          "expected_amounts": ["12,345,678.90"]})
         s("chinese_doc", "CN invoice header/fields",
           ["电子发票"],
           lambda: chat_multi([page_png_b64("invoices/cn_invoice_syn_01.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"doc_type": "电子发票"}})
         s("english_doc", "generated EN synthetic statement",
           ["QUARTERLY", "4,567,890.12"],
-          lambda: chat_multi([png_b64_file(en_path)], r09.EXTRACT_PROMPT))
+          lambda: chat_multi([png_b64_file(en_path)], r09.EXTRACT_PROMPT), oracle={"expected_fields": {"title": "QUARTERLY"},
+                          "expected_amounts": ["4,567,890.12"]})
         s("complex_table", "dense financial table",
           ["利润表"],
           lambda: chat_multi([page_png_b64("statements/cn_statement_syn_02.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"title": "利润表"},
+                            "require_tables": True})
         s("formula", "NPV/IRR formula page",
           ["NPV"],
           lambda: chat_multi([page_png_b64("formulas/cn_formula_syn_01.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"formula": "NPV"}})
         s("multi_column", "contract clause layout",
           ["采购合同", "500,000.00"],
           lambda: chat_multi([page_png_b64("contracts/cn_contract_syn_01.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"doc_type": "采购合同"},
+                           "expected_amounts": ["500,000.00"]})
         s("scanned_style", "receipt-style rendered doc",
           ["电子回单"],
           lambda: chat_multi([page_png_b64("receipts/cn_receipt_syn_01.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"doc_type": "电子回单"}})
         s("low_quality", "degraded render fixture",
           ["利润表"],
           lambda: chat_multi([page_png_b64("degraded/cn_statement_syn_01_degraded.pdf")[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_fields": {"title": "利润表"}})
         s("high_resolution", "scale=4 render (~350dpi-class)",
           ["12,345,678.90"],
           lambda: chat_multi([page_png_b64("statements/cn_statement_syn_01.pdf", scale=4.0)[0]],
-                             r09.EXTRACT_PROMPT))
+                             r09.EXTRACT_PROMPT), oracle={"expected_amounts": ["12,345,678.90"]})
         s("multi_page", "two pages as one multi-image request",
           ["合计"],
           lambda: chat_multi([page_png_b64("statements/cn_statement_syn_01.pdf", page=0)[0],
                               page_png_b64("statements/cn_statement_syn_01.pdf", page=1)[0]],
-                             "Extract the text from both pages in order. Output plain text only."))
+                             "Extract the text from both pages in order. Output plain text only."), oracle={"expected_fields": {"total": "合计"}})
         s("long_output", "max_tokens 2048 dense extraction",
           ["利润表"],
           lambda: chat_multi([page_png_b64("statements/cn_statement_syn_01.pdf")[0]],
                              "Extract ALL text, then append a detailed 500-word financial "
-                             "review of the figures.", max_tokens=2048))
+                             "review of the figures.", max_tokens=2048), oracle={"expected_fields": {"title": "利润表"}})
         s("max_context", "natural long-context probe: 4 document images (~6.3k tok) in one request",
           ["利润表"],
           lambda: chat_multi([
@@ -271,7 +280,7 @@ def main() -> int:
               page_png_b64("statements/cn_statement_syn_03.pdf", page=0)[0],
               page_png_b64("statements/cn_statement_syn_04.pdf", page=0)[0]],
               "Extract the text from all four pages in order. Output plain text only.",
-              max_tokens=1500))
+              max_tokens=1500), oracle={})
         s("repeat_determinism", "same canary 3x greedy",
           ["电子发票"],
           lambda: None)  # handled below
@@ -282,17 +291,24 @@ def main() -> int:
                 continue
             try:
                 res = item["fn"]()
-                ok = all(e in res["text"] for e in item["expected"])
+                # C02: structured oracle verdict replaces keyword-containment
+                verdict = vco.scenario_verdict(item["name"], res, item["oracle"])
+                kw_ok = all(e in res["text"] for e in item["expected"])
                 item["result"] = {k: res[k] for k in
                                   ("latency_s", "prompt_tokens", "completion_tokens",
-                                   "prompt_tok_s", "gen_tok_s")}
+                                   "prompt_tok_s", "gen_tok_s", "finish_reason")}
+                item["verdict"] = verdict["verdict"]
+                item["verdict_reason"] = verdict["reason"]
+                item["finish_class"] = verdict["axes"]["finish"]["class"]
+                item["keyword_hit"] = kw_ok
                 item["text_head"] = res["text"][:200]
-                item["ok"] = ok
+                item["ok"] = verdict["verdict"] == "PASS" and kw_ok
             except Exception as exc:  # noqa: BLE001
                 item["ok"] = False
                 item["error"] = repr(exc)[:300]
             roster_pass = roster_pass and item["ok"]
-            print("scenario", item["name"], "PASS" if item["ok"] else "FAIL",
+            print("scenario", item["name"],
+                  item.get("verdict", "ERROR"), "PASS" if item["ok"] else "FAIL",
                   "| ptok", item.get("result", {}).get("prompt_tokens"))
 
         # VRAM sampling around the roster (best effort)
@@ -310,19 +326,27 @@ def main() -> int:
             (it.get("result") or {}).get("prompt_tokens", 0) >= 1500
             for it in S if it.get("result"))
 
-        # repeat determinism: 3x same invoice canary
+        # repeat determinism: 3x same invoice canary (C02: hash-bound)
+        import hashlib as _hl
         b64_inv = page_png_b64("invoices/cn_invoice_syn_01.pdf")[0]
         outs = []
         for i in range(3):
             r = chat_multi([b64_inv], r09.EXTRACT_PROMPT)
             outs.append(r["text"])
         det = outs[0] == outs[1] == outs[2]
+        hashes = [_hl.sha256(o.encode("utf-8")).hexdigest() for o in outs]
+        det_verdict = vco.scenario_verdict(
+            "repeat_determinism",
+            {"text": outs[0], "completion_tokens": 1, "max_tokens": 0,
+             "finish_reason": "stop"},
+            {"determinism_hashes": hashes})
         rep["m03_4_roster"] = [{k: v for k, v in it.items() if k != "fn"} for it in S
                                if it["name"] != "repeat_determinism"]
         rep["m03_4_roster"].append({
             "name": "repeat_determinism", "note": "3x greedy identical",
             "expected": ["identical outputs"], "ok": det,
-            "outputs_identical": det, "len_outputs": [len(o) for o in outs]})
+            "outputs_identical": det, "len_outputs": [len(o) for o in outs],
+            "output_sha256": hashes})
         rep["boundary_observations"] = [
             "Long distractor-filler probes (image + ~4.6k unrelated text tokens, "
             "total 6217 prompt tokens, run 2 of this battery): engine accepted and "
