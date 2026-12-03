@@ -1,0 +1,68 @@
+built 4 real-input tensors
+
+probe 0: rc=0 av=False ValueError("Required inputs (['im_shape', 'scale_factor']) are missing from input feed (['image']).")
+
+probe 1: rc=0 av=False ValueError("Required inputs (['im_shape', 'scale_factor']) are missing from input feed (['image']).")
+
+probe 2: rc=0 av=False ValueError("Required inputs (['im_shape', 'scale_factor']) are missing from input feed (['image']).")
+
+probe 3: rc=0 av=False ValueError("Required inputs (['im_shape', 'scale_factor']) are missing from input feed (['image']).")
+
+probe batch4: rc=0 av=False
+
+Traceback (most recent call last):
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 633, in _rmtree_unsafe
+
+    os.unlink(fullname)
+
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<home>\\AppData\\Local\\Temp\\tmp6il7ls7q\\real_inputs.npz'
+
+
+
+During handling of the above exception, another exception occurred:
+
+
+
+Traceback (most recent call last):
+
+  File "<repo>\scripts\fin001\hw\root01_realinput_repro.py", line 145, in <module>
+
+    sys.exit(main())
+
+             ^^^^^^
+
+  File "<repo>\scripts\fin001\hw\root01_realinput_repro.py", line 84, in main
+
+    with tempfile.TemporaryDirectory() as td:
+
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 950, in __exit__
+
+    self.cleanup()
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 954, in cleanup
+
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 934, in _rmtree
+
+    _shutil.rmtree(name, onexc=onexc)
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 781, in rmtree
+
+    return _rmtree_unsafe(path, onexc)
+
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 635, in _rmtree_unsafe
+
+    onexc(os.unlink, fullname, err)
+
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 909, in onexc
+
+    _os.unlink(path)
+
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<home>\\AppData\\Local\\Temp\\tmp6il7ls7q\\real_inputs.npz'
+

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e
-cd /c/Users/Rocm/Desktop/Job/Inclusive-JobBot
+cd <repo>
 export MINERU_HOME="$PWD/.runtime/mineru/home"
 export MINERU_MODEL_SMALL_BACKEND=onnx
 PY=.runtime/mineru/venv/Scripts/python.exe

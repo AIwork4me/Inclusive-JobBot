@@ -194,19 +194,24 @@ def main() -> int:
             "scope_violations": sum(1 for h in ledger[ev_name]["hits"]
                                     if not h["in_scope"] and h["read_ok"])}
 
-    # conflict detection: only when the duplicate variant is in the demo set
-    inv = report["evidence"].get("invoice_total", {}).get("normalized", [])
-    if inv:
-        base_v = Decimal(inv[0])
-        others = [Decimal(v) for v in inv[1:]]
-        for o in others:
-            if o != base_v:
-                report["conflicts"].append({
-                    "kind": "same_invoice_altered_total",
-                    "a": str(base_v), "b": str(o),
-                    "verdict": "CONFLICT",
-                    "note": "both values located with locators; no value "
-                            "inferred"})
+    # conflict detection: fires ONLY when the altered-duplicate variant is
+    # part of the demo set (same identity key, different totals). A single
+    # invoice's own net/vat/total triple is NOT a conflict.
+    if "invoice_altered_duplicate" in ledger:
+        inv = report["evidence"].get("invoice_total", {}).get(
+            "normalized", [])
+        if inv:
+            base_v = Decimal(inv[0])
+            for o in [Decimal(v) for v in inv[1:]]:
+                if o != base_v:
+                    report["conflicts"].append({
+                        "kind": "same_invoice_altered_total",
+                        "a": str(base_v), "b": str(o),
+                        "verdict": "CONFLICT",
+                        "note": "both values located with locators; no value "
+                                "inferred"})
+    else:
+        report.setdefault("conflicts", [])
     # cross-page: rows located on different pages of the bank flow
     for key in [k for k in ("crosspage_bank_row", "crosspage_bank_row_late")
                 if k in ledger]:
