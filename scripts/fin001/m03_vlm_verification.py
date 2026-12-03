@@ -280,7 +280,7 @@ def main() -> int:
               page_png_b64("statements/cn_statement_syn_03.pdf", page=0)[0],
               page_png_b64("statements/cn_statement_syn_04.pdf", page=0)[0]],
               "Extract the text from all four pages in order. Output plain text only.",
-              max_tokens=1500), oracle={})
+              max_tokens=1500), oracle={"finish_only": True})
         s("repeat_determinism", "same canary 3x greedy",
           ["电子发票"],
           lambda: None)  # handled below
@@ -346,7 +346,8 @@ def main() -> int:
             "name": "repeat_determinism", "note": "3x greedy identical",
             "expected": ["identical outputs"], "ok": det,
             "outputs_identical": det, "len_outputs": [len(o) for o in outs],
-            "output_sha256": hashes})
+            "output_sha256": hashes, "verdict": det_verdict["verdict"],
+            "ok": det and det_verdict["verdict"] == "PASS"})
         rep["boundary_observations"] = [
             "Long distractor-filler probes (image + ~4.6k unrelated text tokens, "
             "total 6217 prompt tokens, run 2 of this battery): engine accepted and "

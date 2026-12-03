@@ -269,13 +269,23 @@ def check_tables(text: str, required_cells: list[str],
             "all_coordinates_present": all(coords_per.values()) if coords_per else None}
 
 
+_SPECIAL_TOKEN = re.compile(r"<\|[^|<>]{1,32}\|>")
+
+
+def strip_special_tokens(text: str) -> str:
+    """Remove llama.cpp transport syntax (<|im_end|>, <|txt_contd_src|>, …).
+    These are control tokens, not content; with --special they leak into the
+    text and would corrupt pipe-based table heuristics."""
+    return _SPECIAL_TOKEN.sub("", text or "")
+
+
 # ------------------------------------------------------------------- finish
 
 def classify_finish(resp_fields: dict[str, Any]) -> dict[str, Any]:
     fr = resp_fields.get("finish_reason")
     ctok = resp_fields.get("completion_tokens") or 0
     mtok = resp_fields.get("max_tokens")
-    text = resp_fields.get("text") or ""
+    text = strip_special_tokens(resp_fields.get("text") or "")
     nonempty = [l for l in text.splitlines() if l.strip()]
     last = nonempty[-1].rstrip() if nonempty else ""
     notes: list[str] = []
@@ -295,9 +305,14 @@ def classify_finish(resp_fields: dict[str, Any]) -> dict[str, Any]:
         cls = "UNKNOWN_FINISH"
         notes.append(f"finish_reason={fr!r} unclassified")
 
-    if cls == "EOS_NORMAL" and "|" in last and not last.endswith("|"):
-        cls = "SERIALIZATION_SUSPECT"
-        notes.append("output ends inside a markdown table row")
+    if cls == "EOS_NORMAL":
+        if "|" in last and not last.endswith("|"):
+            cls = "SERIALIZATION_SUSPECT"
+            notes.append("output ends inside a markdown table row")
+        elif re.search(r"[\d,]*\d[.,]?$", last) and len(last.rstrip("0123456789,.")) > 0:
+            # ends mid-number/mid-cell after real content (e.g. '14,757.27 13')
+            cls = "EOS_MID_CONTENT"
+            notes.append("EOS while content actively mid-line (unfinished cell/number)")
     return {"class": cls, "finish_reason": fr, "completion_tokens": ctok,
             "max_tokens": mtok, "notes": notes}
 
@@ -313,7 +328,8 @@ def check_page_coverage(text: str, page_sentinels: list[str]) -> dict[str, Any]:
 # ------------------------------------------------------------------ verdict
 
 _TRUNCATION_CLASSES = {"MAX_TOKENS", "MAX_TOKENS_INFERRED", "SERVER_TRUNCATION"}
-_FAIL_CLASSES = {"EARLY_STOP", "SERIALIZATION_SUSPECT", "UNKNOWN_FINISH"}
+_FAIL_CLASSES = {"EARLY_STOP", "SERIALIZATION_SUSPECT", "UNKNOWN_FINISH",
+                 "EOS_MID_CONTENT"}
 
 
 def scenario_verdict(name: str, resp_fields: dict[str, Any],
@@ -321,7 +337,7 @@ def scenario_verdict(name: str, resp_fields: dict[str, Any],
     """A02: no vacuous PASS. Verdict PASS requires a NON-EMPTY applicable
     oracle with every axis satisfied. finish_only scenarios must say so."""
     fin = classify_finish(resp_fields)
-    text = resp_fields.get("text") or ""
+    text = strip_special_tokens(resp_fields.get("text") or "")
     axes: dict[str, Any] = {"finish": fin}
 
     has_fields = bool(oracle.get("expected_fields"))

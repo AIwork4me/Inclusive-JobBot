@@ -185,5 +185,29 @@ class A02MutationTests(unittest.TestCase):
         self.assertEqual(v["verdict"], "NOT_ASSESSABLE_TRUNCATED")
 
 
+class SpecialTokenAndMidContentTests(unittest.TestCase):
+    def test_special_tokens_stripped_before_classification(self):
+        # regression: '<|txt_contd_src|>...</p><|im_end|>' tails used to trip
+        # the pipe heuristic as SERIALIZATION_SUSPECT
+        txt = ("金额：30,990.74" + chr(10) + "本回单为虚构研究样例。<|txt_contd_src|>"
+               + chr(10) + "</p>" + chr(10) + "</p><|im_end|>")
+        f = co.classify_finish({"text": txt, "completion_tokens": 115,
+                                "max_tokens": 4096, "finish_reason": "stop"})
+        self.assertNotEqual(f["class"], "SERIALIZATION_SUSPECT")
+
+    def test_eos_mid_number_classified(self):
+        txt = "项目名称 金额（元） 税率" + chr(10) + "咨询服务费 14,757.27 13"
+        f = co.classify_finish({"text": txt, "completion_tokens": 227,
+                                "max_tokens": 4096, "finish_reason": "stop"})
+        self.assertEqual(f["class"], "EOS_MID_CONTENT")
+
+    def test_eos_mid_content_fails_verdict(self):
+        v = co.scenario_verdict("x",
+                                {"text": "咨询 14,757.27 13", "completion_tokens": 227,
+                                 "max_tokens": 4096, "finish_reason": "stop"},
+                                {"expected_fields": {"t": "咨询"}})
+        self.assertEqual(v["verdict"], "FAIL_EOS_MID_CONTENT")
+
+
 if __name__ == "__main__":
     unittest.main()
