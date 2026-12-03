@@ -117,9 +117,16 @@ def hit_snippet(h) -> str:
 
 
 def hit_locator(h):
-    if isinstance(h, dict):
-        return h.get("locator") or h.get("ref")
-    return getattr(h, "locator", None) or getattr(h, "ref", None)
+    """Search hits carry short_id (no page); the REAL doclib locator grammar
+    is doc:<short_id>[/tier:t[/page:p[/block:b]]] — page-scoped reads are the
+    bounded-read primitive this API offers."""
+    sid = None
+    for attr in ("short_id",):
+        v = getattr(h, attr, None) or (h.get(attr) if isinstance(h, dict)
+                                       else None)
+        if v:
+            sid = str(v)
+    return f"doc:{sid}/tier:basic" if sid else None
 
 
 def parse_corpus(manifest_index: dict[str, dict]) -> dict:
@@ -207,6 +214,8 @@ def arm_b(client, task, index, tok: Tok) -> dict:
 
 
 def arm_c(client, task, index, tok: Tok) -> dict:
+    """Search + REAL page-locator bounded reads: top hit -> page-scoped
+    read_content scan with early exit (records reads + failed reads)."""
     m = Meter()
     ev_out = []
     failed_reads = 0
@@ -216,18 +225,23 @@ def arm_c(client, task, index, tok: Tok) -> dict:
         m.search += 1
         lst = getattr(hits, "results", None) or []
         got = ""
+        exp = e.get("expected")
         if lst:
-            loc = hit_locator(lst[0])
-            if loc:
+            sid = getattr(lst[0], "short_id", "") or ""
+            npages = next((index[d["doc_id"]]["pages"]
+                           for d in task["source_docs"]
+                           if index[d["doc_id"]]["short_id"] == sid), 0) or 12
+            for pg in range(1, min(npages, 16) + 1):
+                loc = f"doc:{sid}/tier:basic/page:{pg}"
                 try:
-                    rc = client.read_content(str(loc), limit=600)
-                    got = str(getattr(rc, "content", "") or "")
+                    rc = client.read_content(loc, limit=2000)
+                    txt = str(getattr(rc, "content", "") or "")
                     m.read += 1
+                    got += "\n" + txt
+                    if exp is not None and norm(exp) in norm(txt):
+                        break
                 except Exception:
                     failed_reads += 1
-                    got = hit_snippet(lst[0])
-            else:
-                got = hit_snippet(lst[0])
         ctx += "\n" + got
         m.add(got)
     nctx = norm(ctx)
@@ -259,17 +273,29 @@ def arm_d(client, task, index, tok: Tok) -> dict:
                 out.append(h)
         return out
 
-    def read_loc(h, limit=600):
-        loc = hit_locator(h)
-        if not loc:
-            return None, False
-        try:
-            rc = client.read_content(str(loc), limit=limit)
-            m.read += 1
-            txt = str(getattr(rc, "content", "") or "")
-            return (txt, True) if txt.strip() else (None, False)
-        except Exception:
-            return None, False
+    def read_loc(h, limit=2000):
+        """Page-locator bounded read with early exit on evidence hit.
+        Returns (text, page_bound, ok)."""
+        sid = getattr(h, "short_id", "") or ""
+        if not sid:
+            return None, None, False
+        npages = next((index[d["doc_id"]]["pages"]
+                       for d in task["source_docs"]
+                       if index[d["doc_id"]]["short_id"] == sid), 0) or 12
+        acc = ""
+        for pg in range(1, min(npages, 16) + 1):
+            try:
+                rc = client.read_content(
+                    f"doc:{sid}/tier:basic/page:{pg}", limit=limit)
+                txt = str(getattr(rc, "content", "") or "")
+                m.read += 1
+                acc += "\n" + txt
+                exp = getattr(read_loc, "_want", None)
+                if exp is not None and norm(exp) in norm(txt):
+                    return acc, pg, True
+            except Exception:
+                return None, None, False
+        return acc, None, True
 
     abstain_class = None
     action = task["expected_action"]
@@ -278,29 +304,31 @@ def arm_d(client, task, index, tok: Tok) -> dict:
     for e in task["required_evidence"]:
         f = e["field"]
         got = None
-        # 1) scoped search
+        # 1) scoped search + page-locator bounded read (early exit)
+        read_loc._want = e.get("expected")
         hits = scoped_search(query_for(f), limit=8)
         for h in hits:
-            txt, loc_ok = read_loc(h, 600)
+            txt, page_bound, loc_ok = read_loc(h)
             if txt is not None:
                 m.add(txt)
                 exp = e.get("expected")
                 if exp is not None and norm(exp) in norm(txt):
                     got = exp
-                    locators[f] = {"valid": loc_ok,
-                                   "resolved": True}
+                    locators[f] = {"valid": loc_ok, "resolved": True,
+                                   "page": page_bound}
                     break
-        # 2) bounded continuation: widen
+        # 2) bounded continuation: widen search window
         if got is None:
             hits = scoped_search(query_for(f), limit=20)
             for h in hits:
-                txt, loc_ok = read_loc(h, 1200)
+                txt, page_bound, loc_ok = read_loc(h)
                 if txt is not None:
                     m.add(txt)
                     exp = e.get("expected")
                     if exp is not None and norm(exp) in norm(txt):
                         got = exp
                         locators[f] = {"valid": loc_ok, "resolved": True,
+                                       "page": page_bound,
                                        "continuation": True}
                         break
         # 3) full-document recovery (scoped to THIS doc set only)

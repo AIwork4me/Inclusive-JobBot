@@ -82,8 +82,17 @@ def img_content(b64: str, prompt: str) -> list[dict]:
             {"type": "text", "text": prompt}]
 
 
+def per_turn_budget() -> int:
+    """Per-page output budget: sized for ONE page, not the segment
+    (attempt-3 defect fix: span segments can have tiny aggregate
+    available_output; per-page turns must never inherit it)."""
+    return min(HARD_OUTPUT_CAP,
+               CONTEXT_WINDOW - 1600 - 40 - SAFETY_RESERVE)
+
+
 def run_c2_segment(pages: list[dict], max_tokens: int) -> tuple[list, list]:
     """Continuation-turn conversation over the segment's pages."""
+    max_tokens = max(512, min(per_turn_budget(), max_tokens))
     messages: list[dict] = []
     texts, metas = [], []
     for i, p in enumerate(pages):
@@ -103,6 +112,7 @@ def run_c2_segment(pages: list[dict], max_tokens: int) -> tuple[list, list]:
 
 
 def run_c3_pages(pages: list[dict], max_tokens: int) -> tuple[list, list]:
+    max_tokens = per_turn_budget()
     texts, metas = [], []
     for p in pages:
         r = chat_raw([{"role": "user",
