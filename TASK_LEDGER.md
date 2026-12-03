@@ -160,3 +160,12 @@ Primary lane: AIwork4me/MinerU-ROCm `mission/mineru-windows-gfx1100-rocm102-prod
 Predecessor four-tier evidence (evidence/FIN001/FIN012/) stays immutable; new
 campaign evidence lands in evidence/FIN001/FIN012_FULL/ and on the MinerU-ROCm
 mission branch. No gate credit inherited from predecessor runs.
+
+| M01.1 | Official platform preflight re-collection + live official-matrix verification | done | PASS (author-executed REVIEW_PENDING) | evidence/FIN001/FIN012_FULL/M01_PLATFORM_PREFLIGHT.json, M01_OFFICIAL_REQUIREMENTS.json |
+| M01.2 | ROCm 10.2 physical capability re-verification + 10-min sustained execution | done | PASS 11/11 + sustained 493k iters/822 it/s/0 errors (author-executed REVIEW_PENDING) | evidence/FIN001/FIN012_FULL/M01_ROCM102_SANITY.json, M01_PLATFORM_PREFLIGHT.json |
+| M01.3 | AMDGPU EP 8-point verification | done | PASS 8/8 (catalog separately-reported; parity bitwise 0.0; restart digests identical; negative rejection structured) | evidence/FIN001/FIN012_FULL/M01_AMDGPU_EP_VERIFICATION.json |
+
+M01 verdict: G01/G02 basis established author-executed REVIEW_PENDING. MB-010
+(driver) and MB-011 (OS) remain open owner-decision/disclosure items; MB-005
+impact limited to from-source builds. EP-internal MIGraphX version recorded
+(7.15.2611.126), distinct from ROCm SDK MIGraphX 2.19.0.
