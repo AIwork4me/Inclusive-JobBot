@@ -64,8 +64,11 @@ CONTEXT_WINDOW = 8192          # server boot -c
 SAFETY_RESERVE = 192           # frozen controller constant
 HARD_OUTPUT_CAP = 4096         # matches the original max_context scenario
 MERGE_PASS = True
-EXTRACT_PROMPT = ("Extract the text from these pages in order. "
-                  "Output plain text only.")
+
+
+def extract_prompt(n_pages: int) -> str:
+    return (f"Extract the text from all {n_pages} page(s) in order. "
+            "Output plain text only.")
 
 OFFICIAL_SAMPLING = {
     "temperature": 0.0, "top_p": 0.01, "top_k": 1,
@@ -267,7 +270,8 @@ def band_split(page_vt: int, text_tokens: int, alpha: float,
 # --------------------------------------------------------------------------
 
 def run_request(pages: list[dict], max_tokens: int | None) -> dict:
-    return chat([p["b64"] for p in pages], EXTRACT_PROMPT, max_tokens)
+    return chat([p["b64"] for p in pages], extract_prompt(len(pages)),
+                max_tokens)
 
 
 def arm_A(pages: list[dict]) -> list[dict]:
@@ -298,19 +302,21 @@ def assess(doc_id: str, gt: dict, requests_out: list[dict],
     text = "\n".join(r.get("text", "") for r in requests_out)
     n_pages = gt["pages"]
     if doc_id == "w02_max_context_04p":
-        markers = [gt["fields"][0]["value"], gt["fields"][1]["value"],
-                   gt["fields"][2]["value"], gt["fields"][3]["value"]]
-        # originals carry no P-markers; coverage via known per-page literals
-        markers_found = sum(1 for a in gt["amounts"] + [
-            {"value": "12,345,678.90"}] if a["value"] in text)
-        marker_total = 1
+        # originals reused verbatim (no P-markers); coverage proxy = count of
+        # the per-page title 利润表 (appears once per page), disclosed
+        title_hits = text.count("利润表")
+        markers_found = min(title_hits, 4)
+        marker_total = 4
+        coverage_basis = "title-count proxy (originals unmodified)"
+        order_ok = None
     else:
         markers = [f"P{i:03d}" for i in range(1, n_pages + 1)]
         marker_total = len(markers)
         markers_found = sum(1 for m in markers if m in text)
-    order_ok = all(text.find(markers[i]) <= text.find(markers[i + 1])
-                   for i in range(len(markers) - 1)
-                   if markers[i] in text and markers[i + 1] in text)
+        coverage_basis = "P-marker transcription"
+        order_ok = all(text.find(markers[i]) <= text.find(markers[i + 1])
+                       for i in range(len(markers) - 1)
+                       if markers[i] in text and markers[i + 1] in text)
 
     amounts = [a["value"] for a in gt.get("amounts", [])]
     # unique-ify GT first (generator RNG could theoretically repeat a value)
@@ -330,11 +336,12 @@ def assess(doc_id: str, gt: dict, requests_out: list[dict],
 
     return {
         "page_coverage": round(markers_found / max(1, marker_total), 4),
+        "coverage_basis": coverage_basis,
         "critical_field_correctness": round(found / max(1, len(set(amounts))), 4),
         "duplicate_field_rate": round(duplicated / max(1, len(set(amounts))), 4),
         "missing_evidence_rate": round(
             1 - found / max(1, len(set(amounts))), 4),
-        "reading_order_conserved": bool(order_ok),
+        "reading_order_conserved": None if order_ok is None else bool(order_ok),
         "table_cell_correctness": round(rows_found / max(1, len(row_ids)), 4)
         if row_ids else None,
         "table_row_duplicate_rate": round(rows_dup / max(1, len(row_ids)), 4)
@@ -378,6 +385,15 @@ def main() -> int:
                     done_keys.add((r["doc"], r["arm"], r.get("segment_idx", 0)))
             except Exception:
                 pass
+    prior_text: dict[tuple, str] = {}
+    if results_p.exists():
+        for line in results_p.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+                prior_text[(r["doc"], r["arm"], r.get("segment_idx", 0))] = \
+                    r.get("text", "")
+            except Exception:
+                pass
 
     proc = None
     text_tokens = None
@@ -386,7 +402,7 @@ def main() -> int:
     if not args.plan_only:
         proc = boot()
         print("server up", flush=True)
-        text_tokens = probe_text_tokens(EXTRACT_PROMPT)
+        text_tokens = probe_text_tokens(extract_prompt(1))
         if calib_p.exists():
             calib = json.loads(calib_p.read_text(encoding="utf-8"))
             alpha = calib["alpha"]
@@ -399,8 +415,8 @@ def main() -> int:
                 d = next(x for x in manifest["documents"]
                          if x["doc_id"] == doc_id)
                 b64 = m03.page_png_b64(d["pdf"], page=pg - 1)[0]
-                vt = probe_page_tokens(b64, EXTRACT_PROMPT, text_tokens)
-                r = chat([b64], EXTRACT_PROMPT, max_tokens=HARD_OUTPUT_CAP)
+                vt = probe_page_tokens(b64, extract_prompt(1), text_tokens)
+                r = chat([b64], extract_prompt(1), max_tokens=HARD_OUTPUT_CAP)
                 ratio = r["completion_tokens"] / vt
                 ratios.append(ratio)
                 probes.append({"doc": doc_id, "page": pg, "vision_tokens": vt,
@@ -438,7 +454,7 @@ def main() -> int:
                 key = f"{doc_id}:{p['page']}:{p['digest']}"
                 if key not in cache["pages"]:
                     cache["pages"][key] = probe_page_tokens(
-                        p["b64"], EXTRACT_PROMPT, text_tokens)
+                        p["b64"], extract_prompt(1), text_tokens)
                     cache_p.write_text(json.dumps(cache, ensure_ascii=False,
                                                   indent=1), encoding="utf-8")
             cache_p.write_text(json.dumps(cache, ensure_ascii=False, indent=1),
@@ -471,7 +487,11 @@ def main() -> int:
             for i, req in enumerate(reqs):
                 key = (doc_id, arm, i)
                 if key in done_keys:
-                    # replay from ledger for assessment
+                    if key in prior_text:
+                        outs.append({"text": prior_text[key],
+                                     "prompt_tokens": None,
+                                     "completion_tokens": None,
+                                     "replayed": True})
                     continue
                 r = run_request(req["pages"], req["max_tokens"])
                 t_doc += r.get("latency_s", 0)
@@ -489,7 +509,7 @@ def main() -> int:
                                 "prompt_tokens": r["prompt_tokens"],
                                 "completion_tokens": r["completion_tokens"],
                                 "latency_s": r["latency_s"],
-                                "text_head": r["text"][:120]})
+                                "text": r["text"]})
                     outs.append(r)
                 with results_p.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
