@@ -1,0 +1,10 @@
+{
+ "run": "ATTEMPT1 (SEALED)",
+ "config_defect": "EXTRACT_PROMPT v1 'these pages' was page-count-ambiguous; the model transcribed only page 1 of multi-page requests (2-page doc coverage 0.5, completion tokens identical to single-page calibration 810). Arm A on the original max_context scenario showed real early-EOS degeneration (finish=stop at 182 completion tokens) — failure class consistent with A12.",
+ "disposition": "Attempt sealed per order W01.4 (config defect: seal run, record true failure, fix config, new run ledger). Prompt v2 enumerates the page count ('all {N} page(s)'). Calibration + token cache re-measured under v2.",
+ "kept": [
+  "RESULTS_ATTEMPT1_SEALED.jsonl",
+  "CALIBRATION_ATTEMPT1_SEALED.json",
+  "TOKEN_CACHE_ATTEMPT1_SEALED.json"
+ ]
+}
