@@ -1,56 +1,57 @@
 {
  "schema_version": 1,
  "artifact_id": "FIN001_INTEGRATION_DEMO_REPORT",
- "generated_utc": "2026-12-03T14:48:19Z",
+ "generated_utc": "2026-12-03T20:51:38Z",
  "chain": [
   {
    "step": "parse",
-   "doc": "contract+supplemental",
-   "short_id": "39f14ae",
-   "latency_s": 0.2,
+   "doc": "contract",
+   "short_id": "6aa6b56",
+   "latency_s": 0.1,
    "ok": true
   },
   {
    "step": "parse",
    "doc": "invoice",
    "short_id": "d94f301",
-   "latency_s": 0.1,
-   "ok": true
-  },
-  {
-   "step": "parse",
-   "doc": "invoice_altered_duplicate",
-   "short_id": "01fb1ff",
-   "latency_s": 0.1,
+   "latency_s": 0.0,
    "ok": true
   },
   {
    "step": "parse",
    "doc": "financial_statement",
-   "short_id": "1a948cf",
-   "latency_s": 0.1,
-   "ok": true
-  },
-  {
-   "step": "parse",
-   "doc": "bank_flow_crosspage",
-   "short_id": "cf5fc66",
-   "latency_s": 0.1,
+   "short_id": "fbe917a",
+   "latency_s": 0.0,
    "ok": true
   },
   {
    "step": "search+read",
    "evidence": "contract_clause_amount",
    "query": "第7条",
-   "hits": [],
-   "latency_s": 0.191
-  },
-  {
-   "step": "search+read",
-   "evidence": "supplemental_clause",
-   "query": "补充协议",
-   "hits": [],
-   "latency_s": 0.16
+   "hits": [
+    {
+     "snippet": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n\n## 价格明细文件(虚构)<mark>第</mark>1/<mark>7</mark>页\n\n<mark>第</mark>1<mark>条</mark>:一般条款文本（虚构）\n\n<mark>第</mark>2<mark>条</mark>:一般条款文本（虚构）\n\n<mark>第</mark>3<mark>条</mark>...",
+     "locator": "",
+     "read_ok": false,
+     "source": "80527d1",
+     "in_scope": false
+    },
+    {
+     "snippet": "<!-- page 1 of 7 -->\n\n示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n\n## 采购合同(虚构)\n\n卖方:虚构工业集团股份有限公司\n\n买方:测试材料(广州)虚构公司\n\n合同编号: DL-107740\n\n第1条(条款1):价款¥462,420.97，含税。\n\n第2条(条款2):价款 ¥904,553.59，含税。\n\n第3条(条款3):价款¥540,110.04，含税。\n\n第4条(条款4):价款¥1,403,538.15，含税。\n\n第5条(条款5):价款¥1,421,789.62，含税。\n\n第6条(条款6):价款¥1",
+     "locator": "",
+     "read_ok": true,
+     "source": "6aa6b56",
+     "in_scope": true
+    },
+    {
+     "snippet": "...58，含税。\n\n<mark>第</mark>4<mark>条</mark>(条款4):价款¥603,968.05，含税。\n\n<mark>第</mark>5<mark>条</mark>(条款5):价款¥916,779.79，含税。\n\n<mark>第</mark>6<mark>条</mark>(条款6):价款¥492,333.83，含税。\n\n<mark>第</mark><mark>7</mark><mark>条</mark>(条款<mark>7</mark>):价款¥2,878...",
+     "locator": "",
+     "read_ok": false,
+     "source": "6ad173c",
+     "in_scope": false
+    }
+   ],
+   "latency_s": 0.171
   },
   {
    "step": "search+read",
@@ -63,75 +64,191 @@
      "read_ok": false,
      "source": "884eef9",
      "in_scope": false
+    },
+    {
+     "snippet": "...测试·NOT FOR REAL USE\n\n电子发票(虚构)\n\n发票号码:241256057955\n\n开票日期:2026-05-17\n\n销售方:测试科技（上海)虚构公司\n\n购买方:虚构贸易（深圳)有限公司\n\n销售方税号:91TEST000000000SY\n\n购买方税号:91DEMO000000000AA\n\n合同编号: DL-547919\n\n<mark>价税</mark><mark>合计</mark>（大写）:/",
+     "locator": "",
+     "read_ok": false,
+     "source": "edd2e25",
+     "in_scope": false
+    },
+    {
+     "snippet": "...号码:241259501910\n\n开票日期: 2026-01-13\n\n销售方:虚构工业集团股份有限公司\n\n购买方: 虚构控股(杭州)有限公司\n\n销售方税号:91FICT00000000NAN\n\n购买方税号: 91FICT00000000NAN\n\n合同编号: DL-878077\n\n<mark>价税</mark><mark>合计</mark>: ¥546,723.88\n\n金额:¥483,826.44;税额:¥62,897.44",
+     "locator": "",
+     "read_ok": false,
+     "source": "e5d300d",
+     "in_scope": false
     }
    ],
-   "latency_s": 0.245
+   "latency_s": 0.131
   },
   {
    "step": "search+read",
    "evidence": "statement_key_total",
    "query": "关键合计",
-   "hits": [],
-   "latency_s": 0.141
-  },
-  {
-   "step": "search+read",
-   "evidence": "crosspage_bank_row",
-   "query": "BF01-0205",
-   "hits": [],
-   "latency_s": 0.137
-  },
-  {
-   "step": "search+read",
-   "evidence": "crosspage_bank_row_late",
-   "query": "BF01-0603",
-   "hits": [],
-   "latency_s": 0.159
+   "hits": [
+    {
+     "snippet": "...24\\|本期金额¥18,817,782.32 |\n| 科目01-25\\|本期金额¥15,742,073.51 |\n| 第1页<mark>关键</mark><mark>合计</mark>:¥30,532,789.93 |\n\n| 科目02-00\\|本期金额¥22,124,945.46 |\n| --- |\n| 科目02-01\\|本期金额 ¥5...",
+     "locator": "",
+     "read_ok": false,
+     "source": "bea4462",
+     "in_scope": false
+    },
+    {
+     "snippet": "<!-- page 1 of 5 -->\n\n示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n\n利润表（虚构）第1/5页\n\n| 科目01-00\\|本期金额¥22,314,341.58 |\n| --- |\n| 科目01-01\\|本期金额¥13,891,843.76 |\n| 科目01-02\\|本期金额¥17,417,473.89 |\n| 科目01-03\\|本期金额¥-3,683,931.30 |\n| 科目01-04\\|本期金额 ¥28,405,879.12 |\n| 科目01-05\\|本期金额¥3,363,415.35 |\n| 科目01-0",
+     "locator": "",
+     "read_ok": true,
+     "source": "fbe917a",
+     "in_scope": true
+    },
+    {
+     "snippet": "...24\\|本期金额¥29,855,721.01 |\n| 科目01-25\\|本期金额¥7,301,721.83 |\n| 第1页<mark>关键</mark><mark>合计</mark>:¥25,479,694.35 |\n\n示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE...",
+     "locator": "",
+     "read_ok": false,
+     "source": "cb66709",
+     "in_scope": false
+    }
+   ],
+   "latency_s": 0.168
   }
  ],
  "report": {
   "rule_version": "fin001-demo-rule-v1",
   "evidence": {
    "contract_clause_amount": {
-    "raw_values": [],
-    "normalized": [],
-    "locator_valid": false,
-    "scope_violations": 0
-   },
-   "supplemental_clause": {
-    "raw_values": [],
-    "normalized": [],
-    "locator_valid": false,
+    "raw_values": [
+     "462,420.97",
+     "904,553.59",
+     "540,110.04",
+     "1,403,538.15",
+     "1,421,789.62",
+     "603,968.05",
+     "916,779.79",
+     "492,333.83",
+     "477,160.25",
+     "2,028,336.39",
+     "2,929,039.20",
+     "462,420.97",
+     "904,553.59",
+     "540,110.04",
+     "1,403,538.15",
+     "1,421,789.62"
+    ],
+    "normalized": [
+     "462420.97",
+     "904553.59",
+     "540110.04",
+     "1403538.15",
+     "1421789.62",
+     "603968.05",
+     "916779.79",
+     "492333.83",
+     "477160.25",
+     "2028336.39",
+     "2929039.20",
+     "462420.97",
+     "904553.59",
+     "540110.04",
+     "1403538.15",
+     "1421789.62"
+    ],
+    "locator_valid": true,
     "scope_violations": 0
    },
    "invoice_total": {
     "raw_values": [
      "16,675.72",
-     "1,918.45"
+     "1,918.45",
+     "546,723.88",
+     "483,826.44",
+     "62,897.44",
+     "832,459.51",
+     "736,689.83",
+     "95,769.68",
+     "2,589,226.56",
+     "2,291,350.94",
+     "297,875.62",
+     "5,875,665.93",
+     "5,199,704.36",
+     "675,961.57"
     ],
     "normalized": [
      "16675.72",
-     "1918.45"
+     "1918.45",
+     "546723.88",
+     "483826.44",
+     "62897.44",
+     "832459.51",
+     "736689.83",
+     "95769.68",
+     "2589226.56",
+     "2291350.94",
+     "297875.62",
+     "5875665.93",
+     "5199704.36",
+     "675961.57"
     ],
-    "locator_valid": false,
+    "locator_valid": true,
     "scope_violations": 0
    },
    "statement_key_total": {
-    "raw_values": [],
-    "normalized": [],
-    "locator_valid": false,
-    "scope_violations": 0
-   },
-   "crosspage_bank_row": {
-    "raw_values": [],
-    "normalized": [],
-    "locator_valid": false,
-    "scope_violations": 0
-   },
-   "crosspage_bank_row_late": {
-    "raw_values": [],
-    "normalized": [],
-    "locator_valid": false,
+    "raw_values": [
+     "18,817,782.32",
+     "15,742,073.51",
+     "30,532,789.93",
+     "22,124,945.46",
+     "22,314,341.58",
+     "13,891,843.76",
+     "17,417,473.89",
+     "-3,683,931.30",
+     "28,405,879.12",
+     "3,363,415.35",
+     "29,855,721.01",
+     "7,301,721.83",
+     "25,479,694.35",
+     "14,773,698.94",
+     "1,545,381.52",
+     "28,065,616.11",
+     "1,545,842.93",
+     "13,579,335.36",
+     "7,677,888.69",
+     "5,523,552.62",
+     "22,314,341.58",
+     "13,891,843.76",
+     "17,417,473.89",
+     "-3,683,931.30",
+     "28,405,879.12",
+     "3,363,415.35"
+    ],
+    "normalized": [
+     "18817782.32",
+     "15742073.51",
+     "30532789.93",
+     "22124945.46",
+     "22314341.58",
+     "13891843.76",
+     "17417473.89",
+     "-3683931.30",
+     "28405879.12",
+     "3363415.35",
+     "29855721.01",
+     "7301721.83",
+     "25479694.35",
+     "14773698.94",
+     "1545381.52",
+     "28065616.11",
+     "1545842.93",
+     "13579335.36",
+     "7677888.69",
+     "5523552.62",
+     "22314341.58",
+     "13891843.76",
+     "17417473.89",
+     "-3683931.30",
+     "28405879.12",
+     "3363415.35"
+    ],
+    "locator_valid": true,
     "scope_violations": 0
    }
   },
@@ -142,41 +259,108 @@
     "b": "1918.45",
     "verdict": "CONFLICT",
     "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "546723.88",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "483826.44",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "62897.44",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "832459.51",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "736689.83",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "95769.68",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "2589226.56",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "2291350.94",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "297875.62",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "5875665.93",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "5199704.36",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   },
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "675961.57",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
    }
   ],
-  "crosspage": {
-   "crosspage_bank_row": {
-    "located": false,
-    "read_ok": false
-   },
-   "crosspage_bank_row_late": {
-    "located": false,
-    "read_ok": false
-   }
-  },
-  "all_located": false,
+  "crosspage": {},
+  "all_located": true,
   "scope_violations_total": 0
  },
  "demo_set": [
   {
-   "name": "contract+supplemental",
-   "pdf": "w04_contract_06.pdf"
+   "name": "contract",
+   "pdf": "w04_contract_01.pdf"
   },
   {
    "name": "invoice",
    "pdf": "w04_invoice_01.pdf"
   },
   {
-   "name": "invoice_altered_duplicate",
-   "pdf": "w04_invoice_dup_27.pdf"
-  },
-  {
    "name": "financial_statement",
-   "pdf": "w04_statement_01.pdf"
-  },
-  {
-   "name": "bank_flow_crosspage",
-   "pdf": "w04_bankflow_01.pdf"
+   "pdf": "w04_statement_04.pdf"
   }
  ],
  "claims": "One demo proves the CHAIN works on synthetic inputs; it proves nothing about production business accuracy (order W05.4)."

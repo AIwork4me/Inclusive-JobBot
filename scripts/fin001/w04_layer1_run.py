@@ -396,8 +396,10 @@ def score() -> int:
     canon = {c["task_id"]: c for c in oracle["canonical_answers"]}
 
     def verdict(row):
+        if row.get("status") == "NOT_RUN" or "error" in row:
+            return "NOT_RUN"
         t = canon[row["task_id"]]
-        ev = {e["field"]: e for e in row["evidence"]}
+        ev = {e["field"]: e for e in row.get("evidence", [])}
         req = t["answers"]
         if row.get("abstained"):
             return "ABSTAIN_OK" if t["abstain_ok"] else "ABSTAIN_FAIL"
@@ -419,26 +421,32 @@ def score() -> int:
         complete = sum(1 for r in rs if verdict(r) == "COMPLETE")
         abst_ok = sum(1 for r in rs if verdict(r) == "ABSTAIN_OK")
         abst_fail = sum(1 for r in rs if verdict(r) == "ABSTAIN_FAIL")
-        toks = [r["context_tokens"] for r in rs]
+        toks = [r["context_tokens"] for r in rs
+                if "context_tokens" in r]
         calls = [r["tool_calls"]["search"] + r["tool_calls"]["read"] +
-                 r["tool_calls"]["recover"] for r in rs]
-        lat = [r["latency_s"] for r in rs]
+                 r["tool_calls"]["recover"] for r in rs
+                 if "tool_calls" in r]
+        lat = [r["latency_s"] for r in rs if "latency_s" in r]
         out["per_arm"][arm] = {
             "allocated": n,
+            "not_run": sum(1 for r in rs if verdict(r) == "NOT_RUN"),
             "complete_evidence": complete,
             "complete_rate": round(complete / n, 4),
             "abstain_ok": abst_ok, "abstain_fail": abst_fail,
             "mean_context_tokens": round(sum(toks) / n, 1),
-            "median_context_tokens": sorted(toks)[n // 2],
-            "p95_context_tokens": sorted(toks)[int(n * 0.95) - 1],
+            "median_context_tokens": sorted(toks)[len(toks) // 2]
+            if toks else None,
+            "p95_context_tokens": sorted(toks)[int(len(toks) * 0.95) - 1]
+            if len(toks) > 1 else (toks[0] if toks else None),
             "mean_tool_calls": round(sum(calls) / n, 2),
             "mean_latency_s": round(sum(lat) / n, 3),
             "foreign_doc_hits": sum(r.get("foreign_hits", 0) for r in rs),
             "failed_reads": sum(r.get("failed_reads", 0) for r in rs),
         }
         for r in rs:
-            fam_acc.setdefault((arm, r["family"]), []).append(
-                verdict(r) == "COMPLETE")
+            if verdict(r) != "NOT_RUN":
+                fam_acc.setdefault((arm, r["family"]), []).append(
+                    verdict(r) == "COMPLETE")
     for (arm, fam), v in sorted(fam_acc.items()):
         out["per_family"][f"{arm}/{fam}"] = {
             "complete_rate": round(sum(v) / len(v), 4), "n": len(v)}

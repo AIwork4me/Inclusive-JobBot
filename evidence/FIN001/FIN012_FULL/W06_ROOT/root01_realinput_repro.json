@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_W06_ROOT01_REALINPUT_REPRO",
+ "generated_utc": "2026-12-03T20:48:53Z",
+ "preprocessing": "EXACT production path (RGB->bicubic 800x800->float32x1/255) but FEED INCOMPLETE",
+ "probes": [
+  {
+   "page": "w04_invoice_01",
+   "returncode": 0,
+   "av": false,
+   "error": "ValueError: Required inputs (['im_shape','scale_factor']) are missing from input feed (['image'])"
+  },
+  {
+   "page": "w02_crosstab_08p",
+   "returncode": 0,
+   "av": false,
+   "error": "ValueError: Required inputs (['im_shape','scale_factor']) are missing from input feed (['image'])"
+  },
+  {
+   "page": "w04_bankflow_01",
+   "returncode": 0,
+   "av": false,
+   "error": "ValueError: Required inputs (['im_shape','scale_factor']) are missing from input feed (['image'])"
+  },
+  {
+   "page": "w04_contract_01",
+   "returncode": 0,
+   "av": false,
+   "error": "ValueError: Required inputs (['im_shape','scale_factor']) are missing from input feed (['image'])"
+  },
+  {
+   "page": "BATCH_OF_4",
+   "returncode": 0,
+   "av": false,
+   "error": "same"
+  }
+ ],
+ "findings": [
+  "EP session creation on the FULL production PP-DocLayoutV2 graph SUCCEEDS (no crash at compile) with real-input dimensions in the feed signature",
+  "the graph REQUIRES im_shape + scale_factor inputs (PaddleDetection-style) — a real-input AV attempt must include them (production preprocessing supplies them); tonight's probe omitted them, so NO inference executed and NO AV verdict",
+  "temp-dir cleanup crashed on a held npz handle (WinError 32) — cosmetic, after probes"
+ ],
+ "verdict": "INCOMPLETE_FEEDS_NO_AV_VERDICT",
+ "next": "regenerate feeds with im_shape=[[N,2]] + scale_factor=[[N,2]] per production preprocessing; F04's random-feed minimizer fed all declared inputs — reuse its feed builder"
+}
