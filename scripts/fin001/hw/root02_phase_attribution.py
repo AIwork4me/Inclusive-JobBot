@@ -28,10 +28,13 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 MUR = REPO.parent / "MinerU-ROCm" / "missions/FIN012/evidence/m02"
+MFR_SRC = (REPO / ".runtime/mineru/models/MinerU-4_models_onnx/"
+           "MFR/pp_formulanet_plus_m/PP-FormulaNet_plus-M.onnx")
 MODELS = {
-    "mfr_original": MUR / "pp_formulanet_plus_m_loopstd.onnx",
-    # Route-B transformed model: generated on the fly by the committed
-    # generator if the artifact is absent (untracked output previously)
+    "mfr_original": MFR_SRC,
+    # the committed loopstd artifact IS the Route-B transformed model
+    # (generator: wraps 15 carried inputs with 0-copy Reshape, saves DST)
+    "mfr_routeB_transformed": MUR / "pp_formulanet_plus_m_loopstd.onnx",
 }
 OUT = REPO / "evidence/FIN001/FIN012_FULL/W06_ROOT"
 
@@ -87,21 +90,11 @@ def main() -> int:
     venv_py = REPO / ".runtime/mineru/venv/Scripts/python.exe"
     import tempfile
     results = []
-    # ensure the Route-B transformed model exists (generator is committed)
-    transformed = MUR / "pp_formulanet_plus_m_routeB.onnx"
-    if not transformed.exists():
-        gen = MUR / "root02_routeB_standardize_transform.py"
-        r = subprocess.run([str(venv_py), str(gen)], capture_output=True,
-                           text=True, timeout=600, cwd=str(MUR))
-        print("generator rc:", r.returncode, r.stdout[-120:])
-    candidates = [("mfr_original", MODELS["mfr_original"])]
-    if transformed.exists():
-        candidates.append(("mfr_routeB_transformed", transformed))
-    else:
-        results.append({"model": "mfr_routeB_transformed",
-                        "status": "ARTIFACT_MISSING",
-                        "note": "generator output not found and generation "
-                                "failed or wrote elsewhere"})
+    candidates = [(n, p) for n, p in MODELS.items() if p.exists()]
+    for n, p in MODELS.items():
+        if not p.exists():
+            results.append({"model": n, "status": "ARTIFACT_MISSING",
+                            "path": p.name})
     for name, model in candidates:
         with tempfile.TemporaryDirectory() as td:
             out_j = pathlib.Path(td) / "probe.json"
