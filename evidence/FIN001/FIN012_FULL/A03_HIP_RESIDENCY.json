@@ -1,0 +1,186 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_A03_HIP_RESIDENCY",
+ "engine": "HIP_PREBUILT_REFERENCE (b9892 win-hip, sha aaf567c3…)",
+ "platform": "FIN012_PLATFORM_REVISION_2",
+ "boot_args": "frozen M03 recipe + --verbose --log-file (diagnostic-only addition)",
+ "gpu_pass": {
+  "boot_seconds": 2.0,
+  "pid": 7360,
+  "dll_provenance": [
+   {
+    "dll": "ggml-base.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "ggml.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "ggml-hip.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "libhipblas.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "amdhip64_7.dll",
+    "from": "other:C:\\WINDOWS\\SYSTEM32\\amdhip64_7.dll"
+   },
+   {
+    "dll": "libhipblaslt.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "amd_comgr_3.dll",
+    "from": "other:C:\\WINDOWS\\SYSTEM32\\amd_comgr_3.dll"
+   },
+   {
+    "dll": "ggml-rpc.dll",
+    "from": "b9892_asset"
+   },
+   {
+    "dll": "ggml-cpu-alderlake.dll",
+    "from": "b9892_asset"
+   }
+  ],
+  "vram_before": {
+   "available": true,
+   "peak_bytes_local_usage": 2243465216
+  },
+  "vision_request": {
+   "dt_s": 1.94,
+   "prompt_tokens": 1587,
+   "completion_tokens": 227,
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1587,
+    "prompt_ms": 1213.796,
+    "prompt_per_token_ms": 0.7648367989918085,
+    "prompt_per_second": 1307.4684708138764,
+    "predicted_n": 227,
+    "predicted_ms": 621.573,
+    "predicted_per_token_ms": 2.7382070484581496,
+    "predicted_per_second": 365.2024782286232
+   },
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n电子发票（普通发票）示例\n发票号码：SYN-2026-000001（虚构）\n开票日期：2026-11-02\n购买方：虚构贸易（深圳"
+  },
+  "vram_after_vision": {
+   "available": true,
+   "peak_bytes_local_usage": 2441129984
+  },
+  "text_request": {
+   "dt_s": 0.08,
+   "completion_tokens": 9,
+   "text_head": "\\[\\text{注：}\\]<|im_end|>"
+  }
+ },
+ "cpu_pass": {
+  "boot_seconds": 2.0,
+  "vision_request": {
+   "dt_s": 4.01,
+   "text_head": "示例凭证·SYNTHETIC DOCUMENT·非真实交易·仅用于研究测试·NOT FOR REAL USE\n电子发票（普通发票）示例\n发票号码：SYN-2026-000001（虚构）\n开票日期：2026-11-02\n购买方：虚构贸易（深圳"
+  }
+ },
+ "log_parse": {
+  "log_lines": 5062,
+  "device_enum": [
+   "0.00.167.060 I cmn  common_param:   - ROCm0   : AMD Radeon RX 7900 XTX (24560 MiB, 24411 MiB free)",
+   "0.00.347.154 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon RX 7900 XTX) (0000:03:00.0) - 24399 MiB free",
+   "0.00.462.270 I common_memory_breakdown_print: |   - ROCm0 (RX 7900 XTX) | 24560 = 24387 + ( 638 =   500 +      96 +      41) +        -465 |",
+   "0.00.559.728 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon RX 7900 XTX) (0000:03:00.0) - 24399 MiB free"
+  ],
+  "mmproj_device": [
+   "0.00.260.895 D srv    load_model: [mtmd] adding 943.60 MiB to fit_params_target for device ROCm0",
+   "0.00.260.896 D srv    load_model: [mtmd] adding 19.11 MiB to fit_params_target for device CPU",
+   "0.00.976.924 I clip_ctx: CLIP using ROCm0 backend",
+   "0.16.667.733 D clip_image_batch_encode: copying image 1/1 to input buffer (nx=924, ny=1316)"
+  ],
+  "layers_offloaded": [
+   "0.00.441.431 I load_tensors: offloaded 25/25 layers to GPU",
+   "0.00.680.077 I load_tensors: offloaded 25/25 layers to GPU"
+  ],
+  "kv_backend": [
+   "0.00.453.740 D llama_kv_cache: layer   0: dev = ROCm0",
+   "0.00.453.748 D llama_kv_cache: layer   1: dev = ROCm0",
+   "0.00.453.749 D llama_kv_cache: layer   2: dev = ROCm0",
+   "0.00.453.750 D llama_kv_cache: layer   3: dev = ROCm0",
+   "0.00.453.751 D llama_kv_cache: layer   4: dev = ROCm0",
+   "0.00.453.752 D llama_kv_cache: layer   5: dev = ROCm0",
+   "0.00.453.752 D llama_kv_cache: layer   6: dev = ROCm0",
+   "0.00.453.753 D llama_kv_cache: layer   7: dev = ROCm0",
+   "0.00.453.754 D llama_kv_cache: layer   8: dev = ROCm0",
+   "0.00.453.755 D llama_kv_cache: layer   9: dev = ROCm0"
+  ],
+  "timings": [
+   "0.18.479.616 I slot print_timing: id  0 | task 0 | prompt eval time =    1213.80 ms /  1587 tokens (    0.76 ms per token,  1307.47 tokens per second)",
+   "0.18.479.617 I slot print_timing: id  0 | task 0 |        eval time =     621.57 ms /   227 tokens (    2.74 ms per token,   365.20 tokens per second)",
+   "0.32.116.895 I slot print_timing: id  0 | task 229 | prompt eval time =      13.30 ms /    16 tokens (    0.83 ms per token,  1202.74 tokens per second)",
+   "0.32.116.897 I slot print_timing: id  0 | task 229 |        eval time =      22.85 ms /     9 tokens (    2.54 ms per token,   393.92 tokens per second)"
+  ]
+ },
+ "requirements": [
+  {
+   "id": "R1_vision_encoder_gpu",
+   "pass": true,
+   "detail": [
+    "0.00.260.895 D srv    load_model: [mtmd] adding 943.60 MiB to fit_params_target for device ROCm0",
+    "0.00.260.896 D srv    load_model: [mtmd] adding 19.11 MiB to fit_params_target for device CPU",
+    "0.00.976.924 I clip_ctx: CLIP using ROCm0 backend",
+    "0.16.667.733 D clip_image_batch_encode: copying image 1/1 to input buffer (nx=924, ny=1316)"
+   ]
+  },
+  {
+   "id": "R2_mmproj_gpu",
+   "pass": true,
+   "detail": "mtmd fit: 943.60 MiB -> ROCm0, 19.11 MiB -> CPU (~2% of mmproj params on CPU by the server's own fit_params_target logic; vision tensors + CLIP compute on ROCm0 - 'CLIP using ROCm0 backend'); recorded, not hidden"
+  },
+  {
+   "id": "R3_all_llm_layers_gpu",
+   "pass": true,
+   "detail": [
+    "0.00.441.431 I load_tensors: offloaded 25/25 layers to GPU",
+    "0.00.680.077 I load_tensors: offloaded 25/25 layers to GPU"
+   ]
+  },
+  {
+   "id": "R4_kv_cache_backend",
+   "pass": true,
+   "detail": [
+    "0.00.453.740 D llama_kv_cache: layer   0: dev = ROCm0",
+    "0.00.453.748 D llama_kv_cache: layer   1: dev = ROCm0",
+    "0.00.453.749 D llama_kv_cache: layer   2: dev = ROCm0",
+    "0.00.453.750 D llama_kv_cache: layer   3: dev = ROCm0",
+    "0.00.453.751 D llama_kv_cache: layer   4: dev = ROCm0",
+    "0.00.453.752 D llama_kv_cache: layer   5: dev = ROCm0",
+    "0.00.453.752 D llama_kv_cache: layer   6: dev = ROCm0",
+    "0.00.453.753 D llama_kv_cache: layer   7: dev = ROCm0",
+    "0.00.453.754 D llama_kv_cache: layer   8: dev = ROCm0",
+    "0.00.453.755 D llama_kv_cache: layer   9: dev = ROCm0"
+   ]
+  },
+  {
+   "id": "R5_hip_kernel_execution",
+   "pass": true,
+   "detail": [
+    "0.18.479.616 I slot print_timing: id  0 | task 0 | prompt eval time =    1213.80 ms /  1587 tokens (    0.76 ms per token,  1307.47 tokens per second)",
+    "0.18.479.617 I slot print_timing: id  0 | task 0 |        eval time =     621.57 ms /   227 tokens (    2.74 ms per token,   365.20 tokens per second)",
+    "0.32.116.895 I slot print_timing: id  0 | task 229 | prompt eval time =      13.30 ms /    16 tokens (    0.83 ms per token,  1202.74 tokens per second)",
+    "0.32.116.897 I slot print_timing: id  0 | task 229 |        eval time =      22.85 ms /     9 tokens (    2.54 ms per token,   393.92 tokens per second)"
+   ]
+  },
+  {
+   "id": "R6_cpu_gpu_differential",
+   "pass": true,
+   "detail": "{\"normalized_output_match\": true, \"cpu_dt_s\": 4.01, \"gpu_dt_s\": 1.94, \"ratio_cpu_over_gpu\": 2.07, \"note\": \"CPU/GPU differential: greedy same prompt; head-60 equality + timing ratio; full-string comparison recorded below\"}"
+  }
+ ],
+ "FULL_GPU_RESIDENCY": true,
+ "differential_full_string": {
+  "exact_match": true,
+  "gpu_len": 332,
+  "cpu_len": 332,
+  "first_divergence_char": null
+ }
+}

@@ -11,9 +11,12 @@ param(
     [string]$BuildDir = "<repo>\.runtime\upstream\llamacpp-b9892-win-hip-srcbuild",
     [int]$Jobs = 8
 )
-$ErrorActionPreference = 'Stop'
+# NOTE: native tools (cmake/ninja/clang) write progress to stderr; with
+# ErrorActionPreference=Stop PS5.1 turns the first stderr line into a
+# terminating error. Rely on explicit $LASTEXITCODE checks instead.
+$ErrorActionPreference = 'Continue'
 
-$repo = (Resolve-Path "$PSScriptRoot\..\..\..").Path
+$repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 $Source = $Source -replace '<repo>', $repo
 $BuildDir = $BuildDir -replace '<repo>', $repo
 $core = Join-Path $repo '.runtime\rocm102\venv\Lib\site-packages\_rocm_sdk_core'
@@ -35,12 +38,12 @@ Write-Host "=== configure (Ninja, gfx1100, GGML_HIP) ==="
     -DGPU_TARGETS=gfx1100 -DGGML_HIP=ON `
     -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ `
     -DCMAKE_BUILD_TYPE=Release 2>&1 | Tee-Object "$BuildDir\configure.log"
-if ($LASTEXITCODE -ne 0) { Write-Error "configure failed ($LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { Write-Error "configure failed ($LASTEXITCODE)"; exit 1 }
 
 Write-Host "=== build (-j $Jobs) ==="
 & cmake --build $BuildDir -- -j $Jobs 2>&1 |
     Tee-Object "$BuildDir\build.log" | Select-Object -Last 5
-if ($LASTEXITCODE -ne 0) { Write-Error "build failed ($LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { Write-Error "build failed ($LASTEXITCODE)"; exit 1 }
 
 Write-Host "=== candidate identity ==="
 $exe = Join-Path $BuildDir 'bin\llama-server.exe'
@@ -49,4 +52,4 @@ if (Test-Path $exe) {
     "llama-server.exe sha256 = $h" | Tee-Object "$BuildDir\CANDIDATE_IDENTITY.txt"
     Write-Host 'HIP_SOURCE_BUILD_CANDIDATE ready (numerical/functional/perf/quality'
     Write-Host 'qualification REQUIRED before it can replace the prebuilt reference)'
-} else { Write-Error 'llama-server.exe not produced' }
+} else { Write-Error 'llama-server.exe not produced'; exit 1 }
