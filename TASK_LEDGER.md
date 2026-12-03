@@ -169,3 +169,5 @@ M01 verdict: G01/G02 basis established author-executed REVIEW_PENDING. MB-010
 (driver) and MB-011 (OS) remain open owner-decision/disclosure items; MB-005
 impact limited to from-source builds. EP-internal MIGraphX version recorded
 (7.15.2611.126), distinct from ROCm SDK MIGraphX 2.19.0.
+| M02.1 | Source-level execution graph + MODEL_LOCK hard freeze | done | PASS (8 components graph-inspected: nodes/ops/dynamic dims/Loop-Tile; mfr+slanet carry Loop = structural EP-rejection correlate; denominator literal scan finds no ninth learned model) | evidence/FIN001/FIN012_FULL/M02_EXECUTION_MAP.json |
+| M03.1 | VLM identity confirmation from MinerU 4.2.3 source | done | PASS (registry.py MINERU_2_5_PRO_2605_1_2B_GGUF; on-disk set exact match; hashes pinned in MinerU-ROCm MODEL_LOCK) | MinerU-ROCm missions/FIN012/MODEL_LOCK.json |
