@@ -66,7 +66,7 @@ def _pid_alive(pid: int) -> bool:
     r = subprocess.run(
         ["powershell", "-NoProfile", "-Command",
          f"if (Get-Process -Id {pid} -ErrorAction SilentlyContinue) {{'y'}} else {{'n'}}"],
-        capture_output=True, text=True, timeout=30)
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     return r.stdout.strip().endswith("y")
 
 
@@ -82,7 +82,7 @@ def _endpoint() -> dict:
 def _mineru(*args: str) -> subprocess.CompletedProcess:
     r = subprocess.run(
         [str(REPO / ".runtime/mineru/venv/Scripts/mineru.exe"), *args],
-        capture_output=True, text=True, env=ENV, cwd=str(REPO), timeout=120)
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV, cwd=str(REPO), timeout=120)
     # evidence hygiene: never persist the user path (scan_sensitive gate)
     r.stdout = r.stdout.replace(str(REPO), "<repo>")
     r.stderr = r.stderr.replace(str(REPO), "<repo>")
