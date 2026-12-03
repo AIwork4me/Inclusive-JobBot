@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_MINERU_EXECUTION_MAP_FINAL",
+ "generated_utc": "2026-12-03T14:39:16Z",
+ "order_ref": "Overnight §7 W03 (v1.4 A18/A19); source-derived part 1 in missions/FIN012/MINERU_EXECUTION_MAP.json",
+ "profile": "PROFILE-B (Explicit Hybrid Production Candidate)",
+ "matrix_cells": [
+  {
+   "doc": "1p_invoice",
+   "pages": 1,
+   "tier": "flash",
+   "ts": "2026-12-03T14:35:16Z",
+   "status": "FAIL",
+   "error": "MineruError('file_not_found', 'File C:\\\\Users\\\\Rocm\\\\Desktop\\\\Job\\\\Inclusive-JobBot\\\\.runtime\\\\fin001\\\\dev_docs\\\\synthetic\\\\w04\\\\w04_invoice_01p.pdf not found.', 'path')"
+  },
+  {
+   "doc": "1p_invoice",
+   "pages": 1,
+   "tier": "flash",
+   "ts": "2026-12-03T14:35:17Z",
+   "route": "cli",
+   "rc": 1,
+   "stdout_tail": "",
+   "latency_s": 0.6,
+   "status": "FAIL"
+  },
+  {
+   "doc": "1p_invoice",
+   "pages": 1,
+   "tier": "basic",
+   "ts": "2026-12-03T14:35:18Z",
+   "status": "FAIL",
+   "error": "MineruError('file_not_found', 'File C:\\\\Users\\\\Rocm\\\\Desktop\\\\Job\\\\Inclusive-JobBot\\\\.runtime\\\\fin001\\\\dev_docs\\\\synthetic\\\\w04\\\\w04_invoice_01p.pdf not found.', 'path')"
+  },
+  {
+   "doc": "1p_invoice",
+   "pages": 1,
+   "tier": "basic",
+   "ts": "2026-12-03T14:35:18Z",
+   "route": "cli",
+   "rc": 1,
+   "stdout_tail": "",
+   "latency_s": 0.6,
+   "status": "FAIL"
+  },
+  {
+   "doc": "1p_invoice",
+   "pages": 1,
+   "tier": "standard",
+   "ts": "2026-12-03T14:35:19Z",
+   "status": "FAIL",
+   "error": "MineruError('file_not_found', 'File C:\\\\Users\\\\Rocm\\\\Desktop\\\\Job\\\\Inclusive-JobBot\\\\.runtime\\\\fin001\\\\dev_docs\\\\synthetic\\\\w04\\\\w04_invoice_01p.pdf not found.', 'path')"
+  },
+  {
+   "doc": "1p_invoice",
+   "pages": 1,
+   "tier": "standard",
+   "ts": "2026-12-03T14:35:19Z",
+   "route": "cli",
+   "rc": 1,
+   "stdout_tail": "",
+   "latency_s": 0.6,
+   "status": "FAIL"
+  },
+  {
+   "doc": "8p_crosstab",
+   "pages": 8,
+   "tier": "flash",
+   "ts": "2026-12-03T14:35:20Z",
+   "route": "python-api",
+   "short_id": "13b7f7c",
+   "latency_s": 0.6,
+   "status": "PASS"
+  },
+  {
+   "doc": "8p_crosstab",
+   "pages": 8,
+   "tier": "flash",
+   "ts": "2026-12-03T14:35:20Z",
+   "status": "FAIL",
+   "error": "AttributeError(\"'NoneType' object has no attribute 'strip'\")"
+  },
+  {
+   "doc": "8p_crosstab",
+   "pages": 8,
+   "tier": "basic",
+   "ts": "2026-12-03T14:36:23Z",
+   "route": "python-api",
+   "short_id": "13b7f7c",
+   "latency_s": 10.2,
+   "status": "PASS"
+  },
+  {
+   "doc": "8p_crosstab",
+   "pages": 8,
+   "tier": "basic",
+   "ts": "2026-12-03T14:36:33Z",
+   "status": "FAIL",
+   "error": "AttributeError(\"'NoneType' object has no attribute 'strip'\")"
+  },
+  {
+   "doc": "8p_crosstab",
+   "pages": 8,
+   "tier": "standard",
+   "ts": "2026-12-03T14:38:07Z",
+   "route": "python-api",
+   "short_id": "13b7f7c",
+   "latency_s": 0.3,
+   "status": "PASS"
+  },
+  {
+   "doc": "8p_crosstab",
+   "pages": 8,
+   "tier": "standard",
+   "ts": "2026-12-03T14:38:07Z",
+   "status": "FAIL",
+   "error": "AttributeError(\"'NoneType' object has no attribute 'strip'\")"
+  }
+ ],
+ "doclib_gateway": [
+  {
+   "error": "MineruError('file_not_found', 'File C:\\\\Users\\\\Rocm\\\\Desktop\\\\Job\\\\Inclusive-JobBot\\\\.runtime\\\\fin001\\\\dev_docs\\\\synthetic\\\\w04\\\\w04_invoice_01p.pdf not found.', 'path')"
+  }
+ ],
+ "backend_truth": {
+  "session_kinds_seen": [],
+  "ep_amdgpu_activity_seen": false,
+  "declared_backends": {
+   "layout": "cpu_explicit",
+   "mfr": "cpu_explicit",
+   "slanet": "cpu_explicit",
+   "ocr_det": "amd_gpu_ep",
+   "ocr_rec": "amd_gpu_ep",
+   "seal_det": "amd_gpu_ep",
+   "table_cls": "amd_gpu_ep",
+   "table_unet": "amd_gpu_ep",
+   "vlm": "native_hip (standard/advanced only)"
+  },
+  "cpu_explicit": [
+   "layout",
+   "mfr",
+   "slanet"
+  ],
+  "disclosure": "layout/mfr/slanet CPU-routed ROOT-01/02/03 (MB-R04/R05/R06); every artifact carries this truth",
+  "advanced_tier": "standard route + per-block contract prompts (source map: advanced reuses Standard config); VLM lane evidenced separately by A12/W02"
+ },
+ "tier_semantics": {
+  "flash": "layout-free fast OCR path",
+  "basic": "layout + OCR (CPU-explicit layout)",
+  "standard": "basic + VLM recognition (native HIP, generation contract)",
+  "advanced": "standard + per-block contract prompts (xhigh effort)"
+ }
+}

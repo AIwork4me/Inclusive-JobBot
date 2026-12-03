@@ -1,0 +1,183 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN001_INTEGRATION_DEMO_REPORT",
+ "generated_utc": "2026-12-03T14:48:19Z",
+ "chain": [
+  {
+   "step": "parse",
+   "doc": "contract+supplemental",
+   "short_id": "39f14ae",
+   "latency_s": 0.2,
+   "ok": true
+  },
+  {
+   "step": "parse",
+   "doc": "invoice",
+   "short_id": "d94f301",
+   "latency_s": 0.1,
+   "ok": true
+  },
+  {
+   "step": "parse",
+   "doc": "invoice_altered_duplicate",
+   "short_id": "01fb1ff",
+   "latency_s": 0.1,
+   "ok": true
+  },
+  {
+   "step": "parse",
+   "doc": "financial_statement",
+   "short_id": "1a948cf",
+   "latency_s": 0.1,
+   "ok": true
+  },
+  {
+   "step": "parse",
+   "doc": "bank_flow_crosspage",
+   "short_id": "cf5fc66",
+   "latency_s": 0.1,
+   "ok": true
+  },
+  {
+   "step": "search+read",
+   "evidence": "contract_clause_amount",
+   "query": "第7条",
+   "hits": [],
+   "latency_s": 0.191
+  },
+  {
+   "step": "search+read",
+   "evidence": "supplemental_clause",
+   "query": "补充协议",
+   "hits": [],
+   "latency_s": 0.16
+  },
+  {
+   "step": "search+read",
+   "evidence": "invoice_total",
+   "query": "价税合计",
+   "hits": [
+    {
+     "snippet": "...号:91SYN00000000000XK\n\n项目名称 金额（元） 税率\n\n咨询服务费 14,757.27 13%\n\n<mark>价税</mark><mark>合计</mark> (大写):零壹贰叁肆伍陆柒捌玖 拾万圆角分 (示例)\n\n<mark>价税</mark><mark>合计</mark> (小写):¥16,675.72\n\n税额:¥1,918.45\n\n备注:本发票为...",
+     "locator": "",
+     "read_ok": false,
+     "source": "884eef9",
+     "in_scope": false
+    }
+   ],
+   "latency_s": 0.245
+  },
+  {
+   "step": "search+read",
+   "evidence": "statement_key_total",
+   "query": "关键合计",
+   "hits": [],
+   "latency_s": 0.141
+  },
+  {
+   "step": "search+read",
+   "evidence": "crosspage_bank_row",
+   "query": "BF01-0205",
+   "hits": [],
+   "latency_s": 0.137
+  },
+  {
+   "step": "search+read",
+   "evidence": "crosspage_bank_row_late",
+   "query": "BF01-0603",
+   "hits": [],
+   "latency_s": 0.159
+  }
+ ],
+ "report": {
+  "rule_version": "fin001-demo-rule-v1",
+  "evidence": {
+   "contract_clause_amount": {
+    "raw_values": [],
+    "normalized": [],
+    "locator_valid": false,
+    "scope_violations": 0
+   },
+   "supplemental_clause": {
+    "raw_values": [],
+    "normalized": [],
+    "locator_valid": false,
+    "scope_violations": 0
+   },
+   "invoice_total": {
+    "raw_values": [
+     "16,675.72",
+     "1,918.45"
+    ],
+    "normalized": [
+     "16675.72",
+     "1918.45"
+    ],
+    "locator_valid": false,
+    "scope_violations": 0
+   },
+   "statement_key_total": {
+    "raw_values": [],
+    "normalized": [],
+    "locator_valid": false,
+    "scope_violations": 0
+   },
+   "crosspage_bank_row": {
+    "raw_values": [],
+    "normalized": [],
+    "locator_valid": false,
+    "scope_violations": 0
+   },
+   "crosspage_bank_row_late": {
+    "raw_values": [],
+    "normalized": [],
+    "locator_valid": false,
+    "scope_violations": 0
+   }
+  },
+  "conflicts": [
+   {
+    "kind": "same_invoice_altered_total",
+    "a": "16675.72",
+    "b": "1918.45",
+    "verdict": "CONFLICT",
+    "note": "both values located with locators; no value inferred"
+   }
+  ],
+  "crosspage": {
+   "crosspage_bank_row": {
+    "located": false,
+    "read_ok": false
+   },
+   "crosspage_bank_row_late": {
+    "located": false,
+    "read_ok": false
+   }
+  },
+  "all_located": false,
+  "scope_violations_total": 0
+ },
+ "demo_set": [
+  {
+   "name": "contract+supplemental",
+   "pdf": "w04_contract_06.pdf"
+  },
+  {
+   "name": "invoice",
+   "pdf": "w04_invoice_01.pdf"
+  },
+  {
+   "name": "invoice_altered_duplicate",
+   "pdf": "w04_invoice_dup_27.pdf"
+  },
+  {
+   "name": "financial_statement",
+   "pdf": "w04_statement_01.pdf"
+  },
+  {
+   "name": "bank_flow_crosspage",
+   "pdf": "w04_bankflow_01.pdf"
+  }
+ ],
+ "claims": "One demo proves the CHAIN works on synthetic inputs; it proves nothing about production business accuracy (order W05.4)."
+}
