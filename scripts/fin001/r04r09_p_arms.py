@@ -154,11 +154,30 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
 
     rc = f09.ensure()
     if rc != 0:
-        rec["ensure_rc"] = rc
-        rec["error"] = "server ensure failed"
-        OUT_DIR.joinpath(f"R04R09_{arm}.json").write_text(
-            json.dumps(rec, indent=1), encoding="utf-8")
-        raise SystemExit(f"ensure failed rc={rc}")
+        # f09's gate waits for the MANAGED parse-server log (doclib.parse-server.stderr.log),
+        # which only managed tiers spawn. Basic-tier parses load ONNX sessions lazily inside
+        # the API server's parse workers (historical 1659.5s included those lazy loads too).
+        # Equivalent-strength fallback for isolated basic-tier arms: live endpoint pid +
+        # parse workers started in the generation's own doclib.log.
+        ep = f09._endpoint()
+        pid = ep.get("pid") if isinstance(ep, dict) else None
+        workers = False
+        main_log = home / "logs" / "doclib.log"
+        if main_log.exists():
+            workers = "Parse worker 0 started" in main_log.read_text(encoding="utf-8", errors="replace")
+        if pid and f09._pid_alive(pid) and workers:
+            rc = 0
+            rec["readiness_gate"] = "FALLBACK: live endpoint pid + parse-worker start (managed parse-server log never exists for basic-only isolated homes; lazy model load is part of the measured arm, as in the historical run)"
+        else:
+            rec["ensure_rc"] = rc
+            rec["error"] = "server ensure failed (no fallback conditions either)"
+            try:
+                f09.stop()
+            except Exception:
+                pass
+            OUT_DIR.joinpath(f"R04R09_{arm}.json").write_text(
+                json.dumps(rec, indent=1), encoding="utf-8")
+            raise SystemExit(f"ensure failed rc={rc}")
 
     # client env must match the server's home
     os.environ["MINERU_HOME"] = str(home)
