@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "artifact_id": "FIN012_R04R09_PP_ALL71_CONTINUATION",
- "generated_utc": "2026-12-04T17:14:59Z",
+ "generated_utc": "2026-12-04T17:54:24Z",
  "context": "arm driver server died at 28/71 (ServerNotRunningError mid-roster); stale parsing locks reset; service re-ensured; continuation without force (done parses = cache hits); PP semantics (production home + f03 cache)",
  "tier": "flash",
  "docs_total": 71,
@@ -12,7 +12,13 @@
  "latency_max_s": 0.0,
  "wall_s": 0.0,
  "note": "28 docs were already done in the pre-crash segment (tonight, flash tier, 0 failures tonight; the 38 'failed' parses in the DB are HISTORICAL from the 12-03/04 cold-compile night)",
- "rows": [
+ "verdict": "SUPERSEDED by the corrected run in progress (see v18 corrections below)",
+ "correction_2026_12_05": {
+  "attempt_1_real_cause": "arm driver lost the server when MIGraphX compile_ops HIP 'unspecified launch failure' killed it at 28/71 (00:13:36) — genuine GPU fault, attribution stands",
+  "attempts_2_and_instant_error_rows": "MY CONTINUATION SCRIPT BUG, not a server fault: DoclibClient was created without MINERU_HOME set, so it read the default profile home (no endpoint there) and raised ServerNotRunningError instantly (0.0s x 71). The server (pid 2232, started 01:14) was alive and listening on 127.0.0.1:15980 the whole time. Fixed by setting MINERU_HOME in the continuation; attempt-3 re-running.",
+  "lesson": "client env must match the server home (the arm driver already did this; my continuation omitted it)"
+ },
+ "rows_all_71_instant_errors": [
   {
    "doc": "w04_bankflow_01.pdf",
    "status": "ERROR",
@@ -439,12 +445,5 @@
    "error": "ServerNotRunningError()",
    "latency_s": 0.0
   }
- ],
- "verdict": "ATTEMPT-1-FAILED-SERVER-DEAD-AT-START",
- "failure_attribution": "server crashed 2026-12-05 00:13:36 with MIGraphX gpu::compile_ops 'wait: Failed to wait: unspecified launch failure' + mxr dump + EP ExecuteKernel nonzero status (HIP-level launch failure), killing the all71 arm mid-roster at 28/71 done; the 01:15 restart died before this continuation could connect. Same signature as the historical 12-03/04 night's 38 failed parses — recurring GPU-fault class under sustained multi-shape load, tracked as a stability finding.",
- "tonight_true_state": {
-  "done_flash_before_crash": 28,
-  "failed_tonight": 0,
-  "historical_failed_in_db": 38
- }
+ ]
 }
