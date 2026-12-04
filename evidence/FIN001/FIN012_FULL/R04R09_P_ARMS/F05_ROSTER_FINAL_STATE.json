@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_F05_ROSTER_FINAL_STATE",
+ "generated_local": "2026-12-05T03:33+08:00",
+ "roster": {
+  "total": 71,
+  "parsed_done_w04": 39,
+  "completion": "39/71",
+  "first_attempt_crash_at": "28/71 (MIGraphX compile_ops HIP unspecified launch failure 00:13:36)",
+  "attempts_2_3": "client-env bug fixed; attempt-3 parsed ~2-4 more docs before throughput collapse"
+ },
+ "throughput_degradation_finding": {
+  "baseline": "23:04 U2 crosstab: 7 pages / 40.3s = 0.17 page/s whole-doc (warm cache, flash tier)",
+  "degraded": "03:11 model_list infer: 10 pages / 966.3s = 0.010 page/s (~17x slower), warm cache, post-fault",
+  "restart_test": "server restart (03:30, fresh pid 18276) did NOT recover: 4-page bankflow still parsing >270s",
+  "attribution": "post-HIP-fault GPU/driver-level performance degradation; process restart insufficient; host-level reset (reboot) NOT performed autonomously (owner decision); track as stability blocker candidate MB-DEG",
+  "consequence": "71-doc roster NOT completed this window; deep-run completion deferred to a healthy-service window"
+ },
+ "u_matrix": {
+  "U0_all_full": "P0 evidence 2260.2s (36 compiles)",
+  "U1_all_skip": "P1 evidence 577.5s (-74.4%)",
+  "U2_measured_policy": "PP v1.8 rerun 40.3s / 0 compiles / 56x vs P0 (prewarm-cache + skip-on-miss semantics); full-bench offline prewarm tier NOT re-run (P4 NOT_RUN)"
+ }
+}
