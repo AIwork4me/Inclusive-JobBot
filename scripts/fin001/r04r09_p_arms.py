@@ -64,7 +64,14 @@ def junction_models(home: pathlib.Path) -> None:
 def prepare_isolated(name: str) -> pathlib.Path:
     home = REPO / ".runtime/fin001" / f"r04r_home_{name}"
     if home.exists():
-        shutil.rmtree(home)
+        for attempt in range(4):
+            try:
+                shutil.rmtree(home)
+                break
+            except PermissionError:
+                if attempt == 3:
+                    raise
+                time.sleep(8)  # previous generation's children may still be releasing log handles
     home.mkdir(parents=True)
     junction_models(home)
     (home / "migx_cache").mkdir()
