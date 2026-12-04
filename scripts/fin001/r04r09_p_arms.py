@@ -56,7 +56,7 @@ def junction_models(home: pathlib.Path) -> None:
         return
     src = r"C:\Users\Rocm\Desktop\Job\Inclusive-JobBot\.runtime\mineru\models"
     r = subprocess.run(["cmd", "/c", "mklink", "/J", str(models), src],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(f"models junction failed: {r.stdout} {r.stderr}")
 
