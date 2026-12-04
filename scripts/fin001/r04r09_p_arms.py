@@ -169,6 +169,10 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
     cache_dir = pathlib.Path(f09.ENV["FIN012_MIGX_CACHE_DIR"]) if arm != "PP" \
         else REPO / ".runtime/fin001/f03_migx_cache"
     install_fresh_home_tolerances(f09)
+    rec_killed = _kill_leftover_doclib_processes()
+    if rec_killed:
+        print(f"[{arm}] killed {rec_killed} leftover doclib process(es) before start", flush=True)
+        time.sleep(2)
     mxr_before = {p.name for p in cache_dir.iterdir()} if cache_dir.exists() else set()
 
     rec = {"schema_version": 1, "artifact_id": "FIN012_R04R09_P_ARM",
@@ -205,11 +209,11 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
                 json.dumps(rec, indent=1), encoding="utf-8")
             raise SystemExit(f"ensure failed rc={rc}")
 
-    # Enable the local managed parse engine for isolated homes: the doclib KV
-    # config lives in the DB 'config' table (production home carries
-    # parse_server.local.mode=managed there; config.yaml alone is NOT the source
-    # for this key). config_svc.get() reads the DB live, so a direct WAL insert
-    # after server start takes effect without restart.
+    # Enable the local managed parse engine for isolated homes. The enabling KV
+    # lives in the DB 'config' table AND app.py only spawns the managed
+    # parse-server when it reads mode=managed AT STARTUP. So: boot once to
+    # create the DB, set the KV, restart; then wait for the managed engine's
+    # own ONNX readiness (the f09 gate criterion, generous budget).
     if arm != "PP":
         import sqlite3 as _sq
         _db = _sq.connect(str(home / "doclib.db"))
@@ -217,6 +221,29 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
         _db.commit()
         _db.close()
         rec["local_engine_kv_set"] = True
+        f09.stop()
+        rc2 = f09.ensure()
+        rec["ensure_rc_after_engine_enable"] = rc2
+        # wait for managed engine ONNX readiness (ocr_det/ocr_rec/layout/seal_det)
+        t0e = time.perf_counter()
+        engine_ready = False
+        while time.perf_counter() - t0e < 900:
+            kinds = f09._session_kinds_since(0)
+            if {"ocr_det", "ocr_rec", "layout", "seal_det"} <= kinds:
+                engine_ready = True
+                break
+            time.sleep(10)
+        rec["managed_engine_ready"] = engine_ready
+        rec["managed_engine_wait_s"] = round(time.perf_counter() - t0e, 1)
+        if not engine_ready:
+            rec["error"] = "managed parse engine did not become ready in 900s"
+            try:
+                f09.stop()
+            except Exception:
+                pass
+            OUT_DIR.joinpath(f"R04R09_{arm}.json").write_text(
+                json.dumps(rec, indent=1), encoding="utf-8")
+            raise SystemExit("engine not ready")
 
     # client env must match the server's home
     os.environ["MINERU_HOME"] = str(home)
