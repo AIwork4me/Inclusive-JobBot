@@ -68,6 +68,9 @@ def prepare_isolated(name: str) -> pathlib.Path:
     home.mkdir(parents=True)
     junction_models(home)
     (home / "migx_cache").mkdir()
+    # production config carries parse_server.local.mode=managed (without it the
+    # fresh-home default DISABLES the local parse engine -> no_engine failures)
+    shutil.copy2(REAL_HOME / "config.yaml", home / "config.yaml")
     return home
 
 
