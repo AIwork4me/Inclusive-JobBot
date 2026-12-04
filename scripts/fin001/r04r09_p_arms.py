@@ -85,6 +85,36 @@ def patch_f09(f09, home: pathlib.Path, extra_env: dict | None) -> None:
     f09.ENV = env
 
 
+def install_fresh_home_tolerances(f09) -> None:
+    """A brand-new isolated HOME has no doclib.db yet; sqlite would create an
+    empty file and f09's status()/recover() would crash on 'no such table'.
+    Wrap both: missing/uninitialized db == nothing running, nothing to recover."""
+    import sqlite3
+    _orig_status, _orig_recover = f09.status, f09.recover
+
+    def tolerant_status():
+        try:
+            return _orig_status()
+        except sqlite3.OperationalError:
+            ep = f09._endpoint()
+            pid = ep.get("pid") if isinstance(ep, dict) else None
+            return {"utc": utc(), "endpoint": ep or "absent",
+                    "endpoint_pid_alive": f09._pid_alive(pid) if isinstance(pid, int) else None,
+                    "parses": "db-not-initialized", "stale_parsing": []}
+
+    def tolerant_recover(rec):
+        try:
+            return _orig_recover(rec)
+        except sqlite3.OperationalError:
+            for lock in (f09.CWD_LOCK, f09.DBLOCK):
+                if lock.exists():
+                    lock.unlink()
+                    rec["recovered"].append(f"removed stale lock {lock.name}")
+
+    f09.status = tolerant_status
+    f09.recover = tolerant_recover
+
+
 def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
             docs: str = "crosstab_01") -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -112,6 +142,7 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
 
     cache_dir = pathlib.Path(f09.ENV["FIN012_MIGX_CACHE_DIR"]) if arm != "PP" \
         else REPO / ".runtime/fin001/f03_migx_cache"
+    install_fresh_home_tolerances(f09)
     mxr_before = {p.name for p in cache_dir.iterdir()} if cache_dir.exists() else set()
 
     rec = {"schema_version": 1, "artifact_id": "FIN012_R04R09_P_ARM",
