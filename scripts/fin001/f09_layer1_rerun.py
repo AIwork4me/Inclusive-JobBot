@@ -174,11 +174,13 @@ def main() -> int:
             t = canon.get(r["task_id"], {})
             correct = None
             got_vals = {e["field"]: e.get("value") for e in r["evidence"]}
-            exp_vals = {e["field"]: e.get("expected") for e in t.get("required_evidence", [])}
+            exp_vals = t.get("answers", {})
             if exp_vals:
-                correct = all(
-                    got_vals.get(f) is not None and R.norm(got_vals.get(f)) == R.norm(v)
-                    for f, v in exp_vals.items() if v is not None)
+                pairs = [(f, v) for f, v in exp_vals.items() if v is not None]
+                if pairs:
+                    correct = all(
+                        got_vals.get(f) is not None and R.norm(got_vals.get(f)) == R.norm(v)
+                        for f, v in pairs)
             out.append({**r, "oracle_correct": correct})
         (OUT_DIR / "SCORED.jsonl").write_text(
             "\n".join(json.dumps(x, ensure_ascii=False) for x in out) + "\n", encoding="utf-8")
