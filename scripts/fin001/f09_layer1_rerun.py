@@ -27,7 +27,7 @@ import f08_isolated_runner as R  # noqa: E402
 
 ROSTER_P = REPO / "datasets/FIN001/fin012/AGENT_FIRST_300_TASK_ROSTER.jsonl"
 ORACLE_P = REPO / "datasets/FIN001/fin012/AGENT_FIRST_ORACLE_LOCK.json"
-PARSE_INDEX_P = REPO / "evidence/FIN001/FIN012_FULL/W04_AGENT_FIRST/PARSE_INDEX.json"
+PARSE_INDEX_P = REPO / "evidence/FIN001/FIN012_FULL/F09_LAYER1_ISOLATED/PARSE_INDEX_FROM_DB.json"
 OUT_DIR = REPO / "evidence/FIN001/FIN012_FULL/F09_LAYER1_ISOLATED"
 RESULTS_P = OUT_DIR / "AGENT_FIRST_ABCD_E_RESULTS.jsonl"
 
@@ -168,7 +168,7 @@ def main() -> int:
         canon = {c["task_id"]: c for c in oracle["canonical_answers"]}
         out = []
         for r in rows:
-            if r.get("status") == "NOT_RUN":
+            if r.get("status") != "done" or "evidence" not in r:
                 out.append(r)
                 continue
             t = canon.get(r["task_id"], {})
@@ -205,6 +205,7 @@ def main() -> int:
     # ---- execution ----
     R.install_oracle_guard(ORACLE_P)
     index_raw = json.loads(PARSE_INDEX_P.read_text(encoding="utf-8"))
+    index_raw = index_raw.get("index", index_raw)   # DB-built files nest under "index"
     index = {k: v for k, v in index_raw.items()
              if isinstance(v, dict) and v.get("short_id")}
     tasks_all = R.load_roster(ROSTER_P)
@@ -214,6 +215,8 @@ def main() -> int:
         tasks = tasks[:args.limit]
     print(f"parsed-doc-complete tasks: {len(tasks)}/{len(tasks_all)}", flush=True)
 
+    import os
+    os.environ.setdefault("MINERU_HOME", str(REPO / ".runtime/mineru/home"))
     from mineru.doclib import DoclibClient
     client = DoclibClient()
     tok = R.Tok()

@@ -27,6 +27,8 @@ def utc() -> str:
 
 
 def main() -> int:
+    import os
+    os.environ.setdefault("MINERU_HOME", str(REPO / ".runtime/mineru/home"))
     from mineru.doclib import base, DoclibClient
     client = DoclibClient()
     rows = []
