@@ -189,6 +189,19 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
                 json.dumps(rec, indent=1), encoding="utf-8")
             raise SystemExit(f"ensure failed rc={rc}")
 
+    # Enable the local managed parse engine for isolated homes: the doclib KV
+    # config lives in the DB 'config' table (production home carries
+    # parse_server.local.mode=managed there; config.yaml alone is NOT the source
+    # for this key). config_svc.get() reads the DB live, so a direct WAL insert
+    # after server start takes effect without restart.
+    if arm != "PP":
+        import sqlite3 as _sq
+        _db = _sq.connect(str(home / "doclib.db"))
+        _db.execute("INSERT OR REPLACE INTO config (key, value) VALUES ('parse_server.local.mode', 'managed')")
+        _db.commit()
+        _db.close()
+        rec["local_engine_kv_set"] = True
+
     # client env must match the server's home
     os.environ["MINERU_HOME"] = str(home)
     from mineru.doclib import DoclibClient
