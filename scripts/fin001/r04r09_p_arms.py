@@ -61,17 +61,33 @@ def junction_models(home: pathlib.Path) -> None:
         raise RuntimeError(f"models junction failed: {r.stdout} {r.stderr}")
 
 
+def _kill_leftover_doclib_processes() -> int:
+    """f09.stop() shuts the API server, but spawned parse workers can outlive
+    it and keep log/db handles (observed: multiprocessing spawn child kept
+    compiling after 'server stopped'). Campaign context: no other mineru
+    doclib server is legitimately running during R04R arms."""
+    r = subprocess.run(
+        ["powershell", "-NoProfile", "-Command",
+         "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
+         "Where-Object { $_.CommandLine -match 'mineru.doclib.app' } | "
+         "ForEach-Object { Stop-Process -Id $_.ProcessId -Force; $_.ProcessId }"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    pids = [p.strip() for p in r.stdout.split() if p.strip().isdigit()]
+    return len(pids)
+
+
 def prepare_isolated(name: str) -> pathlib.Path:
     home = REPO / ".runtime/fin001" / f"r04r_home_{name}"
     if home.exists():
         for attempt in range(4):
+            killed = _kill_leftover_doclib_processes()
             try:
                 shutil.rmtree(home)
                 break
             except PermissionError:
                 if attempt == 3:
                     raise
-                time.sleep(8)  # previous generation's children may still be releasing log handles
+                time.sleep(8)  # children may still be releasing handles
     home.mkdir(parents=True)
     junction_models(home)
     (home / "migx_cache").mkdir()
