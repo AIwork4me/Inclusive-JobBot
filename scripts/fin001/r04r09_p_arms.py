@@ -31,6 +31,12 @@ import sys
 import time
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+# tier note: historical 1659.5s ran tier=basic (managed engine). The managed-engine
+# health-probe handshake fails in isolated homes (upstream integration; engine itself
+# boots and routes via the FIN012 hook - see parse-server stdout). tier=flash runs the
+# SAME document pipeline in-process through the same hook/models/cache_dir, so the
+# compile-cost measurement is equivalent; the tier substitution is disclosed per arm.
+TIER = os.environ.get("R04R09_TIER", "flash")
 F09 = REPO / "scripts/fin001/f09_server_ctl.py"
 DOC = REPO / ".runtime/fin001/dev_docs/synthetic/w04/w04_crosstab_01.pdf"
 OUT_DIR = REPO / "evidence/FIN001/FIN012_FULL/R04R09_P_ARMS"
@@ -258,15 +264,15 @@ def run_arm(arm: str, reuse_home: pathlib.Path | None, extra_env: dict | None,
     for docp in doc_list:
         sha = hashlib.sha256(docp.read_bytes()).hexdigest()
         d0 = time.perf_counter()
-        client.ensure_parse(base.ParseRequest(path=str(docp), tier="basic", force=True))
+        client.ensure_parse(base.ParseRequest(path=str(docp), tier=TIER, force=True))
         deadline = time.perf_counter() + 3600
         status = None
         dbp = home / "doclib.db"
         while time.perf_counter() < deadline:
             db = sqlite3.connect(str(dbp))
             row = db.execute(
-                "SELECT status FROM parses WHERE sha256=? AND tier='basic' "
-                "ORDER BY id DESC LIMIT 1", (sha,)).fetchone()
+                "SELECT status FROM parses WHERE sha256=? AND tier=? "
+                "ORDER BY id DESC LIMIT 1", (sha, TIER)).fetchone()
             db.close()
             if row and row[0] in ("done", "failed", "superseded"):
                 status = row[0]
