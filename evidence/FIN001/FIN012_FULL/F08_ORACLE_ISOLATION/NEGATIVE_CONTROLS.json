@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "artifact_id": "FIN012_F08_ORACLE_ISOLATION_NEGATIVE_CONTROLS",
+ "generated_utc": "2026-12-04T13:59:47Z",
+ "order_ref": "missions/FIN012/MISSION_ORDER_V1_8_FINAL_OVERNIGHT.md F08.1",
+ "runner": "scripts/fin001/f08_isolated_runner.py (GT-stripped)",
+ "hermetic": "FakeClient; no service; no GPU; deterministic",
+ "results": {
+  "T1_mutate_expected": {
+   "pass": true,
+   "digest_orig": "a001feb8d9586b42",
+   "digest_mut": "a001feb8d9586b42"
+  },
+  "T2_delete_oracle": {
+   "pass": true,
+   "note": "runner executed with oracle artifact deleted; guard installed against the (absent) path"
+  },
+  "T3_mutate_expected_action": {
+   "pass": true,
+   "action": {
+    "action": "ANSWER",
+    "conflict": null,
+    "abstained": false,
+    "abstain_class": null
+   }
+  },
+  "T4_swap_amounts": {
+   "pass": true,
+   "reads_orig": 2,
+   "reads_swapped": 2
+  },
+  "T5_oracle_mutation_changes_scores": {
+   "pass": true,
+   "orig": "CORRECT",
+   "mutated": "INCORRECT"
+  },
+  "T6_oracle_unreadable": {
+   "pass": true,
+   "runner_opened_oracle": false,
+   "direct_blocked": true,
+   "static_gt_free": true
+  }
+ },
+ "verdict": "PASS"
+}
