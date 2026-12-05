@@ -86,47 +86,46 @@ def activate(cache_dir_env="FIN012_MIGX_CACHE_DIR"):
             "slanet": "MIGraphX PARSE_TILE dynamic shape (FIN011 B03; F04)",
         }
 
-        # ---- FA02: measured tuning-policy matrix gate -----------------------
-        # The production route must consult the frozen F02 decision artifact
-        # (TUNING_POLICY_DECISION.json). Review-pending models (REVIEW_FLAGGED_*
-        # verdicts: 3x ocr_rec cells + table_cls@224, numeric envelope above
-        # the preregistered gate) are STRICTLY rejected from GPU production
-        # admission until the semantic-quality review passes (FA03). Failure
-        # to load/validate the artifact fails the whole hook (fail-closed to
-        # MinerU CPU defaults), never a silent GPU admission.
-        import json as _json
+        # ---- AS02: per-inference admission via the Performance Manager ------
+        # Every ACTUAL inference is admitted on (model sha256, actual tensor
+        # shape, precision, approved policy cell) by the RuntimeAdmissionGuard
+        # from the installed mineru_rocm wheel (>= 1.2.0rc4). Without the
+        # guard the hook fails closed: NO EP admission at all (name-only
+        # admission is forbidden). Review-pending models remain strictly CPU;
+        # unknown shapes route CPU-isolated and are recorded (never
+        # auto-approved); Full/Skip MXR caches live in disjoint namespaces so
+        # a skip-admitted run can never load a full-policy-compiled MXR.
+        try:
+            from mineru_rocm.radeon_ep_perf.runtime_guard import (
+                RuntimeAdmissionGuard)
+            from mineru_rocm.radeon_ep_perf.guarded_session import (
+                GuardedSession)
+        except ImportError as _ie:
+            raise RuntimeError(
+                "AS02: mineru_rocm radeon_ep_perf guard unavailable "
+                f"({_ie!r}); per-inference admission impossible - refusing "
+                "any EP admission (fail-closed)")
 
         _policy_path = os.environ.get("FIN012_POLICY_ARTIFACT") or str(
             pathlib.Path(os.environ.get("MINERU_HOME", "."))
             / "policy" / "TUNING_POLICY_DECISION.json")
 
         def _load_policy():
-            p = pathlib.Path(_policy_path)
-            raw = p.read_bytes()
-            import hashlib as _hl
-            sha = _hl.sha256(raw).hexdigest()
-            pin = p.with_suffix(".sha256")
-            if pin.exists():
-                want = pin.read_text(encoding="utf-8").strip()
-                if sha != want:
-                    raise RuntimeError(
-                        f"policy artifact sha mismatch at {p} "
-                        f"({sha[:16]}.. != pin {want[:16]}..)")
-            d = _json.loads(raw.decode("utf-8"))
-            cells = {}
-            for dec in d.get("decisions", []):
-                if isinstance(dec.get("bucket"), list):
-                    cells[(dec["model"], tuple(dec["bucket"]))] = dec["verdict"]
-            return sha, cells
+            """Load via the manager guard: pin-checked, strict-verdict,
+            per-cell semantics (AS02)."""
+            _home = pathlib.Path(os.environ.get("MINERU_HOME", "."))
+            return RuntimeAdmissionGuard.load(
+                _policy_path, _cache_dir,
+                ledger_path=_home / "policy" / "runtime_admissions.jsonl")
 
-        _policy_sha, _policy_cells = _load_policy()
+        _guard = _load_policy()
+        _policy_sha = _guard.matrix.artifact_sha256
+        _policy_cells = {(m, b): c.verdict.value
+                         for (m, b), c in _guard.matrix._cells.items()}
         _REVIEW = "REVIEW_FLAGGED_SKIP_BENCHMARK_OFFLINE"
-        _VALID = {"FULL_BENCHMARK_OFFLINE", "SKIP_BENCHMARK_OFFLINE",
-                  "SKIP_BENCHMARK_ON_DEMAND", "REUSE_EXISTING_QUALIFIED_CACHE"}
 
         def _model_review_pending(name):
-            v = [v for (m, _b), v in _policy_cells.items() if m == name]
-            return bool(v) and all(x == _REVIEW for x in v)
+            return _guard.matrix.model_review_pending(name)
 
         def _model_name(kind, model_path):
             p = str(model_path).lower().replace("\\", "/")
@@ -153,31 +152,92 @@ def activate(cache_dir_env="FIN012_MIGX_CACHE_DIR"):
 
         from mineru.model.runtime import onnx as _mo
 
+        _sha_cache: dict = {}
+
+        def _model_sha16(model_path):
+            """Model identity binding: sha256 of the actual ONNX file,
+            cached per (path, mtime, size)."""
+            p = pathlib.Path(model_path)
+            try:
+                st = p.stat()
+                key = (str(p), st.st_mtime_ns, st.st_size)
+                hit = _sha_cache.get(key)
+                if hit:
+                    return hit
+                import hashlib as _hl
+                h = _hl.sha256()
+                with open(p, "rb") as _f:
+                    for _chunk in iter(lambda: _f.read(1 << 20), b""):
+                        h.update(_chunk)
+                val = h.hexdigest()[:16]
+                _sha_cache[key] = val
+                return val
+            except OSError:
+                return "unavailable"
+
+        def _thread_opts(source):
+            """Fresh SessionOptions carrying the caller's thread settings
+            (provider attachment cannot be reused across sessions)."""
+            t = _ort.SessionOptions()
+            if source is not None:
+                for attr in ("intra_op_num_threads", "inter_op_num_threads",
+                             "log_severity_level"):
+                    v = getattr(source, attr, None)
+                    if v is not None:
+                        setattr(t, attr, v)
+            return t
+
+        def _record_decision(adm):
+            if adm is None:
+                return
+            _STATUS.setdefault("admissions", []).append(adm.as_dict())
+            if len(_STATUS["admissions"]) > 400:
+                del _STATUS["admissions"][:200]
+
         def _create(model_path, **kwargs):
             kind = kwargs.get("model_kind") or ""
-            sopt = kwargs.get("sess_options") or _ort.SessionOptions()
+            src_opts = kwargs.get("sess_options")
             if kind in _EP_KINDS:
                 name = _model_name(kind, model_path)
                 if name in _review_models:
-                    s = _ort.InferenceSession(str(model_path), sopt,
-                                              providers=["CPUExecutionProvider"])
-                    why = (f"policy matrix { _policy_sha[:8] }: {name} "
+                    s = _ort.InferenceSession(
+                        str(model_path), _thread_opts(src_opts),
+                        providers=["CPUExecutionProvider"])
+                    why = (f"policy matrix {_policy_sha[:8]}: {name} "
                            "REVIEW_FLAGGED (FA02 strict production rejection)")
                     _STATUS["routes"].append(
                         (str(model_path)[-44:], kind, "CPUExecutionProvider",
                          f"explicit: {why}"))
                     _log(f"{kind} ({name}): CPU explicit ({why})")
                     return s
-                sopt.add_provider_for_devices(
-                    [_dev], {"cache_dir": _cache_dir})
-                s = _ort.InferenceSession(str(model_path), sopt)
+                # AS02 guarded session: per-inference admission on the ACTUAL
+                # tensor shape; EP sessions bind to the verdict's OWN cache
+                # namespace (Full/Skip never share a directory).
+                sha16 = _model_sha16(model_path)
+
+                def _cpu_factory():
+                    return _ort.InferenceSession(
+                        str(model_path), _thread_opts(src_opts),
+                        providers=["CPUExecutionProvider"])
+
+                def _ep_factory(ns):
+                    so = _thread_opts(src_opts)
+                    so.add_provider_for_devices([_dev], {"cache_dir": ns})
+                    return _ort.InferenceSession(str(model_path), so)
+
+                gs = GuardedSession(_guard, name, sha16,
+                                    _cpu_factory, _ep_factory,
+                                    on_decision=_record_decision)
                 _STATUS["routes"].append(
-                    (str(model_path)[-44:], kind, "AMDGPUExecutionProvider+cache_dir",
-                     s.get_providers()[0]))
-                _log(f"{kind}: {s.get_providers()[0]} (cache_dir on)")
-                return s
-            s = _ort.InferenceSession(str(model_path), sopt,
-                                      providers=["CPUExecutionProvider"])
+                    (str(model_path)[-44:], kind,
+                     "GuardedSession(per-inference admission)",
+                     f"sha16={sha16} policy={_policy_sha[:8]}"))
+                _log(f"{kind} ({name}): guarded per-inference admission "
+                     f"(sha16={sha16}, policy {_policy_sha[:8]}..)")
+                return gs
+            s = _ort.InferenceSession(
+                str(model_path), _thread_opts(src_opts),
+                providers=["CPUExecutionProvider"])
             why = _BLOCKED.get(kind, "not in the FIN01.2 admission set")
             _STATUS["routes"].append(
                 (str(model_path)[-44:], kind, "CPUExecutionProvider", f"explicit: {why}"))
