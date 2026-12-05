@@ -28,8 +28,8 @@ import f08_isolated_runner as R  # noqa: E402
 ROSTER_P = REPO / "datasets/FIN001/fin012/AGENT_FIRST_300_TASK_ROSTER.jsonl"
 ORACLE_P = REPO / "datasets/FIN001/fin012/AGENT_FIRST_ORACLE_LOCK.json"
 PARSE_INDEX_P = REPO / "evidence/FIN001/FIN012_FULL/F09_LAYER1_ISOLATED/PARSE_INDEX_FROM_DB.json"
-OUT_DIR = REPO / "evidence/FIN001/FIN012_FULL/F09_LAYER1_ISOLATED"
-RESULTS_P = OUT_DIR / "AGENT_FIRST_ABCD_E_RESULTS.jsonl"
+OUT_DIR_DEFAULT = REPO / "evidence/FIN001/FIN012_FULL/F09_LAYER1_ISOLATED"
+RESULTS_P = OUT_DIR_DEFAULT / "AGENT_FIRST_ABCD_E_RESULTS.jsonl"
 
 
 def utc() -> str:
@@ -158,7 +158,18 @@ def main() -> int:
     ap.add_argument("--arms", nargs="*", default=list("ABCDE"))
     ap.add_argument("--limit", type=int, default=0, help="cap tasks (0=all parsed)")
     ap.add_argument("--score", action="store_true")
+    ap.add_argument("--out-dir", default=None,
+                    help="alternate evidence dir (AS03 re-runs MUST NOT "
+                         "overwrite the sealed F09 artifacts)")
     args = ap.parse_args()
+    global OUT_DIR, RESULTS_P
+    if args.out_dir:
+        OUT_DIR = pathlib.Path(args.out_dir)
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        RESULTS_P = OUT_DIR / "AGENT_FIRST_ABCD_E_RESULTS.jsonl"
+    else:
+        OUT_DIR = OUT_DIR_DEFAULT
+        RESULTS_P = OUT_DIR / "AGENT_FIRST_ABCD_E_RESULTS.jsonl"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     if args.score:
