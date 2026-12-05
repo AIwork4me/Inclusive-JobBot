@@ -1,0 +1,163 @@
+{
+ "artifact": "AS04_FULL_CONSUMER_ACCEPTANCE",
+ "started_local": "2026-12-05T22:45:36",
+ "rule_version": "fin001-as04-v1",
+ "consumer_artifact": {
+  "package": "mineru-rocm",
+  "version": "1.2.0rc4",
+  "policy_sha16": "b1c60470df44b65f"
+ },
+ "chain": [
+  {
+   "step": "parse",
+   "doc": "contract",
+   "path": "C:\\Users\\Rocm\\Desktop\\Job\\Inclusive-JobBot\\.runtime\\fin001\\dev_docs\\synthetic\\w04\\w04_contract_01.pdf",
+   "local_sha256": "6aa6b56f0d8fb992f5b508349954a691a28711703a0932bae7023c987c442aed",
+   "parse_sha256": "6aa6b56f0d8fb992f5b508349954a691a28711703a0932bae7023c987c442aed",
+   "short_id": "6aa6b56",
+   "status": "done",
+   "identity_bound": true,
+   "wall_s": 10.0
+  },
+  {
+   "step": "parse",
+   "doc": "supplemental_agreement",
+   "path": "C:\\Users\\Rocm\\Desktop\\Job\\Inclusive-JobBot\\.runtime\\fin001\\dev_docs\\synthetic\\w02\\w02_contract_16p.pdf",
+   "local_sha256": "7985d30ae11621de3ddeee8b9d7bf63d0ea8d7a19e12924e1fa1797d21df616c",
+   "parse_sha256": "7985d30ae11621de3ddeee8b9d7bf63d0ea8d7a19e12924e1fa1797d21df616c",
+   "short_id": "7985d30",
+   "status": "done",
+   "identity_bound": true,
+   "wall_s": 10.0
+  },
+  {
+   "step": "parse",
+   "doc": "invoice",
+   "path": "C:\\Users\\Rocm\\Desktop\\Job\\Inclusive-JobBot\\.runtime\\fin001\\dev_docs\\synthetic\\w04\\w04_invoice_01.pdf",
+   "local_sha256": "d94f301ad1feff066faf8c4e1d893a8fd86b331073daa9c4932be61183707624",
+   "parse_sha256": "d94f301ad1feff066faf8c4e1d893a8fd86b331073daa9c4932be61183707624",
+   "short_id": "d94f301",
+   "status": "done",
+   "identity_bound": true,
+   "wall_s": 5.0
+  },
+  {
+   "step": "parse",
+   "doc": "conflict_invoice",
+   "path": "C:\\Users\\Rocm\\Desktop\\Job\\Inclusive-JobBot\\.runtime\\fin001\\dev_docs\\synthetic\\w04\\w04_invoice_dup_27.pdf",
+   "local_sha256": "01fb1ffef45d0cca2d7f51a8eeb3065058262851a11c3fc9264f49c91d159649",
+   "parse_sha256": "01fb1ffef45d0cca2d7f51a8eeb3065058262851a11c3fc9264f49c91d159649",
+   "short_id": "01fb1ff",
+   "status": "done",
+   "identity_bound": true,
+   "wall_s": 5.0
+  },
+  {
+   "step": "parse",
+   "doc": "financial_statement",
+   "path": "C:\\Users\\Rocm\\Desktop\\Job\\Inclusive-JobBot\\.runtime\\fin001\\dev_docs\\synthetic\\w04\\w04_statement_01.pdf",
+   "local_sha256": "1a948cf4b2d64c421dd0d07f1d7dd3bedd76ce03620d94d0dcda8758170b54b8",
+   "parse_sha256": "1a948cf4b2d64c421dd0d07f1d7dd3bedd76ce03620d94d0dcda8758170b54b8",
+   "short_id": "1a948cf",
+   "status": "done",
+   "identity_bound": true,
+   "wall_s": 5.0
+  },
+  {
+   "step": "parse",
+   "doc": "crosspage_bankflow",
+   "path": "C:\\Users\\Rocm\\Desktop\\Job\\Inclusive-JobBot\\.runtime\\fin001\\dev_docs\\synthetic\\w04\\w04_bankflow_01.pdf",
+   "local_sha256": "cf5fc669689c0d660c66d8a1509d9d3cdcd693a732745d77e9253c5854284d60",
+   "parse_sha256": "cf5fc669689c0d660c66d8a1509d9d3cdcd693a732745d77e9253c5854284d60",
+   "short_id": "cf5fc66",
+   "status": "done",
+   "identity_bound": true,
+   "wall_s": 20.1
+  }
+ ],
+ "evidence_total": 972,
+ "ledger_truncation": "NONE (full ledger persisted)",
+ "locator_verification": {
+  "checked": 972,
+  "refetch_ok": 972,
+  "refetch_fail": 0
+ },
+ "identity_conflict_check": {
+  "invoice": {
+   "inv_no": "241284351733",
+   "date": "2026-05-16",
+   "seller": "样例设备（苏州）虚构厂",
+   "buyer": "示例商贸(北京)虚构公司",
+   "total": "5,875,665.93"
+  },
+  "duplicate": {
+   "inv_no": "241284351733",
+   "date": "2026-05-16",
+   "seller": "样例设备(苏州)虚构厂",
+   "buyer": "示例商贸(北京)虚构公司",
+   "total": "6,169,449.23"
+  },
+  "same_identity": true,
+  "identity": {
+   "inv_no": "241284351733"
+  },
+  "invoice_total": "5,875,665.93",
+  "duplicate_total": "6,169,449.23",
+  "typed_verdict": "VALUE_MISMATCH",
+  "CONFLICT": true
+ },
+ "field_validation": {
+  "checked": 11,
+  "correct": 11,
+  "wrong_count": 0,
+  "no_oracle_docs": [
+   "supplemental_agreement"
+  ],
+  "wrong_examples": []
+ },
+ "mutation_tests": [
+  {
+   "mutation": "missing_page",
+   "page": 1,
+   "detected": true
+  },
+  {
+   "mutation": "duplicate_page",
+   "duplicated_at_page": 2,
+   "identical_to_pages": [
+    1
+   ],
+   "detected": true
+  },
+  {
+   "mutation": "wrong_page_number",
+   "claimed": 99,
+   "true_page": 1,
+   "detected": true
+  },
+  {
+   "mutation": "wrong_field_swap",
+   "verdict": "TEXT_MISMATCH",
+   "detected": true
+  },
+  {
+   "mutation": "conflicting_identity",
+   "same_inv_no": true,
+   "typed_verdict": "VALUE_MISMATCH",
+   "detected": true
+  }
+ ],
+ "context_only": {
+  "amounts_found_per_doc": {
+   "contract": 154,
+   "supplemental_agreement": 240,
+   "invoice": 3,
+   "conflict_invoice": 1,
+   "financial_statement": 54,
+   "crosspage_bankflow": 520
+  },
+  "note": "regex hit counts are context only - success criterion is validated fields + locator re-fetch + mutation detection"
+ },
+ "verdict": "AS04_CONSUMER_ACCEPTANCE_PASS",
+ "captured_local": "2026-12-05T22:47:47"
+}
