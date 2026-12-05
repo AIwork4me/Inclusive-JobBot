@@ -86,12 +86,88 @@ def activate(cache_dir_env="FIN012_MIGX_CACHE_DIR"):
             "slanet": "MIGraphX PARSE_TILE dynamic shape (FIN011 B03; F04)",
         }
 
+        # ---- FA02: measured tuning-policy matrix gate -----------------------
+        # The production route must consult the frozen F02 decision artifact
+        # (TUNING_POLICY_DECISION.json). Review-pending models (REVIEW_FLAGGED_*
+        # verdicts: 3x ocr_rec cells + table_cls@224, numeric envelope above
+        # the preregistered gate) are STRICTLY rejected from GPU production
+        # admission until the semantic-quality review passes (FA03). Failure
+        # to load/validate the artifact fails the whole hook (fail-closed to
+        # MinerU CPU defaults), never a silent GPU admission.
+        import json as _json
+
+        _policy_path = os.environ.get("FIN012_POLICY_ARTIFACT") or str(
+            pathlib.Path(os.environ.get("MINERU_HOME", "."))
+            / "policy" / "TUNING_POLICY_DECISION.json")
+
+        def _load_policy():
+            p = pathlib.Path(_policy_path)
+            raw = p.read_bytes()
+            import hashlib as _hl
+            sha = _hl.sha256(raw).hexdigest()
+            pin = p.with_suffix(".sha256")
+            if pin.exists():
+                want = pin.read_text(encoding="utf-8").strip()
+                if sha != want:
+                    raise RuntimeError(
+                        f"policy artifact sha mismatch at {p} "
+                        f"({sha[:16]}.. != pin {want[:16]}..)")
+            d = _json.loads(raw.decode("utf-8"))
+            cells = {}
+            for dec in d.get("decisions", []):
+                if isinstance(dec.get("bucket"), list):
+                    cells[(dec["model"], tuple(dec["bucket"]))] = dec["verdict"]
+            return sha, cells
+
+        _policy_sha, _policy_cells = _load_policy()
+        _REVIEW = "REVIEW_FLAGGED_SKIP_BENCHMARK_OFFLINE"
+        _VALID = {"FULL_BENCHMARK_OFFLINE", "SKIP_BENCHMARK_OFFLINE",
+                  "SKIP_BENCHMARK_ON_DEMAND", "REUSE_EXISTING_QUALIFIED_CACHE"}
+
+        def _model_review_pending(name):
+            v = [v for (m, _b), v in _policy_cells.items() if m == name]
+            return bool(v) and all(x == _REVIEW for x in v)
+
+        def _model_name(kind, model_path):
+            p = str(model_path).lower().replace("\\", "/")
+            if "unet" in p:
+                return "table_unet"
+            if "table_cls" in p or "lchnet" in p:
+                return "table_cls"
+            if "slanet" in p:
+                return "slanet"
+            if "_rec_infer" in p or kind == "ocr_rec":
+                return "ocr_rec"
+            if "_det_infer" in p:
+                return "seal_det" if "seal" in p else "ocr_det"
+            if kind in ("ocr_det", "seal_det"):
+                return kind
+            return "table_cls" if kind == "table" else kind
+
+        _review_models = sorted(
+            m for m in {"ocr_rec", "table_cls", "table_unet", "ocr_det", "seal_det"}
+            if _model_review_pending(m))
+        _log(f"policy matrix {_policy_sha[:16]}.. loaded "
+             f"({len(_policy_cells)} cells); review-pending models -> CPU: "
+             f"{_review_models or 'none'}")
+
         from mineru.model.runtime import onnx as _mo
 
         def _create(model_path, **kwargs):
             kind = kwargs.get("model_kind") or ""
             sopt = kwargs.get("sess_options") or _ort.SessionOptions()
             if kind in _EP_KINDS:
+                name = _model_name(kind, model_path)
+                if name in _review_models:
+                    s = _ort.InferenceSession(str(model_path), sopt,
+                                              providers=["CPUExecutionProvider"])
+                    why = (f"policy matrix { _policy_sha[:8] }: {name} "
+                           "REVIEW_FLAGGED (FA02 strict production rejection)")
+                    _STATUS["routes"].append(
+                        (str(model_path)[-44:], kind, "CPUExecutionProvider",
+                         f"explicit: {why}"))
+                    _log(f"{kind} ({name}): CPU explicit ({why})")
+                    return s
                 sopt.add_provider_for_devices(
                     [_dev], {"cache_dir": _cache_dir})
                 s = _ort.InferenceSession(str(model_path), sopt)

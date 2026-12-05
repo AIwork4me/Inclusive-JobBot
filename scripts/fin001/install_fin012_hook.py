@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import pathlib
 import shutil
 import sys
@@ -51,12 +52,33 @@ def main(argv=None) -> int:
         return 1
     shutil.copyfile(SRC, DST)
     PTH.write_text("import fin012_amdgpu_hook\n", encoding="utf-8")
+
+    # FA02: deploy the frozen tuning-policy artifact next to the runtime home
+    # so the hook can gate review-pending models without a repo-path coupling.
+    # Source: the frozen F02 artifact in the MinerU-ROCm mission tree (env
+    # FIN012_POLICY_SRC overrides).
+    policy_src = pathlib.Path(os.environ.get("FIN012_POLICY_SRC") or (
+        REPO.parent / "MinerU-ROCm" / "missions" / "FIN012" / "evidence"
+        / "f02" / "TUNING_POLICY_DECISION.json"))
+    policy_dst_dir = (REPO / ".runtime" / "mineru" / "home" / "policy")
+    policy_dst = policy_dst_dir / "TUNING_POLICY_DECISION.json"
+    if policy_src.exists():
+        policy_dst_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(policy_src, policy_dst)
+        pin = hashlib.sha256(policy_dst.read_bytes()).hexdigest()
+        policy_dst.with_suffix(".sha256").write_text(pin, encoding="utf-8")
+        print("policy artifact:", policy_dst.name, pin[:16],
+              "(source", sha(policy_src)[:16] + ")")
+    else:
+        print("WARNING: policy artifact source not found:", policy_src)
+        print("         review-pending gating will fail closed at runtime")
     print("installed:")
     print("  ", DST.name, sha(DST)[:16], "(source", sha(SRC)[:16] + ")")
     print("  ", PTH.name)
     print("byte-identical:", sha(DST) == sha(SRC))
     print("activation: set FIN012_AMDGPU_ROUTE=1 (and unset FIN011_AMDGPU_ROUTE)")
     print("cache dir:   FIN012_MIGX_CACHE_DIR (default <MINERU_HOME>/migx_cache)")
+    print("policy:      FIN012_POLICY_ARTIFACT (default <MINERU_HOME>/policy/TUNING_POLICY_DECISION.json)")
     return 0
 
 
