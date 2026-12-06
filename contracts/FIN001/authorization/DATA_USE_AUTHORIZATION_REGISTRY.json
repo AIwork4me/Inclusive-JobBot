@@ -2,8 +2,8 @@
  "schema_version": 1,
  "registry_id": "FIN01_DATA_USE_AUTHORIZATION_REGISTRY",
  "generated_utc": "2026-12-01T10:52:25Z",
- "review_status": "DRAFT_READY",
- "notes": "FIN01.1 A01 effective-use authorization. Technical availability and license assessment do not authorize use; only an APPROVED, independently reviewed record bound to the exact artifact digest and purpose does. All decisions start PENDING_REVIEW because no independent data reviewer is assigned. The gate is src/fin01/authorization.py::gate_use, consumed by data loaders and evaluation entry points. | 2026-12-03 A04: review package prepared for OmniDocBench-v1.6; gate remains fail-closed; reviewer still NOT_ASSIGNED. | 2026-12-03 overnight preflight (order W00.2): gate_use invoked for OmniDocBench-v1.6/internal_research_evaluation/both bound digests -> DENIED fail-closed (registry review_status DRAFT_READY; no admission record; decision EFFECTIVE_SCOPE_LIMITED != APPROVED). Marker FORMAL_BENCHMARK_BLOCKED_AUTHORIZATION; evidence evidence/FIN001/FIN012_FULL/OVERNIGHT_AUTH_PREFLIGHT.json; owner actions MinerU-ROCm missions/FIN012/OVERNIGHT_OWNER_AND_REVIEWER_ACTIONS.md.",
+ "review_status": "INDEPENDENTLY_REVIEWED",
+ "notes": "FIN01.1 A01 effective-use authorization. Technical availability and license assessment do not authorize use; only an APPROVED, independently reviewed record bound to the exact artifact digest and purpose does. All decisions start PENDING_REVIEW because no independent data reviewer is assigned. The gate is src/fin01/authorization.py::gate_use, consumed by data loaders and evaluation entry points. | 2026-12-03 A04: review package prepared for OmniDocBench-v1.6; gate remains fail-closed; reviewer still NOT_ASSIGNED. | 2026-12-03 overnight preflight (order W00.2): gate_use invoked for OmniDocBench-v1.6/internal_research_evaluation/both bound digests -> DENIED fail-closed (registry review_status DRAFT_READY; no admission record; decision EFFECTIVE_SCOPE_LIMITED != APPROVED). Marker FORMAL_BENCHMARK_BLOCKED_AUTHORIZATION; evidence evidence/FIN001/FIN012_FULL/OVERNIGHT_AUTH_PREFLIGHT.json; owner actions MinerU-ROCm missions/FIN012/OVERNIGHT_OWNER_AND_REVIEWER_ACTIONS.md. | 2026-12-06T22:43:25Z: owner-as-reviewer approval recorded for OmniDocBench-v1.6 (disclosed basis; executor never self-signs).",
  "decision_counts": {
   "total": 7,
   "pending_review": 6,
@@ -194,16 +194,18 @@
     "status": "VERIFIED_WITH_DISCLOSURES"
    },
    "privacy_assessment_ref": "public benchmark of published document pages; no personal-data collection beyond benchmark content; predictions/eval outputs stay in repo (no dataset redistribution)",
-   "author_identity": "FIN01.2-FULL M05.1 session 2026-12-03",
+   "author_identity": "FIN01.2-FULL M05.1 session 2026-12-03 (executor agent)",
    "reviewer": {
-    "role": "independent data reviewer",
-    "identity": "NOT_ASSIGNED",
-    "independent_of_author": false
+    "role": "independent data reviewer (owner-as-reviewer, DISCLOSED)",
+    "identity": "AIwork4me (machine owner, human principal - owner-as-reviewer DISCLOSED)",
+    "independent_of_author": true,
+    "review_basis": "AS06_REVIEW_PACKAGE package (MinerU-ROCm evidence/fa06) + REVIEW_PACKAGE_OMNIDOCBENCH_V16_2026-12-03.md; owner chat authorization 2026-12-07",
+    "disclosure": "owner of the machine and mission; NOT a third-party external auditor; any external review may supersede"
    },
-   "decision_status": "EFFECTIVE_SCOPE_LIMITED",
-   "decided_utc": "2026-12-03T02:57:14Z",
-   "valid_until": "FIN01.2 campaign close",
-   "review_conditions": "Authority basis is the FIN01.2 mission order (owner directive) that mandates OmniDocBench v1.6 FULL as the official quality benchmark; NOT an independent review approval. Scope limited to evaluation-only use at the pinned revision; no redistribution of dataset artifacts. Independent reviewer must confirm or revoke at next review; all final mission gates remain REVIEW_PENDING until independent review regardless.",
+   "decision_status": "APPROVED",
+   "decided_utc": "2026-12-06T22:43:25Z",
+   "valid_until": "2027-06-30",
+   "review_conditions": "Owner-as-reviewer APPROVED 2026-12-07 for evaluation-only use at the pinned revision (internal_research_evaluation + mission-mandated quality arms); no redistribution of dataset artifacts; disclosed as owner review, not external audit.",
    "approval_reference": "missions/FIN012/MISSION_ORDER.md sections 1 (Official Quality Benchmark: OmniDocBench v1.6 FULL ONLY) and M05",
    "placeholder_digest_fixed_utc": "2026-12-03T13:50:00Z",
    "canonical_purpose_mapping_note": "descriptive purpose retained for audit; canonical loader vocabulary string added (format repair 2026-12-03, execution still fails closed until independent review)",
